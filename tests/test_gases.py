@@ -4,7 +4,7 @@ def mix1():
     T = 873.15
     P = OneAtm
     X = "CO2:2.0, CO:2.0"
-    sol = Solution('gri30.xml')
+    sol = Solution('gri30.yaml')
     sol.TPX = T,P,X
     return sol
 
@@ -12,7 +12,7 @@ def mix2():
     T = 973.15
     P = 3*OneAtm
     X = "CH4:8.0, C2H6:1.0"
-    sol = Solution('gri30.xml')
+    sol = Solution('gri30.yaml')
     sol.TPX = T,P,X
     return sol
 
@@ -20,7 +20,7 @@ def mix3():
     T = 1073.15
     P = 5*OneAtm
     X = "N2:10.0, AR:1.0"
-    sol = Solution('gri30.xml')
+    sol = Solution('gri30.yaml')
     sol.TPX = T,P,X
     return sol
 
@@ -33,7 +33,7 @@ def get_gases_to_mix():
 def test_mixing():
     """Testing getGasMixture function"""
     gs = get_gases_to_mix()
-    result = getGasMixture(gs,[1.0,1.0,2.0], model_file='gri30.xml', gas_phase_name='gri30')
+    result = getGasMixture(gs,[1.0,1.0,2.0], model_file='gri30.yaml', gas_phase_name='gri30')
 
 def test_gas2vector():
     """
