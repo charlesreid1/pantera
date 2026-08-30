@@ -9,6 +9,11 @@ def _phase(reactor):
     return getattr(reactor, 'phase', None) or reactor.thermo
 
 
+def _default_contents(contents):
+    """Fall back to Air() when the caller doesn't supply reactor contents."""
+    return Air() if contents is None else contents
+
+
 class PanteraReactor(ct.Reactor):
     """
     Cantera Reactor with a couple of ergonomic shortcuts on top:
@@ -19,16 +24,20 @@ class PanteraReactor(ct.Reactor):
       ``.contents`` accessor is gone in 3.x).
     * The constructor accepts a ``params`` dict for user-defined
       problem parameters and calls ``problemSetup()`` on them.
+
+    Cantera's Reactor is implemented in Cython and populates its state
+    from ``__cinit__`` using the first positional argument. To let
+    callers omit ``contents`` and still get a valid reactor, both
+    ``__new__`` and ``__init__`` fall back to Air() when needed.
     """
+
+    def __new__(cls, contents=None, *args, **kwargs):
+        return ct.Reactor.__new__(cls, _default_contents(contents))
 
     def __init__(self, contents=None, params=None, **kwargs):
         self.params = params if params is not None else {}
         self.problemSetup()
-
-        if contents is None:
-            contents = Air()
-
-        super().__init__(contents, **kwargs)
+        super().__init__(_default_contents(contents), **kwargs)
 
     def problemSetup(self):
         """Hook for subclasses to validate/default self.params."""

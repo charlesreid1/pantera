@@ -60,9 +60,12 @@ def test_gas2string():
 
     lead_string = convert_gas_to_composition_string(g)
 
-    gold_string = "CO2:0.5000000000000000, CO:0.5000000000000000"
-
-    assert lead_string==gold_string
+    # Compare as dicts so we don't depend on species-name iteration order,
+    # which is dictated by mechanism-file order (CO before CO2 in gri30).
+    assert convert_composition_string_to_dict(lead_string) == {
+        'CO': 0.5,
+        'CO2': 0.5,
+    }
 
 def test_gas2dict():
     """
