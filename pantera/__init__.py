@@ -19,5 +19,5 @@ ct.add_directory( pkg_resources.resource_filename('pantera','mechanisms') )
 #################################
 # Monkey patch Cantera 
 
-from cantera_monkey_patches import *
+from .cantera_monkey_patches import *
 

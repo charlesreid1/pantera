@@ -1,4 +1,4 @@
-from PistonCylinders import *
+from .PistonCylinders import *
 
 class AutoignitionReactor(IsobaricPC):
     """

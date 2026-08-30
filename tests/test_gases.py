@@ -163,8 +163,8 @@ def test_string2dict():
     for k in gold_dict.keys():
         gold_dict[k] = gold_dict[k]/gold_sum
 
-    print lead_dict
-    print gold_dict
+    print(lead_dict)
+    print(gold_dict)
 
     assert lead_dict==gold_dict
 

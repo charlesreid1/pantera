@@ -1,7 +1,7 @@
 import cantera as ct
 from numpy import *
 
-from CanteraCompositionUtils import *
+from .CanteraCompositionUtils import *
 
 """
 =============================

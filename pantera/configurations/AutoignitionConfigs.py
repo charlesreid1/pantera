@@ -1,4 +1,4 @@
-from PanteraConfigs import *
+from .PanteraConfigs import *
 
 class AutoignitionConfig(Configuration):
     pass

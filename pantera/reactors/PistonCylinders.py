@@ -1,4 +1,4 @@
-from PanteraReactorBases import *
+from .PanteraReactorBases import *
 
 class PistonCylinder(PanteraReactor):
     """

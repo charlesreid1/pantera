@@ -1,4 +1,4 @@
-from PanteraConfigs import *
+from .PanteraConfigs import *
 
 class EquilibriumConfig(Configuration):
     pass
