@@ -1,41 +1,23 @@
 import pantera as pt
-import numpy as np
-from numpy import allclose
-from functions import *
 
-
-
-def get_autoignition_dict():
-    d = {}
-    return d
-
+from functions import get_gas
 
 
 def test_AutoignitionReactor_specify_contents():
-    """
-    Testing initialization of autoignition reactor config with user-specified gas contents
-    """
-    g = pt.GRI30()
+    """AutoignitionReactor accepts user-specified gas contents."""
     T = 998.15
     P = pt.one_atm
     X = "CH4:1.5, O2:3.0, H:0.00001"
-    g.TPX = T,P,X
+    g = get_gas(T, P, X)
 
-    a = pt.AutoignitionConfig(contents=g)
-
+    pt.AutoignitionReactor(contents=g)
 
 
 def test_AutoignitionReactor_specify_contents_inputparams():
-    """
-    Testing initialization of autoignition reactor config with user-specified gas contents and input params
-    """
-    g = pt.GRI30()
+    """AutoignitionReactor accepts contents + user input params dict."""
     T = 998.15
     P = pt.one_atm
     X = "CH4:1.5, O2:3.0"
-    g.TPX = T,P,X
+    g = get_gas(T, P, X)
 
-    input_params = get_autoignition_dict()
-
-    a = pt.AutoignitionConfig(contents=g,params=input_params)
-
+    pt.AutoignitionReactor(contents=g, params={})
