@@ -12,16 +12,12 @@ August 2013
 
 =============================
 It is often convenient to be able to
-take multiple gas objects of various 
+take multiple gas objects of various
 compositions and mix them all together
 in specified proportions.
 
-This function allows for specifying 
-mass, mole, or volume fractions.
-
-Note that each gas must have a common
-XML file, so that the final mixture
-shares species.
+Note that each gas must share a common mechanism file so that the final
+mixture shares species.
 """
 
 
@@ -29,46 +25,27 @@ shares species.
 # Gas mixing:
 # =======================================
 
-def getGasMixture( gases,     # list of gases
-                   Xs,        # list of moles/mole fractions of each gas
-                   Ws = None, # list of weights/weight fractions of each gas[sensible/my notation]
-                   Ys = None, # list of masses/mass fractions of each gas[Cantera notation]
-                   Vs = None, # list of volumes/vol fractions of each gas
-                   model_file=None, 
-                   gas_phase_name=None ):
+def getGasMixture(gases, Xs, model_file=None, gas_phase_name=None):
     """
-    Convert a list of gases and mole fractions
-    (or mass fractions, or volume fractions, 
-    or partial pressures, eventually)
-    into a single Gas mixture.
-    Do this by manually computing 
-    mass-averaged mixture enthalpy,
-    mole-averaged pressure,
-    and composition mixing via composition dict
+    Mix a list of gases at the given mole fractions into a single
+    ct.Solution built from `model_file` / `gas_phase_name`.
+
+    Composition is combined via a species dict. Temperature is derived
+    from a constant-Cp mole-averaged mix (accurate when gas temperatures
+    are close). Pressure is a mole-averaged mix.
     """
 
-    if model_file == None or gas_phase_name == None:
-        err = "ERROR: CanteraGasUtils: You must specify a model file (via params['model_file']) and gas phase name (via params['gas_phase_name']) for the gas mixture."
-        raise Exception(err)
+    if model_file is None or gas_phase_name is None:
+        raise ValueError(
+            "getGasMixture: model_file and gas_phase_name are required."
+        )
 
-    # pass in a normalized Xs
     Xsarr = array(Xs)
-    Xsnorm = Xsarr/sum(Xsarr) 
+    Xsnorm = Xsarr / sum(Xsarr)
 
-    # technically a little better, 
-    # but setting HPX is expensive 
-    # (Newton iterations over T)
-    #try:
-    #    H, P, X = mixture_HPX( gases, Xnorm )
-    #except CanteraError:
-    #    T, P, X = mixture_TPX( gases, Xsnorm )
-
-    # this approximates constant Cp
-    # (i.e, only works for limited T differences 
-    #       among geses being mixed):
-    T, P, X = mixture_TPX( gases, Xsnorm )
-    gas = ct.Solution(model_file,gas_phase_name)
-    gas.TPX = T,P,X
+    T, P, X = mixture_TPX(gases, Xsnorm)
+    gas = ct.Solution(model_file, gas_phase_name)
+    gas.TPX = T, P, X
 
     return gas
 
@@ -77,7 +54,7 @@ def mixture_TPX( gases, Xs):
     """
     Given a list of gases and their mole fractions,
     this returns the TPX info needed to create
-    a Cantera Gas object that is 
+    a Cantera Gas object that is
     a mixture of these gases.
     """
 
@@ -91,7 +68,7 @@ def mixture_TPX( gases, Xs):
             mf = gas.mole_fraction(sp)
             if sp in mixture_d:
                 mixture_d[sp] += wx_i * mf
-            elif mf != 0.0: 
+            elif mf != 0.0:
                 mixture_d[sp] = wx_i * mf
             else:
                 pass
@@ -129,7 +106,6 @@ def mixture_TPX( gases, Xs):
 
     # -------------------
     # Return TPX
-    
-    return T_mix, press, mixture_s
 
+    return T_mix, press, mixture_s
 

@@ -35,7 +35,8 @@ def GRI30():
 def SanDiego():
     """
     Gas using the UC San Diego combustion mechanism.
-    web.eng.ucsd.edu/mae/groups/combustion/mechanism.html
+
+    See http://web.eng.ucsd.edu/mae/groups/combustion/mechanism.html.
     """
     return ct.Solution('SanDiego.yaml')
 
