@@ -1,58 +1,86 @@
 # The Pantera Library Layout
 
-This readme describes the layout of the core source code of Pantera.
+This describes the layout of the core source code of Pantera.
 
-Pantera provides classes that interface with and extend Cantera classes.
+Pantera provides classes that interface with and extend Cantera classes,
+plus a couple of small monkey-patches on `cantera.Solution`.
 
-Pantera also monkey-patches Cantera. Monkey patches are modifications to
-existing objects that add new features.
+Sub-modules:
 
-Pantera Sub-Modules:
-* Cantera Monkey-Patches — small helper methods on Cantera's Solution class
-* [Gases submodule](gases/README.md) — gas compositions, gas mixing, gas objects
-* [Configurations submodule](configurations/README.md) — extends Cantera reactor networks to be more useful and flexible
-* [Reactors submodule](reactors/README.md) — extends Cantera reactors to be more useful (most of the useful stuff is in the configurations)
-* Engineering submodule — placeholder for applied engineering problems solved with Cantera
+* Cantera monkey-patches — small helper methods on `cantera.Solution`
+* [gases](gases/README.md) — bottled gases, composition utilities, gas mixing
+* [reactors](reactors/README.md) — `PanteraReactor` and piston-cylinder subclasses
+* [configurations](configurations/README.md) — `Configuration` (reactor + `ReactorNet`
+  wrapper) and `PistonCylinderConfig`
+* exceptions — Pantera exception hierarchy
+* engineering — currently empty; placeholder for future applied-engineering code
 
-## Cantera Monkey-Patches
+## Cantera monkey-patches
 
-The `Solution` class is monkey-patched to more easily obtain mass and mole fractions
-for particular species.
-
-Cantera lets you obtain mass and mole fractions using the somewhat clunky notation:
-
-```python
-speciesName = ['CH4', 'O2']
-Xs = my_solution[speciesName].X
-Ys = my_solution[speciesName].Y
-```
-
-This monkey-patch allows for the much more intuitive:
+`Solution` gets `mole_fraction()` / `mass_fraction()` helpers so you can pull
+per-species fractions without the `sol[names].X` indexing dance:
 
 ```python
 speciesName = ['CH4', 'O2']
-Xs = my_solution.mole_fraction(speciesName)
+Xs = my_solution.mole_fraction(speciesName)   # instead of my_solution[speciesName].X
 Ys = my_solution.mass_fraction(speciesName)
 ```
 
-Works for single species names or lists of species names.
+Works for a single species name or a list.
+
+Also exposed in the `pantera` namespace: `pt.one_atm` / `pt.OneAtm` / `pt.one_bar`
+/ `pt.OneBar` aliases.
+
+## Reactors submodule
+
+`PanteraReactor` is a `ct.Reactor` subclass with three additions:
+
+* `r.P` and `r.X` properties (modern Cantera exposes `r.T` and `r.Y` directly,
+  but not `r.P` or `r.X` — those go through the phase).
+* `r._contents` — the reactor's phase object.
+* A `params` dict for user-defined problem parameters, with a `problemSetup()`
+  hook subclasses override.
+
+```python
+from pantera import *
+
+pr = PanteraReactor()                                    # Air() by default
+pr2 = PanteraReactor(GRI30(), params={'aidt_target': 1e-3})
+```
+
+Piston-cylinder subclasses: `PistonCylinder` (`PC`), `IsobaricPC` (weightless
+piston, `dV/dt = KA·ΔP` with large `K`), `IsochoricPC` (rigid piston, `K = 0`).
+
+`AutoignitionReactor` is an `IsobaricPC` intended for constant-pressure autoignition
+studies. Constructor works; `autoignition_time()` is still a stub.
+
+[Reactors README](reactors/README.md).
 
 ## Configurations submodule
 
-Configurations are the Pantera equivalent of a Cantera `ReactorNet`.
+`Configuration` wraps a single reactor inside a `ct.ReactorNet`, so you initialize it
+like a reactor and advance it like a network:
 
-They construct a reactor (or set of reactors) and any associated inlets and outlets,
-and solve it.
+```python
+import pantera as pt
 
-They extend Cantera `ReactorNet`s but have a constructor like Cantera reactors. This
-is more intuitive for the user to specify.
+g = pt.GRI30()
+g.TPX = 1200, pt.one_atm, "CH4:1, O2:2, N2:7.52"
 
-[Visit the configurations README.md for details](configurations/README.md)
+cfg = pt.Configuration(contents=g)
+cfg.advance(0.01)
+print(cfg.T, cfg.P)
+```
+
+`PistonCylinderConfig` is the same idea but the wrapped reactor is a `PistonCylinder`
+(reactor + wall + environment reservoir).
+
+[Configurations README](configurations/README.md).
 
 ## Gases submodule
 
-Pantera defines several utility functions for things like specification of composition,
-conversion of formats, mixing of gases, and others.
+Bottled gases return fresh `ct.Solution` instances configured with a mechanism and
+initial state:
 
 ```python
 from pantera.gases import *
@@ -60,33 +88,14 @@ from pantera.gases import *
 ready_to_ignite = MethaneAir(phi=0.5)
 ```
 
-[Visit the gases README.md for details](gases/README.md)
+Plus composition-format converters (vector ↔ dict ↔ string) and a `getGasMixture()`
+helper that mixes several solutions at specified mole fractions.
 
-## Reactors submodule
+[Gases README](gases/README.md).
 
-You can create Pantera reactor objects. These extend Cantera's `Reactor` classes.
+## Namespaces
 
-You can create them once you import Pantera:
-
-```python
-from pantera import *
-
-pr = PanteraReactor()
-```
-
-[Visit the reactors README.md for details](reactors/README.md)
-
-## A Note on Namespaces
-
-The Pantera library keeps the namespace clean by importing Cantera like this:
-
-```python
-import cantera as ct
-```
-
-This prevents conflicting functions and objects.
-
-If you have to use Cantera and Pantera together, import them like this:
+Pantera imports Cantera as `ct` internally. When using both together:
 
 ```python
 import cantera as ct

@@ -1,130 +1,82 @@
 # Piston Cylinder (PC) Reactors
 
-The governing equation for piston cylinder systems and their 
-volume change as a function of thermodynamic state is:
+A piston-cylinder system is a reactor separated from an environment reservoir
+by a movable wall (the piston). The wall's expansion coefficient K, its area A,
+and the pressure difference across it determine how the reactor volume changes
+in time:
 
 ```
-\frac{dV}{dt} = K A ( P_{left} - P_{right} )
+dV/dt = K * A * (P_left - P_right)
 ```
-[More about piston cylinder systems](pantera/configurations/PC.md)
 
 ## Initialization
 
-Because piston cylinders are a single-reactor system, 
-their initialization and solution is a mix of 
-reactor and reactor network information. 
-Our goal is not to interfere with this natural combination,
-but to make it easier.
+Because piston cylinders are single-reactor systems, they naturally mix reactor
+initialization with reactor-network solving. `PistonCylinderConfig` collapses
+that into one interface: construct it like a reactor, advance it like a network.
 
-## Cantera Method
+### Cantera's approach
 
-In Cantera, we have the necessary but awkward 
-two-step process of creating the reactor,
-and then creating the reactor network, 
-and then installing the wall, 
-and then setting the wall parameters,
+Create a reactor, create a reactor network, install a wall, set wall
+parameters:
 
 ```python
 import cantera as ct
 
-g = get_gas() # imaginary function returning a Solution object with TPX set
+g = get_gas()                    # Solution with TPX set
 ctreactor = ct.Reactor(g)
-ctnet = ct.ReactorNet([ctreactor])
-ctnet.solve(0.01)
+env = ct.Reservoir(g)
+w = ct.Wall(ctreactor, env)
+w.expansion_rate_coeff = 1.0e6
+w.area = 1.0
+net = ct.ReactorNet([ctreactor])
+net.advance(0.01)
 ```
 
-is all made much easier in Pantera.
-
-* First, you initialize it like a reactor.
-
-* Then, it sets the piston/wall parameters for you, 
-    and dissolves the difference between a reactor
-    and a reactor network.
-
-* Finally, solve it like a ReactorNetwork.
-
-Like so:
+### Pantera's approach
 
 ```python
 import pantera as pt
 
-g = get_gas() # imaginary function returning a Solution object with TPX set
+g = get_gas()
 pc = pt.PistonCylinderConfig(contents=g)
-pc.solve(0.01)
+pc.advance(0.01)
 ```
 
+## Piston variants
 
+### `IsobaricPC` — weightless piston
 
-Initialize the piston cylinder configuration the same
-way you would a reactor:
-
-```
-
-
-### Isobaric PC (Weightless Piston)
-
-An isobaric piston-cylinder has a constant pressure, 
-which requires the proportionality constant K to be
-very large, e.g.:
+Constant-pressure operation requires a large expansion coefficient so the wall
+responds instantly to pressure differences:
 
 ```
 K = 1.0e6
 ```
 
-#### Adiabatic 
+Constructed automatically by `pt.IsobaricPC()` or via
+`pt.PistonCylinderConfig` if you swap the wrapped reactor to `IsobaricPC`.
 
-To make an adiabatic isobaric piston-cylinder system,
-remember that we are inheriting Cantera Reactor types,
-so we can pass any parameters that Cantera Reactors take.
+### `IsochoricPC` — rigid piston
 
-To make an adiabatic isobaric piston cylinder, we pass
-the ```energy='on'``` option:
+Constant-volume operation, expansion coefficient set to zero:
 
-```python
-import pantera as pt
-
-g = pt.Solution('gri30.yaml')
-g.TPX = 898.15, pt.one_atm, "C2H6:1.0, O2:4.0"
-
-e = pt.Solution('gri30.yaml')
-e.TPX = 898.15, pt.one_atm, "N2:0.79, O2:0.2"
-
-pc = pt.IsobaricPC(contents=g,energy='on')
 ```
-
-#### Isothermal
-
-Same as above, except now we pass ```energy='off'```:
-
-```python
-import pantera as pt
-
-g = pt.Solution('gri30.yaml')
-g.TPX = 898.15, pt.one_atm, "C2H6:1.0, O2:4.0"
-
-e = pt.Solution('gri30.yaml')
-e.TPX = 898.15, pt.one_atm, "N2:0.79, O2:0.2"
-
-pc = pt.IsobaricPC(contents=g,energy='off')
-```
-
-### Isochoric PC (Heavy Piston)
-
-Isochoric piston-cylinders have a constant volume, so
-the expansion coefficient is zero to prevent any
-expansion: 
-
-```python
 K = 0
 ```
 
-### Adiabatic
+## Energy handling
 
-Pass ```energy='on'``` to constructor
+Pantera reactors accept Cantera's `energy` kwarg:
 
-### Isothermal
+```python
+import pantera as pt
 
-Pass ```energy='off'``` to constructor
+g = pt.Solution('gri30.yaml')
+g.TPX = 898.15, pt.one_atm, "C2H6:1.0, O2:4.0"
 
+adiabatic = pt.IsobaricPC(contents=g, energy='on')
+isothermal = pt.IsobaricPC(contents=g, energy='off')
+```
 
-
+Same knob is available on `IsochoricPC`.
