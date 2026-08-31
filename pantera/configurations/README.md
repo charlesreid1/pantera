@@ -1,69 +1,61 @@
 # Configurations Submodule
 
-This directory contains classes that define Pantera configurations.
+Classes that wrap a Pantera reactor inside a `ct.ReactorNet`.
 
-Configurations are the Pantera equivalent of a Cantera ReactorNet. 
-Configurations allow for the fact that the user will want to 
-initialize their system the way they initialize reactors -
-by inserting a gas and passing options - but want to solve their
-system the way they solve a reactor network - with a simple
-call to a solve() method.
+Configurations exist because users want to initialize their system the way they
+initialize reactors — insert a gas, pass options — but solve it the way they
+solve a reactor network, with an `advance(t)` call. `Configuration` handles both.
 
-You can extend the Pantera Configuration class to handle multiple reactors,
-multiple inlets, multiple outlets, or whatever your situation is.
-You just redefine the constructor to take whatever arguments you want, 
-then properly intialize whatever reactors and flow devices you want.
-When you call advance, or do anything else with your configuration/reactor network,
-it will behave just like a regular reactor network.
+You can extend `Configuration` to compose multiple reactors, inlets, outlets,
+etc. Override `__init__` to set up your reactors and flow devices; the
+underlying `ct.ReactorNet` behavior is inherited.
 
-## How to Use Configurations
+## How to use Configurations
 
-We can treat them the same way we treat reactor networks. With Cantera:
+Cantera's usual pattern:
 
 ```python
 import cantera as ct
 
-g = get_gas() # imaginary function returning a Solution object with TPX set
+g = get_gas()  # returns a Solution with TPX set
 ctreactor = ct.Reactor(g)
 ctnet = ct.ReactorNet([ctreactor])
 ctnet.advance(0.01)
 ```
 
-The Pantera Configuration class functions the exact same way, via inheritance:
+Pantera collapses reactor + network construction into one step:
 
 ```python
 import pantera as pt
 
-g = get_gas() # imaginary function returning a Solution object with TPX set
-ptreactor = pt.PanteraReactor(g)
-ptconfig = pt.Configuration([ptreactor])
-ptconfig.advance(0.01)
+g = get_gas()
+cfg = pt.Configuration(contents=g)
+cfg.advance(0.01)
+
+print(cfg.T, cfg.P)   # forwards to the wrapped reactor
 ```
 
-Of course, configurations are designed to do 
-much more than Cantera reactor networks. 
-We'll cover some examples shortly.
+`Configuration` builds its own `PanteraReactor` internally from the `contents`
+you pass — you don't need to construct a reactor first.
 
+## Piston Cylinder Configurations
 
-
-## Piston Cylinder (PC) Configurations
-
-Piston cylinder configurations consist of two gases,
-one on either side of a flexible wall.
-
-The gas on the left side is the contents of your 
-piston cylinder system. THe gas on the right side is the  
-environment.
-
-The pressure difference dictates the volume change of the cylinder,
-through an expansion coefficient K,
+`PistonCylinderConfig` wraps a `PistonCylinder` (reactor + wall + environment
+reservoir) instead of a bare reactor. The pressure difference across the wall
+drives volume change through an expansion coefficient K:
 
 ```
-\frac{dV}{dt} = K A ( P_{left} - P_{right} )
+dV/dt = K * A * (P_left - P_right)
 ```
-[More about piston cylinder systems](PC.md)
 
+```python
+import pantera as pt
 
+g = pt.GRI30()
+g.TPX = 1200, pt.one_atm, "CH4:1, O2:2, N2:7.52"
 
+pc = pt.PistonCylinderConfig(contents=g)
+pc.advance(0.01)
+```
 
-
+[More on piston-cylinder systems](PC.md).

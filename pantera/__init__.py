@@ -11,9 +11,9 @@ from cantera import *
 
 #################################
 # Add the mechanisms directory to Cantera's search path
-# so we don't have to copy XML files everywhere
-import pkg_resources 
-ct.add_directory( pkg_resources.resource_filename('pantera','mechanisms') )
+# so we don't have to copy mechanism files everywhere
+from importlib.resources import files as _files
+ct.add_directory(str(_files('pantera').joinpath('mechanisms')))
 
 
 #################################

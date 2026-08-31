@@ -132,7 +132,10 @@ def convert_composition_string_to_dict( X ):
             # X is probably not a list
             # (why would we run split on a list?)
             # or is empty
-            err = "ERROR: CanteraGasUtils: your X is probably specified incorrectly. Expected type list, got type "+type(X)
+            err = (
+                "ERROR: CanteraGasUtils: your X is probably specified incorrectly. "
+                "Expected type list, got type " + str(type(X))
+            )
             raise Exception(err)
 
     # normalize

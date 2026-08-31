@@ -17,9 +17,9 @@ Link: [Cantera project home](https://cantera.org/)
 
 Pantera (yes, like the metal band) is a set of programmer tools for people using Cantera in Python.
 
-Cantera is an extremely useful library. This Python module makes it even more useful,
-by providing some functionality commonly used in engineering calculations, and by giving
-you ideas about how you can extend Cantera for your own uses.
+Cantera is an extremely useful library. This Python module makes it even more useful, by
+providing some functionality commonly used in engineering calculations, and by giving you
+ideas about how you can extend Cantera for your own uses.
 
 # Installing Pantera
 
@@ -30,9 +30,6 @@ Pantera targets Python 3.9+ and Cantera 3.0+.
 Required:
 * cantera >= 3.0
 * numpy
-
-Optional:
-* matplotlib
 
 ## Installing
 
@@ -48,27 +45,50 @@ Then import pantera like any other library:
 import pantera as pt
 ```
 
-# What's in the Pantera Library?
+# Quickstart
 
-## Pantera Core
-
-The core of the Pantera library is the source code in the ```pantera``` directory.
-This is divided into various sub-modules.
-
-You can explore the various submodules of Pantera at the [Pantera core source code README.md file](pantera/README.md).
-
-## Tests
-
-The Pantera library uses pytest as the unit testing framework.
-The ```tests``` directory contains pytest tests that cover various parts of the Pantera library.
-
-# Getting Started
-
-You can import the pantera library into Python like this:
+Grab a bottled gas, drop it into a piston-cylinder configuration, advance in time:
 
 ```python
 import pantera as pt
+
+g = pt.MethaneAir(phi=1.0)          # stoichiometric CH4/air at 1 atm, 298.15 K
+g.TP = 1200, pt.one_atm             # heat it up so it will ignite
+
+pc = pt.PistonCylinderConfig(contents=g)
+pc.advance(0.01)                    # integrate 10 ms
+
+print(pc.T, pc.P)                   # post-ignition state
 ```
 
-Once that import statement is working, you can explore the various submodules of Pantera at the
-[Pantera core source code README.md file](pantera/README.md).
+Ships mechanisms (in Cantera YAML format):
+
+* `SanDiego.yaml` — UC San Diego combustion mechanism (Complete, 2014-02-17)
+* `equilibrium.yaml` — equilibrium chemistry mechanism
+
+# What's in the Pantera Library?
+
+Sub-modules under [`pantera/`](pantera/README.md):
+
+* **gases** — bottled gases (`Air`, `GRI30`, `SanDiego`, `MethaneAir`), composition
+  utilities, and a gas-mixing helper.
+* **reactors** — `PanteraReactor` (extends `ct.Reactor` with `.P` / `.X` / `._contents`
+  shortcuts and a params dict), `PistonCylinder` / `IsobaricPC` / `IsochoricPC`, and
+  `AutoignitionReactor`.
+* **configurations** — `Configuration` (a `ReactorNet` you can construct like a reactor)
+  and `PistonCylinderConfig`.
+* **exceptions** — Pantera exception hierarchy.
+
+See the [core source README](pantera/README.md) for details on each submodule.
+
+# Tests
+
+The suite uses pytest.
+
+```
+pip install -e '.[test]'
+pytest
+```
+
+Tests exercise the gases, bottled gases, reactors, configurations, and
+autoignition-reactor code paths.

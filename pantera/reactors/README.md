@@ -1,6 +1,6 @@
 # Reactors Submodule
 
-This directory contains classes that define Pantera reactors.
+Classes that extend Cantera reactors.
 
 ```python
 import pantera as pt
@@ -8,52 +8,66 @@ import pantera as pt
 pr = pt.PanteraReactor()
 ```
 
-There isn't a whole lot here, because most of the useful functionality
-is not provided by the reactor, but the reactor network.
-In Pantera, reactor networks are also called "configurations." (As in,
-a specific, pre-defined configuration of reactors, inlets, outlets, etc.)
+Most useful modeling work happens at the reactor-network level (in Pantera, a
+[Configuration](../configurations/README.md)) rather than on the reactor itself.
+This submodule provides the reactor building blocks.
 
 ## Reactors vs. Configurations
 
-Cantera defines Reactors and Reactor Networks separately. Reactors are
-basically just source term generators for a set of ordinary differential equations.
-By adding reactors (and inlets and outlets) to a reactor network, you are
-changing the variables and equations.
+Cantera separates `Reactor` and `ReactorNet`. Reactors generate source terms for
+a set of ODEs; adding reactors, inlets, and outlets to a `ReactorNet` composes
+the full equation set. The `ReactorNet` is the ODE integrator you call
+`advance(t)` on.
 
-The Reactor Network object, then, is an ordinary differential equation 
-integrator. It owns a set of equations, variables, and right-hand sides,
-and when you call the ```advance()``` or ```solve()``` method on it, 
-it integrates those in time.
+Pantera reactors inherit from `ct.Reactor`, so anywhere Cantera accepts a
+reactor, Pantera reactors work too.
 
-## Inheritance
+## What's in this submodule
 
-Pantera reactors take advantage of Cantera's object-oriented code
-to re-use and extend existing Cantera code. Pantera Reactor objects inherit 
-all of the characteristics of Cantera Reactor objects, so that allows us 
-to use our Pantera Reactor anywhere we can use a Cantera Reactor.
+### `PanteraReactor`
 
-## Pantera Reactor Bases
+`ct.Reactor` subclass with three additions:
 
-Contains base classes that define common functionality
-for all Pantera reactors (specifically, taking a dictionary
-of reactor input parameters, and defining a problem setup
-method that processes these input parameters.
-
-#### Isothermal and Adiabatic Reactors
-
-To make an adiabatic or isothermal reactor,
-remember that a Pantera Reactor can do anything a 
-Cantera Reactor can do. So with Cantera, we would 
-make an isothermal reactor like this:
+* `r.P` and `r.X` properties. Modern Cantera exposes `r.T` and `r.Y` directly on
+  the reactor, but not `r.P` or `r.X` — those normally go through the phase.
+* `r._contents` — the reactor's phase object.
+* A `params` dict for user-defined problem parameters, plus a `problemSetup()`
+  hook subclasses override.
 
 ```python
-import cantera as ct
+import pantera as pt
 
-g = ct.Solution('gri30.yaml')
-g.TPX = 898.15, ct.one_atm, "C2H6:1.0, O2:4.0"
+# No contents specified -> Air() at 298.15 K, 1 atm.
+pr = pt.PanteraReactor()
 
-cr = ct.Reactor(g,energy='off')
+# With a real gas + user params:
+g = pt.GRI30()
+g.TPX = 898.15, pt.one_atm, "C2H6:1.0, O2:4.0"
+pr = pt.PanteraReactor(g, params={'aidt_target': 1e-3})
 ```
+
+### Piston-cylinder reactors
+
+Reactor plus a `ct.Wall` and an environment `ct.Reservoir`. The wall's
+expansion coefficient controls how quickly the reactor volume responds to
+pressure differences.
+
+* `PistonCylinder` (`PC`) — base class. No wall parameters set.
+* `IsobaricPC` — weightless piston, large expansion coefficient (`K = 1e6`).
+* `IsochoricPC` — rigid piston, zero expansion coefficient.
+
+See [Piston Cylinder details](../configurations/PC.md).
+
+### `AutoignitionReactor`
+
+`IsobaricPC` intended for constant-pressure autoignition studies. Constructor
+is wired up; the `autoignition_time()` measurement method is a stub for future
+work.
+
+## Isothermal vs. adiabatic
+
+A Pantera reactor is a Cantera reactor, so pass Cantera's `energy` kwarg
+through the constructor:
 
 ```python
 import pantera as pt
@@ -61,8 +75,13 @@ import pantera as pt
 g = pt.Solution('gri30.yaml')
 g.TPX = 898.15, pt.one_atm, "C2H6:1.0, O2:4.0"
 
-pr = pt.PanteraReactor(g,energy='off')
+adiabatic = pt.PanteraReactor(g, energy='on')
+isothermal = pt.PanteraReactor(g, energy='off')
 ```
 
-Voila! [OOP](http://en.wikipedia.org/wiki/Object_oriented_programming)!
+Or toggle after construction:
 
+```python
+pr = pt.PanteraReactor(g)
+pr.energy_enabled = False   # isothermal
+```

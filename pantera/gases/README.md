@@ -18,19 +18,16 @@ ready_to_ignite = MethaneAir(phi=0.5)
 
 ## Cantera Composition Utilities
 
-Cantera provides the user with two ways of specifying 
-composition, neither of which are particularly
+Cantera provides two ways of specifying composition, neither particularly
 convenient for programming purposes:
 
-1. Specify composition by string, e.g., "CH4:1.0, O2:8.0"
+1. String, e.g. `"CH4:1.0, O2:8.0"`
+2. Vector, e.g. `[0.0, 0.7, 9.0, 15.3, 0.0, 1.0e-5]`
 
-2. Specify composition by vector, e.g., [0.0, 0.7, 9.0, 15.3, 0.0, 1.0e-5]
-
-The first way is cumbersome for converting back and forth between 
-molar or volume ratios, and the second way is cumbersome for the
-user to specify by hand (which vector index corresponds to which 
-species index is dictated by their order in the XML file, and is 
-usually random).
+Strings are cumbersome for converting back and forth between molar or volume
+ratios. Vectors are cumbersome to specify by hand — the index corresponding to
+each species is dictated by the order they appear in the mechanism YAML, which
+is effectively arbitrary from the user's perspective.
 
 To resolve this, I've added a third method for specifying 
 composition that resolves that, and it is the compsition dict:
@@ -198,7 +195,6 @@ When you modify one gas, you modify all of them.
 
 Ooops!
 
-(Ideally, you would be able to grab the XML file
-and gas phase name from each gas object, and ensure
-they all match. But I haven't looked into this yet.)
+(Ideally you would be able to grab the mechanism file and phase name off each
+gas object and check they all match. Not implemented.)
 
