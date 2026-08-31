@@ -1,7 +1,7 @@
 import cantera as ct
 from numpy import *
 
-from CanteraCompositionUtils import *
+from .CanteraCompositionUtils import *
 
 """
 =============================
@@ -132,64 +132,4 @@ def mixture_TPX( gases, Xs):
     
     return T_mix, press, mixture_s
 
-
-def mixture_HPX( gases, Xs ):
-    """
-    Given a mixture of gases and their mole fractions,
-    this method returns the enthalpy, pressure, and 
-    composition string needed to initialize 
-    the mixture gas in Cantera.
-
-    NOTE: The method of setting enthalpy 
-    usually fails, b/c Cantera uses a Newton
-    iterator to find the temperature that
-    yields the specified enthalpy, and it 
-    isn't very robust.
-    Instead, approximate constant Cp's
-    and find T_mix manually, as with the
-    mixture_TPX() method above.
-    """
-
-    # --------------
-    # X
-
-    mixture_d = {}
-
-    for gas,wx_i in zip(gases,Xs):
-        for sp in gas.species_names:
-            if sp in mixture_d:
-                mixture_d[sp] += wx_i * gas.mole_fraction(sp)
-            elif gas.moleFraction(sp) != 0.0: 
-                mixture_d[sp] = wx_i * gas.mole_fraction(sp)
-            else:
-                pass
-
-    mixture_s = convert_composition_dict_to_string(mixture_d)
-
-    # --------------
-    # H
-
-    # Compute Tmix with molar heat capacities
-    #
-    # Define:
-    # h_mix = sum_i n_i h_i 
-    #
-    # where h is molar enthalpy
-
-    # compute H_mix
-    H_mix = 0
-    for gas, wx_i in zip(gases,Xs):
-        Hmix += wx_i * gas.enthalpy_mole
-
-    # --------------
-    # P
-
-    press = 0.0
-    for gas,wx_i in zip(gases,Xs):
-        press += wx_i * gas.P
-
-    # -------------------
-    # Return HPX
-    
-    return H_mix, press, mixture_s
 

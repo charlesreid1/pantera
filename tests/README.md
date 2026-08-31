@@ -1,22 +1,12 @@
 # Tests
 
-Directory containing nose regression tests.
+Directory containing pytest regression tests.
 
 ## Running Tests
 
-To run the tests, use Nose:
+Install with test extras, then run:
 
 ```
-nosetests 
+pip install -e '.[test]'
+pytest
 ```
-
-## Running Tests on Ubutunu
-
-Note that to run these tests in Ubuntu, you may need to run 
-
-```
-nosetests --exe
-```
-
-because, annoyingly, nose skips executable files.
-

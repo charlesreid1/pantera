@@ -62,16 +62,16 @@ import pantera as pt
 gas = pt.SanDiego()
 gas.TPX = 898.15, 9*pt.one_atm, "C2H6:1.0, O2:4.0"
 
-print pt.convert_gas_to_composition_vector(gas)
+print(pt.convert_gas_to_composition_vector(gas))
 # ans = [ 0.   0.   0.   0.   0.8  0.   0.   0.   0.   0.   0.   0.   0.   0.   0.
 #         0.   0.   0.   0.   0.   0.   0.   0.2  0.   0.   0.   0.   0.   0.   0.
 #         0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.
 #         0.   0.   0.   0.   0. ]
 
-print pt.convert_gas_to_composition_dict()
+print(pt.convert_gas_to_composition_dict(gas))
 # ans = {'C2H6': 0.20000000000000001, 'O2': 0.80000000000000004}
 
-print pt.convert_gas_to_composition_string()
+print(pt.convert_gas_to_composition_string(gas))
 # ans = "C2H6:0.2000000000000000, O2:0.8000000000000000"
 ```
 
@@ -89,7 +89,7 @@ xvector = array([ 0.,  0.,  0.,  0.,  0.8,  0.,  0.,  0. , 0.,  0.,  0.,  0.,  0
                   0.,  0.,  0.,  0.,  0. ,  0.,  0.,  0. , 0.,  0.,  0.,  0.,  0.,  0.,  0., 
                   0.,  0.,  0.,  0.,  0.   ])
 
-print pt.convert_arrays_to_dict(namesvector,xvector)
+print(pt.convert_arrays_to_dict(namesvector, xvector))
 # ans = {'C2H6': 0.20000000000000001, 'O2': 0.80000000000000004}
 ```
 
@@ -106,7 +106,7 @@ g = pt.SanDiego()
 
 xdict = {'C2H6': 0.20, 'O2': 0.80}
 
-print pt.convert_composition_dict_to_vector(g,xdict)
+print(pt.convert_composition_dict_to_vector(g, xdict))
 # ans = [ 0.   0.   0.   0.   0.8  0.   0.   0.   0.   0.   0.   0.   0.   0.   0.
 #         0.   0.   0.   0.   0.   0.   0.   0.2  0.   0.   0.   0.   0.   0.   0.
 #         0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.
@@ -119,7 +119,7 @@ xvector = array([ 0.,  0.,  0.,  0.,  0.8,  0.,  0.,  0. , 0.,  0.,  0.,  0.,  0
                   0.,  0.,  0.,  0.,  0. ,  0.,  0.,  0. , 0.,  0.,  0.,  0.,  0.,  0.,  0., 
                   0.,  0.,  0.,  0.,  0.   ])
 
-print pt.convert_composition_vector_to_dict(g,xvector)
+print(pt.convert_composition_vector_to_dict(g, xvector))
 # ans = {'C2H6': 0.20000000000000001, 'O2': 0.80000000000000004}
 ```
 
@@ -136,12 +136,12 @@ g = pt.SanDiego()
 
 xstring = "C2H6:0.2000000000000000, O2:0.8000000000000000"
 
-print pt.convert_composition_string_to_dict(xstring)
+print(pt.convert_composition_string_to_dict(xstring))
 # ans = {'C2H6': 0.20000000000000001, 'O2': 0.80000000000000004}
 
 xdict = {'C2H6': 0.20, 'O2': 0.80}
 
-print pt.convert_composition_dict_to_string(xdict)
+print(pt.convert_composition_dict_to_string(xdict))
 # ans = "C2H6:0.2000000000000000, O2:0.8000000000000000"
 ```
 
@@ -159,9 +159,9 @@ by mole, mass, or volume fraction.
 ```python
 import pantera as pt
 
-gs = [Solution('SanDiego.cti'),
-      Solution('SanDiego.cti'),
-      Solution('SanDiego.cti')]
+gs = [Solution('SanDiego.yaml'),
+      Solution('SanDiego.yaml'),
+      Solution('SanDiego.yaml')]
 
 Ts = [873.15, 973.15, 1073.15]
 Ps = [pt.one_atm, 2*pt.one_atm, 3*pt.one_atm]
@@ -170,8 +170,8 @@ Xs = ["CO2:1.0", "N2:0.79, O2:0.21", "C2H6:1.0, CH4:10.0"]
 for g,T,P,X in zip(gs,Ts,Ps,Xs):
 	g.TPX = T,P,X
 
-mix = pt.getGasMixture(gs,[1.0,1.0,2.0],model_file='SanDiego.cti',gas_phase_name='gas')
-print mix.X
+mix = pt.getGasMixture(gs,[1.0,1.0,2.0],model_file='SanDiego.yaml',gas_phase_name='gas')
+print(mix.X)
 # ans = array([ 0.1975    ,  0.        ,  0.        ,  0.        ,  0.0525    ,
 #               0.        ,  0.        ,  0.        ,  0.        ,  0.        ,
 #               0.        ,  0.        ,  0.25      ,  0.        ,  0.        ,
@@ -189,7 +189,7 @@ print mix.X
 Beware!!! the otherwise-pythonic
 
 ```python
-gs = [Solution('gri30.xml'),]*3
+gs = [Solution('gri30.yaml'),]*3
 ```
 
 does not work, because it creates ONE solution object, then intializes the list 

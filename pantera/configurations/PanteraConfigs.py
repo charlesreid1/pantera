@@ -1,74 +1,57 @@
 import cantera as ct
-from ..reactors.PanteraReactorBases import *
+
+from ..reactors.PanteraReactorBases import PanteraReactor
+
 
 class Configuration(ct.ReactorNet):
     """
-    Default behavior: reactor network wraps a single reactor
-    Initialize it like a reactor,
-    advance()/solve() it like a reactor network.
+    Reactor network that wraps a single reactor.
 
-    If you have a different scenario, your constructor and solve
-    will look different.
+    Initialize it like a reactor; advance()/solve() it like a
+    reactor network. Subclasses with multiple reactors / flow
+    devices override __init__.
     """
 
-    def __init__(self,contents=None,params={},**kwargs):
-        """
-        Initialize the piston cylinder system
-        """
-        # first call reactor constructor
-        self.r = PanteraReactor(contents=contents,params=params,**kwargs)
+    def __init__(self, contents=None, params=None, **kwargs):
+        self.r = PanteraReactor(contents=contents, params=params, **kwargs)
+        super().__init__([self.r])
 
-        # now call reactor network constructor
-        ct.ReactorNet.__init__(self,[self.r])
-
-        # now, we're done! 
-        # it will behave exactly like a normal reactornet now
-        # hence, the constructor of a reactor,
-        # and the functionality of a reactor network
-
-    # Oh yeah - we may want to define some of the same 
-    # properties that reactors have.
-
-    # P pressure property
-    def get_P(self):
+    @property
+    def P(self):
         return self.r.P
-    def set_P(self,newP):
+
+    @P.setter
+    def P(self, newP):
         self.r.P = newP
-    P = property(get_P,set_P)
 
-    # T pressure property
-    def get_T(self):
+    @property
+    def T(self):
         return self.r.T
-    def set_T(self,newT):
+
+    @T.setter
+    def T(self, newT):
         self.r.T = newT
-    T = property(get_T,set_T)
 
-    # Y mass frac property
-    def get_Y(self):
+    @property
+    def Y(self):
         return self.r.Y
-    def set_Y(self,newY):
+
+    @Y.setter
+    def Y(self, newY):
         self.r.Y = newY
-    Y = property(get_Y,set_Y)
 
-    # X mole frac property
-    def get_X(self):
+    @property
+    def X(self):
         return self.r.X
-    def set_X(self,newX):
+
+    @X.setter
+    def X(self, newX):
         self.r.X = newX
-    X = property(get_X,set_X)
 
-    # params property
-    def get_params(self):
+    @property
+    def params(self):
         return self.r.params
-    def set_params(self):
-        raise Exception("Error: can't set input parameter dictionary")
-    params = property(get_params,set_params)
 
-    # _contents property
-    def get_contents(self):
+    @property
+    def _contents(self):
         return self.r._contents
-    def set_contents(self,content):
-        self.r.insert(contents)
-    _contents = property(get_contents,set_contents)
-
-

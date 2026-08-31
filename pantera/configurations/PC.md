@@ -83,10 +83,10 @@ the ```energy='on'``` option:
 ```python
 import pantera as pt
 
-g = pt.Solution('gri30.xml')
+g = pt.Solution('gri30.yaml')
 g.TPX = 898.15, pt.one_atm, "C2H6:1.0, O2:4.0"
 
-e = pt.Solution('gri30.xml')
+e = pt.Solution('gri30.yaml')
 e.TPX = 898.15, pt.one_atm, "N2:0.79, O2:0.2"
 
 pc = pt.IsobaricPC(contents=g,energy='on')
@@ -99,10 +99,10 @@ Same as above, except now we pass ```energy='off'```:
 ```python
 import pantera as pt
 
-g = pt.Solution('gri30.xml')
+g = pt.Solution('gri30.yaml')
 g.TPX = 898.15, pt.one_atm, "C2H6:1.0, O2:4.0"
 
-e = pt.Solution('gri30.xml')
+e = pt.Solution('gri30.yaml')
 e.TPX = 898.15, pt.one_atm, "N2:0.79, O2:0.2"
 
 pc = pt.IsobaricPC(contents=g,energy='off')

@@ -1,1 +1,1 @@
-from PanteraExceptions import *
+from .PanteraExceptions import *

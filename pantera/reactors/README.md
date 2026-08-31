@@ -49,7 +49,7 @@ make an isothermal reactor like this:
 ```python
 import cantera as ct
 
-g = ct.Solution('gri30.xml')
+g = ct.Solution('gri30.yaml')
 g.TPX = 898.15, ct.one_atm, "C2H6:1.0, O2:4.0"
 
 cr = ct.Reactor(g,energy='off')
@@ -58,7 +58,7 @@ cr = ct.Reactor(g,energy='off')
 ```python
 import pantera as pt
 
-g = pt.Solution('gri30.xml')
+g = pt.Solution('gri30.yaml')
 g.TPX = 898.15, pt.one_atm, "C2H6:1.0, O2:4.0"
 
 pr = pt.PanteraReactor(g,energy='off')
