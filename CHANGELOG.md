@@ -2,6 +2,23 @@
 
 Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.
 
+## 3.3.0 (2026-12-20)
+
+Reactor network base class. Merge commit: [`56fcb87`](https://git.charlesreid1.com/charlesreid1/pantera/commit/56fcb8778ed7dc2349e932dba6a39e58e907d1d9).
+
+### Added
+
+- `PanteraReactorNet`, a `cantera.ReactorNet` built from any list of reactors and the base class for multi-reactor networks ([`602c656`](https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778)).
+- `PanteraReactorNet.run()` returns a `cantera.SolutionArray` time history, and `PanteraReactorNet.advance_until()` steps until a condition on a reactor holds ([`602c656`](https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778)).
+- `StirredReactorNet`, a reactor fed through a mass flow controller and drained through a pressure controller ([`602c656`](https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778)).
+- `AutoignitionReactor.autoignition_time()` steps until `dT/dt` peaks and returns the peak time ([`602c656`](https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778)).
+- Reactor Networks page sections for the base class, time histories, stop conditions, `StirredReactorNet`, and a custom subclass example, with one diagram per class ([`14f681b`](https://git.charlesreid1.com/charlesreid1/pantera/commit/14f681b1fbdc344fdf430bef3d266c19c5d90727)).
+
+### Changed
+
+- `SingleReactorNet` subclasses `PanteraReactorNet`, and `PistonCylinderNet` still subclasses `SingleReactorNet` ([`602c656`](https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778)).
+- The Reactor Networks page and READMEs keep one copy of each example, the diagrams are resized, and the autoignition rule is documented ([`ecdb94c`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ecdb94c8ee812507ad49d3922dbda2811c15e7ab), [`e7534a8`](https://git.charlesreid1.com/charlesreid1/pantera/commit/e7534a84f95693afcddbc12e1601c4aeaf015f61), [`4c8be6c`](https://git.charlesreid1.com/charlesreid1/pantera/commit/4c8be6c7287b8527d8ae6771f96ceb233230723a), [`537c90e`](https://git.charlesreid1.com/charlesreid1/pantera/commit/537c90ee8869b0f22cb4c0eba7129dc518d15cd8)).
+
 ## 3.2.0 (2026-12-20)
 
 Reactor features. Merge commit: [`2571726`](https://git.charlesreid1.com/charlesreid1/pantera/commit/2571726f952caa3f41bd6a77fcc162087d9af1d1).
