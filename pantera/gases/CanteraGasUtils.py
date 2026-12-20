@@ -102,3 +102,39 @@ def mixture_TPX( gases, Xs):
 
     return T_mix, press, mixture_s
 
+
+
+def mix(gases, amounts, basis='mole', P=None):
+    """
+    Mix ``gases`` in the given ``amounts`` (kmol for ``basis='mole'``,
+    kg for ``basis='mass'``) and return the mixture as a new
+    ``cantera.Solution`` with the first gas's species and reactions.
+
+    The mixture conserves total mass and enthalpy, through Cantera
+    ``ct.Quantity`` objects added at constant enthalpy and pressure, so the
+    mixture temperature is exact even when the input temperatures differ
+    widely. The mixture pressure is ``P`` [Pa], or the mole-weighted mean of
+    the input pressures. Each gas moves to that pressure before mixing,
+    which leaves its enthalpy unchanged for an ideal gas.
+    """
+    if basis not in ('mole', 'mass'):
+        raise ValueError("mix: basis must be 'mole' or 'mass'")
+    first = gases[0]
+    if any([g.species_names != first.species_names for g in gases]):
+        raise ValueError("mix: all gases must have the same species")
+
+    if P is None:
+        moles = [a if basis == 'mole' else a / g.mean_molecular_weight
+                 for g, a in zip(gases, amounts)]
+        P = sum([n * g.P for n, g in zip(moles, gases)]) / sum(moles)
+
+    out = ct.Solution(thermo=first.thermo_model, kinetics=first.kinetics_model,
+                      transport_model=first.transport_model, species=first.species(),
+                      reactions=first.reactions(), name=first.name)
+    total = None
+    for g, a in zip(gases, amounts):
+        out.TPY = g.T, P, g.Y
+        q = ct.Quantity(out, constant='HP', **({'moles': a} if basis == 'mole' else {'mass': a}))
+        total = q if total is None else total + q
+    out.state = total.state
+    return out

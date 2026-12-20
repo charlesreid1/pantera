@@ -106,8 +106,10 @@ from pantera.gases import *
 ready_to_ignite = MethaneAir(phi=0.5)
 ```
 
-Plus composition-format converters (vector ↔ dict ↔ string) and a `getGasMixture()`
-helper that mixes several solutions at specified mole fractions.
+`FuelAir(fuel, phi)` covers any fuel or fuel blend, and `HumidAir(rel_humidity)`
+adds water vapor to air. Plus composition-format converters (vector ↔ dict ↔ string),
+`mix()`, which mixes several solutions while conserving enthalpy, and the older
+`getGasMixture()` helper.
 
 [Gases README](gases/README.md).
 

@@ -2,7 +2,7 @@
 
 These pages are generated from the docstrings in the `pantera` source. Every name listed here is also importable from the top-level `pantera` package, for example `pantera.MethaneAir` or `pantera.PistonCylinderNet`.
 
-- [Gases](gases.md): bottled gases, composition converters, gas mixing.
+- [Gases](gases.md): bottled gases including `FuelAir` and `HumidAir`, composition converters, and gas mixing with `mix()`.
 - [Reactors](reactors.md): `PanteraReactor`, piston-cylinder reactors including `CompressionPC`, `AutoignitionReactor`.
 - [Reactor Networks](reactor-networks.md): `PanteraReactorNet`, `SingleReactorNet`, `PistonCylinderNet`, and `StirredReactorNet`.
 - [Mechanisms](mechanisms.md): `list_mechanisms()`, `import_chemkin()`, and `subset_mechanism()`.
