@@ -122,3 +122,21 @@ def test_stirred_reactor_burns_and_blows_out():
     net = pt.StirredReactorNet(burned, inlet=inlet, residence_time=3.0e-5)
     net.advance(0.05)
     assert net.T < 400.0
+
+
+def test_stirred_reactor_runs_at_inlet_pressure():
+    """Contents at 1 atm with a 2 atm inlet: the reactor relaxes to 2 atm and matches a 2 atm start."""
+    inlet = pt.MethaneAir(phi=1.0)
+    inlet.TP = 300.0, 2 * ct.one_atm
+    low = pt.MethaneAir(phi=1.0)
+    low.equilibrate('HP')
+    matched = pt.MethaneAir(phi=1.0)
+    matched.TP = 300.0, 2 * ct.one_atm
+    matched.equilibrate('HP')
+
+    a = pt.StirredReactorNet(low, inlet=inlet, residence_time=1.0e-3)
+    b = pt.StirredReactorNet(matched, inlet=inlet, residence_time=1.0e-3)
+    a.advance(0.05)
+    b.advance(0.05)
+    assert np.isclose(a.P, 2 * ct.one_atm, rtol=1e-6)
+    assert np.isclose(a.T, b.T, rtol=1e-6)
