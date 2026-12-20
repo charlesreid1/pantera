@@ -36,13 +36,14 @@ Here `tau` is the residence time, `Y_k` the mass fraction of species `k`, `omega
 
 ## Inlet and starting state
 
-`pt.FuelAir()` builds the inlet mixture. The reactor starts from the same mixture equilibrated at constant enthalpy and pressure, so the flame starts lit:
+`pt.FuelAir()` builds the inlet mixture. The `mech` argument names the mechanism file, which sets the species, their thermodynamic data, and the reactions; this tutorial uses GRI 3.0, `gri30.yaml`. The reactor starts from the same mixture equilibrated at constant enthalpy and pressure, so the flame starts lit:
 
 ```python
 import pantera as pt
 
-inlet = pt.FuelAir("CH4", phi=1.0, T=298.15, P=pt.one_atm)
-burned = pt.FuelAir("CH4", phi=1.0, T=298.15, P=pt.one_atm)
+MECH = "gri30.yaml"
+inlet = pt.FuelAir("CH4", phi=1.0, mech=MECH, T=298.15, P=pt.one_atm)
+burned = pt.FuelAir("CH4", phi=1.0, mech=MECH, T=298.15, P=pt.one_atm)
 burned.equilibrate("HP")      # 2224 K
 ```
 

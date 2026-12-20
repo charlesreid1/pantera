@@ -6,6 +6,7 @@ import numpy as np
 
 import pantera as pt
 
+MECH = "gri30.yaml"       # mechanism file: species, thermo data, and reactions
 FUEL = "CH4"
 PHI = 1.0
 T_INLET = 298.15          # K
@@ -22,7 +23,7 @@ def copy_gas(gas):
 
 def inlet_gas():
     """Fresh fuel-air mixture fed to the reactor."""
-    return pt.FuelAir(FUEL, phi=PHI, T=T_INLET, P=P)
+    return pt.FuelAir(FUEL, phi=PHI, mech=MECH, T=T_INLET, P=P)
 
 
 def burned_gas():
