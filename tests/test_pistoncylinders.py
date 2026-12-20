@@ -9,39 +9,39 @@ def test_PistonCylinder_empty():
     """
     Testing initialization of PistonCylinder with no inputs
     """
-    pc = pt.PistonCylinderConfig()
+    pc = pt.PistonCylinderNet()
 
 
 
 def test_PistonCylinder_specify_contents():
     """
-    Testing initialization of piston cylinder configuration with user-specified contents
+    Testing initialization of piston-cylinder reactor network with user-specified contents
     """
     T = 998.15
     P = pt.one_atm
     X = "CH4:1.5, O2:3.0"
     g = get_gas(T,P,X)
 
-    pc = pt.PistonCylinderConfig(contents=g)
+    pc = pt.PistonCylinderNet(contents=g)
 
     assert np.allclose(pc.T,T)
     assert np.allclose(pc.P,P)
 
 def test_PistonCylinder_shorthand_specify_contents():
     """
-    Testing shorthand initialization of piston cylinder configuration with Cantera-style contents specification
+    Testing shorthand initialization of piston-cylinder reactor network with Cantera-style contents specification
     """
     T = 998.15
     P = pt.one_atm
     X = "CH4:1.5, O2:3.0"
     g = get_gas(T,P,X)
 
-    pc = pt.PistonCylinderConfig(g)
+    pc = pt.PistonCylinderNet(g)
 
     assert np.allclose(pc.T,T)
     assert np.allclose(pc.P,P)
 
-    pci = pt.PistonCylinderConfig(g,energy='off')
+    pci = pt.PistonCylinderNet(g,energy='off')
     
     assert np.allclose(pci.T,T)
     assert np.allclose(pci.P,P)
@@ -61,7 +61,7 @@ def test_PistonCylinder_specify_contents_environment():
     e = get_gas(Te,Pe,Xe)
 
     # create reactor
-    pc = pt.PistonCylinderConfig(contents=g,environment=e)
+    pc = pt.PistonCylinderNet(contents=g,environment=e)
 
     assert np.allclose(pc.T,T)
     assert np.allclose(pc.P,P)
@@ -80,7 +80,7 @@ def test_PistonCylinder_specify_contents_inputparams():
     input_params = {'dummyvar1':10.0,'dummyvar2':100.0}
 
     # create reactor
-    pc = pt.PistonCylinderConfig(contents=g,params=input_params)
+    pc = pt.PistonCylinderNet(contents=g,params=input_params)
 
     assert np.allclose(pc.T,T)
     assert np.allclose(pc.P,P)

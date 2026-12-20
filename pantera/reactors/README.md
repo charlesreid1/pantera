@@ -8,11 +8,11 @@ import pantera as pt
 pr = pt.PanteraReactor()
 ```
 
-Most useful modeling work happens at the reactor-network level (in Pantera, a
-[Configuration](../configurations/README.md)) rather than on the reactor itself.
+Most modeling work happens at the reactor-network level, which Pantera builds with
+[`SingleReactorNet` and `PistonCylinderNet`](../configurations/README.md).
 This submodule provides the reactor building blocks.
 
-## Reactors vs. Configurations
+## Reactors and reactor networks
 
 Cantera separates `Reactor` and `ReactorNet`. Reactors generate source terms for
 a set of ODEs; adding reactors, inlets, and outlets to a `ReactorNet` composes

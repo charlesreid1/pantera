@@ -10,8 +10,8 @@ Sub-modules:
 * Cantera monkey-patches — small helper methods on `cantera.Solution`
 * [gases](gases/README.md) — bottled gases, composition utilities, gas mixing
 * [reactors](reactors/README.md) — `PanteraReactor` and piston-cylinder subclasses
-* [configurations](configurations/README.md) — `Configuration` (reactor + `ReactorNet`
-  wrapper) and `PistonCylinderConfig`
+* [configurations](configurations/README.md) - reactor networks: `SingleReactorNet`
+  (one `PanteraReactor` inside a `ReactorNet`) and `PistonCylinderNet`
 * exceptions — Pantera exception hierarchy
 * engineering — currently empty; placeholder for future applied-engineering code
 
@@ -56,10 +56,10 @@ studies. Constructor works; `autoignition_time()` is still a stub.
 
 [Reactors README](reactors/README.md).
 
-## Configurations submodule
+## Reactor networks (configurations submodule)
 
-`Configuration` wraps a single reactor inside a `ct.ReactorNet`, so you initialize it
-like a reactor and advance it like a network:
+`SingleReactorNet` is a `ct.ReactorNet` that builds one `PanteraReactor` from the gas
+you pass and keeps that reactor as `net.reactor`:
 
 ```python
 import pantera as pt
@@ -67,15 +67,15 @@ import pantera as pt
 g = pt.GRI30()
 g.TPX = 1200, pt.one_atm, "CH4:1, O2:2, N2:7.52"
 
-cfg = pt.Configuration(contents=g)
-cfg.advance(0.01)
-print(cfg.T, cfg.P)
+net = pt.SingleReactorNet(contents=g)
+net.advance(0.01)
+print(net.reactor.T, net.reactor.P)
 ```
 
-`PistonCylinderConfig` is the same idea but the wrapped reactor is a `PistonCylinder`
-(reactor + wall + environment reservoir).
+`PistonCylinderNet` builds a `PistonCylinder` reactor (reactor, wall, and environment
+reservoir) in place of a bare `PanteraReactor`.
 
-[Configurations README](configurations/README.md).
+[Reactor networks README](configurations/README.md).
 
 ## Gases submodule
 

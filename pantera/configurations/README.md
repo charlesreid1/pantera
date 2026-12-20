@@ -1,48 +1,46 @@
-# Configurations Submodule
+# Reactor Networks (configurations submodule)
 
-Classes that wrap a Pantera reactor inside a `ct.ReactorNet`.
+`SingleReactorNet` is a `cantera.ReactorNet` that builds one `PanteraReactor` from
+the gas you pass and keeps that reactor as `net.reactor`. You set up the network in
+one call, by passing a gas and options, and then solve the network with `advance(t)`.
 
-Configurations exist because users want to initialize their system the way they
-initialize reactors — insert a gas, pass options — but solve it the way they
-solve a reactor network, with an `advance(t)` call. `Configuration` handles both.
+To build a network of several reactors, inlets, and outlets, subclass
+`SingleReactorNet` and override `__init__` to build the reactors and flow devices.
+The subclass inherits the `cantera.ReactorNet` integration methods.
 
-You can extend `Configuration` to compose multiple reactors, inlets, outlets,
-etc. Override `__init__` to set up your reactors and flow devices; the
-underlying `ct.ReactorNet` behavior is inherited.
+## `SingleReactorNet`
 
-## How to use Configurations
-
-Cantera's usual pattern:
+Cantera's usual pattern builds the reactor and the network in two steps:
 
 ```python
 import cantera as ct
 
 g = get_gas()  # returns a Solution with TPX set
-ctreactor = ct.Reactor(g)
-ctnet = ct.ReactorNet([ctreactor])
-ctnet.advance(0.01)
+reactor = ct.Reactor(g)
+net = ct.ReactorNet([reactor])
+net.advance(0.01)
 ```
 
-Pantera collapses reactor + network construction into one step:
+`SingleReactorNet` does both steps in one call:
 
 ```python
 import pantera as pt
 
 g = get_gas()
-cfg = pt.Configuration(contents=g)
-cfg.advance(0.01)
-
-print(cfg.T, cfg.P)   # forwards to the wrapped reactor
+net = pt.SingleReactorNet(contents=g)   # builds PanteraReactor(g) + ReactorNet([reactor])
+net.advance(0.01)                       # ReactorNet method
+print(net.reactor.T)                    # the reactor is still there
+print(net.T)                            # shortcut that reads net.reactor.T
 ```
 
-`Configuration` builds its own `PanteraReactor` internally from the `contents`
-you pass — you don't need to construct a reactor first.
+The properties `T`, `P`, `X`, `Y`, and `params` on the network read and write the
+values of `net.reactor`.
 
-## Piston Cylinder Configurations
+## `PistonCylinderNet`
 
-`PistonCylinderConfig` wraps a `PistonCylinder` (reactor + wall + environment
-reservoir) instead of a bare reactor. The pressure difference across the wall
-drives volume change through an expansion coefficient K:
+`PistonCylinderNet` builds a `PistonCylinder` reactor (reactor, wall, and
+environment reservoir) in place of a bare `PanteraReactor`. The pressure difference
+across the wall drives volume change through an expansion coefficient K:
 
 ```
 dV/dt = K * A * (P_left - P_right)
@@ -54,8 +52,9 @@ import pantera as pt
 g = pt.GRI30()
 g.TPX = 1200, pt.one_atm, "CH4:1, O2:2, N2:7.52"
 
-pc = pt.PistonCylinderConfig(contents=g)
-pc.advance(0.01)
+net = pt.PistonCylinderNet(contents=g)
+net.advance(0.01)
+print(net.reactor.T, net.reactor.P)
 ```
 
 [More on piston-cylinder systems](PC.md).

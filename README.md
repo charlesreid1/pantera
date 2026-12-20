@@ -47,7 +47,7 @@ import pantera as pt
 
 # Quickstart
 
-Grab a bottled gas, drop it into a piston-cylinder configuration, advance in time:
+Grab a bottled gas, drop it into a piston-cylinder reactor network, advance in time:
 
 ```python
 import pantera as pt
@@ -55,10 +55,10 @@ import pantera as pt
 g = pt.MethaneAir(phi=1.0)          # stoichiometric CH4/air at 1 atm, 298.15 K
 g.TP = 1200, pt.one_atm             # heat it up so it will ignite
 
-pc = pt.PistonCylinderConfig(contents=g)
-pc.advance(0.01)                    # integrate 10 ms
+net = pt.PistonCylinderNet(contents=g)
+net.advance(0.01)                   # integrate 10 ms
 
-print(pc.T, pc.P)                   # post-ignition state
+print(net.reactor.T, net.reactor.P) # post-ignition state
 ```
 
 Ships mechanisms (in Cantera YAML format):
@@ -75,8 +75,8 @@ Sub-modules under [`pantera/`](pantera/README.md):
 * **reactors** — `PanteraReactor` (extends `ct.Reactor` with `.P` / `.X` / `._contents`
   shortcuts and a params dict), `PistonCylinder` / `IsobaricPC` / `IsochoricPC`, and
   `AutoignitionReactor`.
-* **configurations** — `Configuration` (a `ReactorNet` you can construct like a reactor)
-  and `PistonCylinderConfig`.
+* **configurations** - reactor networks: `SingleReactorNet` (a `ReactorNet` that builds
+  one `PanteraReactor` and keeps it as `net.reactor`) and `PistonCylinderNet`.
 * **exceptions** — Pantera exception hierarchy.
 
 See the [core source README](pantera/README.md) for details on each submodule.
@@ -90,5 +90,5 @@ pip install -e '.[test]'
 pytest
 ```
 
-Tests exercise the gases, bottled gases, reactors, configurations, and
+Tests exercise the gases, bottled gases, reactors, reactor networks, and
 autoignition-reactor code paths.
