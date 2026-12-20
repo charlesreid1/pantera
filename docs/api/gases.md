@@ -2,7 +2,7 @@
 
 ::: pantera.gases.BottledGases
     options:
-      members: [Air, GRI30, SanDiego, MethaneAir]
+      members: [Air, GRI30, SanDiego, MethaneAir, FuelAir, HumidAir]
 
 ::: pantera.gases.CanteraCompositionUtils
     options:
@@ -18,4 +18,4 @@
 
 ::: pantera.gases.CanteraGasUtils
     options:
-      members: [getGasMixture, mixture_TPX]
+      members: [mix, getGasMixture, mixture_TPX]

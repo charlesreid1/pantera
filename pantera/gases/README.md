@@ -16,6 +16,11 @@ from pantera.gases import *
 ready_to_ignite = MethaneAir(phi=0.5)
 ```
 
+`FuelAir(fuel, phi)` does the same for any fuel or fuel blend in the mechanism,
+such as `FuelAir('C3H8', phi=0.8)` or `FuelAir('CH4:0.9, H2:0.1')`.
+`HumidAir(rel_humidity, T, P)` returns air with water vapor at the given relative
+humidity.
+
 ## Cantera Composition Utilities
 
 Cantera provides two ways of specifying composition, neither particularly
@@ -150,8 +155,10 @@ thermochemical states, and mix them all
 together. It then returns the mixture
 as a single Cantera gas object.
 
-You can specify your mixing proportions
-by mole, mass, or volume fraction.
+`getGasMixture()` takes mixing proportions by mole fraction and estimates the
+mixture temperature with a constant-heat-capacity average. `mix(gases, amounts,
+basis='mole'|'mass')` conserves enthalpy exactly and takes mole or mass amounts;
+see the Gases docs page, `docs/gases.md`.
 
 ```python
 import pantera as pt

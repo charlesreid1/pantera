@@ -74,8 +74,8 @@ builds a mechanism from a subset of species.
 
 Sub-modules under [`pantera/`](pantera/README.md):
 
-* **gases** — bottled gases (`Air`, `GRI30`, `SanDiego`, `MethaneAir`), composition
-  utilities, and a gas-mixing helper.
+* **gases** — bottled gases (`Air`, `GRI30`, `SanDiego`, `MethaneAir`, `FuelAir`,
+  `HumidAir`), composition utilities, and enthalpy-conserving gas mixing with `mix()`.
 * **reactors** — `PanteraReactor` (extends `ct.Reactor` with `.P` / `.X` / `._contents`
   shortcuts and a params dict), `PistonCylinder` / `IsobaricPC` / `IsochoricPC`, and
   `AutoignitionReactor`.

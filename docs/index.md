@@ -45,7 +45,7 @@ print(net.reactor.T, net.reactor.P)
 
     ---
 
-    Bottled gases, composition format converters, and gas mixing.
+    Bottled gases for any fuel and for humid air, composition format converters, and enthalpy-conserving gas mixing.
 
     [:octicons-arrow-right-24: Gases](gases.md)
 
