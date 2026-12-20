@@ -2,6 +2,18 @@
 
 Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.
 
+## 3.1.0 (2026-12-20)
+
+Cantera extensions. Merge commit: [`e6e226c`](https://git.charlesreid1.com/charlesreid1/pantera/commit/e6e226cf04c167b80fc990045b84b4326d80742e).
+
+### Added
+
+- `Solution.adiabatic_flame_temperature()` returns the temperature of a copy of the gas equilibrated at constant enthalpy and pressure, and leaves the gas unchanged ([`5ca336e`](https://git.charlesreid1.com/charlesreid1/pantera/commit/5ca336e10ef36f059ed27f32ee3a1de9571ceee1)).
+- `Solution.set_state()` sets temperature in Celsius and pressure in atm, bar, or psi, with optional `X` or `Y` composition ([`5ca336e`](https://git.charlesreid1.com/charlesreid1/pantera/commit/5ca336e10ef36f059ed27f32ee3a1de9571ceee1)).
+- A one-line `repr` on `cantera.Solution` showing the mechanism name, temperature, pressure, and top three species ([`5ca336e`](https://git.charlesreid1.com/charlesreid1/pantera/commit/5ca336e10ef36f059ed27f32ee3a1de9571ceee1)).
+- `pt.one_psi` and `pt.OnePsi` pressure aliases ([`5ca336e`](https://git.charlesreid1.com/charlesreid1/pantera/commit/5ca336e10ef36f059ed27f32ee3a1de9571ceee1)).
+- Cantera Extensions API page, and the new methods on the Cantera Extensions guide page ([`e2087d2`](https://git.charlesreid1.com/charlesreid1/pantera/commit/e2087d2e9cbfcbbd251943920f31415b6560264d)).
+
 ## 3.0.0 (2026-12-20)
 
 Reactor network rename. Merge commit: [`0cecff8`](https://git.charlesreid1.com/charlesreid1/pantera/commit/0cecff866c75a14020b0f621821cb5bb56e478bb).
