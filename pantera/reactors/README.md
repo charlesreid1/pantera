@@ -70,7 +70,8 @@ See [Piston Cylinder details](../configurations/PC.md).
 
 ### `AutoignitionReactor`
 
-`IsobaricPC` intended for constant-pressure autoignition studies.
+A `PanteraReactor` built on Cantera's `ConstPressureReactor`, for
+constant-pressure autoignition studies with any equation of state.
 `autoignition_time(t_max=1.0)` steps the reactor until `dT/dt` peaks and returns
 the time of the peak, or `None` if the mixture has not ignited by `t_max`.
 The mixture counts as ignited once its temperature has risen 400 K and `dT/dt`

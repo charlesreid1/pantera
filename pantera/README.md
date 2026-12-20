@@ -62,8 +62,8 @@ pr2 = PanteraReactor(GRI30(), params={'aidt_target': 1e-3})
 Piston-cylinder subclasses: `PistonCylinder` (`PC`), `IsobaricPC` (weightless
 piston, `dV/dt = KA·ΔP` with large `K`), `IsochoricPC` (rigid piston, `K = 0`).
 
-`AutoignitionReactor` is an `IsobaricPC` intended for constant-pressure autoignition
-studies. `autoignition_time()` steps the reactor until `dT/dt` peaks and returns
+`AutoignitionReactor` is a `PanteraReactor` built on Cantera's `ConstPressureReactor`,
+for constant-pressure autoignition studies with any equation of state. `autoignition_time()` steps the reactor until `dT/dt` peaks and returns
 the time of the peak.
 
 [Reactors README](reactors/README.md).
