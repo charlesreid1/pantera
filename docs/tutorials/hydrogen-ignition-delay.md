@@ -152,7 +152,7 @@ The full script below runs the comparison, the crossover temperatures, the sensi
 | 50 atm | 0.70 | 1428.6 | 1.33e-06 | 1.47e-06 | +11% |
 | 50 atm | 1.00 | 1000.0 | 2.99e-03 | 1.80e-03 | -40% |
 
-The paper values come from reading the curves of Figure 3 pixel by pixel from the published PDF, to within about 10%, the width of the printed lines. Above the crossover temperature the delays agree within 3% at every pressure. Below crossover at high pressure the delays differ by up to 40%; see Limits.
+The paper values come from reading the curves of Figure 3 pixel by pixel from the published PDF, to within about 10%, the width of the printed lines. Above the crossover temperature the delays agree within 3% at every pressure. Below crossover at high pressure the delays differ by up to 40%; the Limits section lists where those differences come from.
 
 The script also saves the sweep to `hydrogen_ignition_delay.png`. Solid curves use the detailed mechanism, dashed curves the skeletal mechanism, and open circles mark the values read off Figure 3:
 
@@ -160,9 +160,12 @@ The script also saves the sweep to `hydrogen_ignition_delay.png`. Solid curves u
 
 ## Limits
 
-- Pantera's `SanDiego.yaml` is a different release of the San Diego mechanism from the review's Table 1: it holds 21 reactions among the same 8 reactive species, with falloff forms for some HO2 and H2O2 reactions. The low-temperature, high-pressure delays depend on exactly those HO2 and H2O2 rates, which is where the 10 atm and 50 atm delays at 1000 K differ from Figure 3 by 12% and 40%.
-- The review's skeletal mechanism writes six of its 12 steps as irreversible. The script keeps the detailed mechanism's reversible reactions, so the skeletal mechanism here differs from Table 2 in its reverse rates. At 1 atm and 2000 K the skeletal delay comes out 19% shorter than the detailed delay, while the review shows its two mechanisms differing only at 1 atm and low temperature.
-- The crossover condition, Eq. (31), uses only the two H + O2 rate constants. The steps in the sweep also depend on HO2 consumption, so the crossover temperature marks where the step sits, without predicting the delay.
+This tutorial is for teaching and demonstration only. It shows how to set up the review's calculation in Pantera: the mixture, the reactor, the ignition criterion, the sweep, the crossover condition, and the sensitivity runs. It does not compare the mechanisms rigorously, and the differences from Figure 3 are not findings about which mechanism is right. The differences below are starting points for anyone who wants to analyze the disagreement:
+
+- **Mechanism release:** the script runs Pantera's bundled `SanDiego.yaml` (San Diego release 2014-02-17), not the review's Table 1. The two agree on every rate constant except HO2 + OH, HO2 + HO2, and H2O2 + OH. Table 1 gives each of those three as the sum of two Arrhenius terms, while `SanDiego.yaml` encodes each as a falloff reaction. Those three reactions control ignition at low temperature and high pressure, where the 10 atm and 50 atm delays at 1000 K differ from Figure 3 by 12% and 40%.
+- **Skeletal reverse rates:** the review writes the skeletal steps as separate forward and backward reactions, six of them irreversible. The script keeps the detailed mechanism's reversible reactions, so its skeletal mechanism differs from Table 2 in the reverse rates. At 1 atm and 2000 K the skeletal delay comes out 19% shorter than the detailed delay.
+- **Figure values:** the paper values come from reading Figure 3's printed curves, to within about 10%. The caption says the curves are based on Ref. [50] of the review, whose mechanism may differ from Table 1.
+- **Crossover condition:** Eq. (31) uses only the two H + O2 rate constants, so the crossover temperature marks where the step in each curve sits without predicting the delay on either side.
 
 ## Full script
 
