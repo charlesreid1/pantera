@@ -2,6 +2,21 @@
 
 Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.
 
+## 3.2.0 (2026-12-20)
+
+Reactor features. Merge commit: [`2571726`](https://git.charlesreid1.com/charlesreid1/pantera/commit/2571726f952caa3f41bd6a77fcc162087d9af1d1).
+
+### Added
+
+- `PanteraReactor(..., heat_loss=dict(h=..., area=..., T_wall=...))` and `add_heat_loss()` install a heat-transfer wall to a fixed-temperature reservoir, for every Pantera reactor class ([`6caba4e`](https://git.charlesreid1.com/charlesreid1/pantera/commit/6caba4e26e72ff184249c4aa2f221b81177e2727)).
+- `CompressionPC` drives the piston from a volume-versus-time function, for compression strokes and rapid compression machines ([`6caba4e`](https://git.charlesreid1.com/charlesreid1/pantera/commit/6caba4e26e72ff184249c4aa2f221b81177e2727)).
+- `PanteraReactor.sensitivity_report()` advances a network and returns the reactions with the largest normalized temperature or species sensitivity coefficients, paired with their equations ([`6caba4e`](https://git.charlesreid1.com/charlesreid1/pantera/commit/6caba4e26e72ff184249c4aa2f221b81177e2727)).
+- Heat Loss and Sensitivity Report sections and a `CompressionPC` example on the Reactors page ([`1976c90`](https://git.charlesreid1.com/charlesreid1/pantera/commit/1976c903b8cbcded1fd1a5b5c4a6cbe72e7dc646)).
+
+### Changed
+
+- The guide pages are edited for plainer prose ([`06ec30a`](https://git.charlesreid1.com/charlesreid1/pantera/commit/06ec30a0dfed7e8d8bc957531c83c935e8484140)).
+
 ## 3.1.0 (2026-12-20)
 
 Cantera extensions. Merge commit: [`e6e226c`](https://git.charlesreid1.com/charlesreid1/pantera/commit/e6e226cf04c167b80fc990045b84b4326d80742e).
