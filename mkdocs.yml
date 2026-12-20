@@ -35,6 +35,7 @@ nav:
       - Gases: api/gases.md
       - Reactors: api/reactors.md
       - Reactor Networks: api/reactor-networks.md
+      - Cantera Extensions: api/cantera-extensions.md
       - Exceptions: api/exceptions.md
   - Changelog: changelog.md
 

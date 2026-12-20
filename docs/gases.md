@@ -41,7 +41,7 @@ d['N2']  = (0.79 / 0.21) * d['O2']
 import pantera as pt
 
 gas = pt.SanDiego()
-gas.TPX = 898.15, 9 * pt.one_atm, "C2H6:1.0, O2:4.0"
+gas.set_state(T_C=625, P_atm=9, X="C2H6:1.0, O2:4.0")
 
 pt.convert_gas_to_composition_vector(gas)   # array of mole fractions, mechanism order
 pt.convert_gas_to_composition_dict(gas)     # {'C2H6': 0.2, 'O2': 0.8}
