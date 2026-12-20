@@ -18,22 +18,34 @@ def test_cantera_reactornet():
     ctnet = ct.ReactorNet([ctreactor])
     ctnet.advance(0.01)
 
-def test_configuration():
+def test_single_reactor_net():
     """
-    Testing basic Pantera Configuration functionality
+    Testing basic Pantera SingleReactorNet functionality
     """
     g = get_gas()
-    ptreactor = pt.PanteraReactor(g)
-    ptconfig = pt.Configuration(g)
-    ptconfig.advance(0.01)
+    net = pt.SingleReactorNet(g)
+    net.advance(0.01)
 
-def test_piston_cylinder_config():
+def test_single_reactor_net_reactor():
     """
-    Testing basic piston cylinder configuration functionality
+    Testing that SingleReactorNet exposes its PanteraReactor as net.reactor
     """
     g = get_gas()
-    pc = pt.PistonCylinderConfig(g)
-    pc.advance(0.01)
+    net = pt.SingleReactorNet(contents=g)
+    assert isinstance(net, ct.ReactorNet)
+    assert isinstance(net.reactor, pt.PanteraReactor)
+    net.advance(0.01)
+    assert net.T == net.reactor.T
+    assert net.P == net.reactor.P
+
+def test_piston_cylinder_net():
+    """
+    Testing basic piston-cylinder reactor network functionality
+    """
+    g = get_gas()
+    net = pt.PistonCylinderNet(g)
+    assert isinstance(net.reactor, pt.PistonCylinder)
+    net.advance(0.01)
 
 
 
