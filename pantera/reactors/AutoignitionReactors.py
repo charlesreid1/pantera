@@ -42,7 +42,37 @@ class AutoignitionReactor(IsobaricPC):
     def problem_setup_temperature(self):
         pass
 
-    def autoignition_time(self):
-        # TODO: wrap solve(); compute dT/dt and d2T/dt2 at each step;
-        # once d2T/dt2 goes negative, dT/dt has peaked -> aidt.
-        pass
+    def autoignition_time(self, t_max=1.0, net=None):
+        """
+        Step the reactor until dT/dt peaks and return the time of the
+        peak, or ``None`` if the mixture has not ignited by ``t_max``.
+        With no ``net``, the method builds a ``PanteraReactorNet``
+        holding this reactor.
+
+        The mixture counts as ignited once its temperature has risen
+        400 K above the starting temperature and dT/dt has fallen below
+        10% of its peak. A mixture that heats up by less than 400 K,
+        such as a very lean one, returns ``None``.
+        """
+        if net is None:
+            from ..configurations.PanteraConfigs import PanteraReactorNet
+            net = PanteraReactorNet([self])
+
+        T0 = self.T
+        last = {'t': net.time, 'T': self.T}
+        peak = {'t': None, 'dTdt': 0.0}
+
+        def past_peak(r):
+            dt = net.time - last['t']
+            if dt > 0.0:
+                dTdt = (r.T - last['T']) / dt
+                if dTdt > peak['dTdt']:
+                    peak['t'] = 0.5 * (net.time + last['t'])
+                    peak['dTdt'] = dTdt
+                last['t'], last['T'] = net.time, r.T
+                return r.T > T0 + 400.0 and dTdt < 0.1 * peak['dTdt']
+            return False
+
+        if net.advance_until(past_peak, t_max, reactor=self) is None:
+            return None
+        return peak['t']

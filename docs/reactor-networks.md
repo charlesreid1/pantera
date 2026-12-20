@@ -1,18 +1,61 @@
 # Reactor Networks
 
-`SingleReactorNet` is a `cantera.ReactorNet` that builds one `PanteraReactor` from the gas you pass and keeps that reactor as `net.reactor`. The `pantera.configurations` subpackage holds `SingleReactorNet` and `PistonCylinderNet`, which let you set up a reactor network in one call, by passing a gas and options, and then solve the network with `advance(t)`.
+The `pantera.configurations` subpackage holds reactor networks: subclasses of `cantera.ReactorNet` that build their reactors, walls, and flow devices in one call. Every `cantera.ReactorNet` method, such as `advance()`, `step()`, and `time`, works on a Pantera network.
+
+- `PanteraReactorNet` is the base class. It takes any list of reactors and keeps the list as `net.reactors`.
+- `SingleReactorNet` builds one `PanteraReactor` and keeps that reactor as `net.reactor`.
+- `PistonCylinderNet` builds one piston-cylinder reactor.
+- `StirredReactorNet` builds one reactor with an inlet and an outlet.
+
+## `PanteraReactorNet`
+
+`PanteraReactorNet` takes a list of reactors and integrates all of the reactors together. A network with more than one reactor subclasses `PanteraReactorNet`: the subclass's `__init__` builds the reactors and the walls or flow devices that join the reactors, then passes the reactor list to `super().__init__()`. The [custom network example](#custom-network-example-subclassing-panterareactornet) writes such a subclass.
+
+```python
+import pantera as pt
+
+g = pt.GRI30()
+g.TPX = 1200, pt.one_atm, "CH4:1, O2:2, N2:7.52"
+
+r = pt.PanteraReactor(g)
+net = pt.PanteraReactorNet([r])
+net.advance(0.01)
+print(net.reactors[0].T)
+```
+
+### Time history
+
+`net.run(t_end, n_points=200)` advances the network to `t_end` and returns a `cantera.SolutionArray` holding the reactor state at `n_points` evenly spaced times, from the current network time to `t_end`. The array has an extra column `t` for the time of each saved state:
+
+```python
+states = net.run(0.05, n_points=200)
+for t, T in zip(states.t[::50], states.T[::50]):
+    print(f"{t:.4f} s  {T:7.1f} K")
+print(states.P[-1], states('OH').X[-1])
+```
+
+### Stop condition
+
+`net.advance_until(condition, t_max)` steps the network until `condition(reactor)` returns true, and returns the network time at that step. If the network reaches `t_max` first, the method returns `None`:
+
+```python
+t = net.advance_until(lambda r: r.T > 1500, t_max=1.0)
+```
+
+Both methods act on `net.reactors[0]` by default, or on `net.reactor` in `SingleReactorNet` and its subclasses. Pass `reactor=` to record or test a different reactor in the network.
+
+## `SingleReactorNet`
 
 ```mermaid
 flowchart LR
     gas["gas (cantera.Solution)"]
     subgraph net["SingleReactorNet"]
-        direction LR
-        reactor["net.reactor (PanteraReactor)"] --> rn["cantera.ReactorNet integrator"]
+        reactor["net.reactor (PanteraReactor)"]
     end
     gas --> reactor
 ```
 
-## `SingleReactorNet`
+`SingleReactorNet` builds one `PanteraReactor` from the gas you pass and keeps that reactor as `net.reactor`:
 
 ```python
 import pantera as pt
@@ -26,9 +69,7 @@ print(net.reactor.T)                    # the PanteraReactor inside the network
 print(net.T)                            # shortcut that reads net.reactor.T
 ```
 
-The properties `T`, `P`, `X`, `Y`, and `params` on the network read and write the values of `net.reactor`. Every `cantera.ReactorNet` method, such as `advance()`, `step()`, and `time`, works on the network, because `SingleReactorNet` subclasses `cantera.ReactorNet`.
-
-Cantera's own pattern builds the reactor and the network in two steps, and `SingleReactorNet` does both steps for you:
+The properties `T`, `P`, `X`, `Y`, and `params` on the network read and write the values of `net.reactor`. Cantera's own pattern builds the reactor and the network in two steps:
 
 ```python
 import cantera as ct
@@ -38,11 +79,25 @@ net = ct.ReactorNet([reactor])
 net.advance(0.01)
 ```
 
-To build a network of several reactors, inlets, and outlets, subclass `SingleReactorNet` and override `__init__` to build the reactors and flow devices. The subclass inherits the `cantera.ReactorNet` integration methods.
-
 ## `PistonCylinderNet`
 
-`PistonCylinderNet` builds a `PistonCylinder` reactor (a reactor, a piston wall, and an environment reservoir) in place of a bare `PanteraReactor`, and keeps that reactor as `net.reactor`.
+```mermaid
+flowchart TB
+    gas["gas"]
+    subgraph net["PistonCylinderNet"]
+        direction TB
+        subgraph integrated["integrated by the network"]
+            reactor["net.reactor (PistonCylinder)"]
+        end
+        subgraph fixed["held fixed"]
+            env["net.reactor.env (Reservoir)"]
+        end
+        reactor <-->|"net.reactor.w (piston)"| env
+    end
+    gas --> reactor
+```
+
+`PistonCylinderNet` builds a `PistonCylinder` reactor (a reactor, a piston wall, and an environment reservoir) in place of a bare `PanteraReactor`, and keeps that reactor as `net.reactor`. The network integrates the reactor's state. The environment reservoir keeps its temperature, pressure, and composition for the whole run.
 
 ```python
 import pantera as pt
@@ -75,4 +130,74 @@ The pressure difference across the wall drives the volume change through the exp
 dV/dt = K * A * (P_left - P_right)
 ```
 
-`PistonCylinderNet` accepts an `environment` gas for the reservoir side of the wall. See [Reactors](reactors.md) for the isobaric and isochoric piston variants.
+`PistonCylinderNet` accepts an `environment` gas for the reservoir side of the wall. See [Reactors](reactors.md) for the isobaric, isochoric, and prescribed-compression piston variants.
+
+## `StirredReactorNet`
+
+```mermaid
+flowchart LR
+    subgraph net["StirredReactorNet"]
+        direction LR
+        inlet["net.inlet (Reservoir)"]
+        reactor["net.reactor (PanteraReactor)"]
+        exhaust["net.exhaust (Reservoir)"]
+        inlet -->|"net.inlet_mfc"| reactor
+        reactor -->|"net.outlet_pc"| exhaust
+    end
+```
+
+In a perfectly stirred reactor, fresh gas flows in, mixes with the reactor contents at once, and leaves at the reactor's state. Combustion studies use the perfectly stirred reactor as their standard open-flow model. `StirredReactorNet` builds a perfectly stirred reactor from two flow devices, `net.inlet_mfc` (a `MassFlowController`) and `net.outlet_pc` (a `PressureController`):
+
+- A mass flow controller feeds `net.reactor` from the `net.inlet` reservoir at `reactor.mass / residence_time`.
+- A pressure controller drains `net.reactor` into the `net.exhaust` reservoir and holds the reactor pressure at the inlet pressure.
+
+```python
+import pantera as pt
+
+inlet = pt.MethaneAir(phi=1.0)      # fresh gas at 298.15 K
+burned = pt.MethaneAir(phi=1.0)
+burned.equilibrate('HP')            # start the reactor lit
+
+net = pt.StirredReactorNet(burned, inlet=inlet, residence_time=1e-3)
+net.advance(0.05)
+print(net.T)                        # about 2000 K
+```
+
+The reactor starts from equilibrium products so that the flame is lit. A shorter residence time lowers the steady temperature, and below about 30 microseconds the flame blows out and the reactor cools to the inlet temperature. With no `inlet` gas, the inlet holds a copy of `contents`.
+
+## Custom network example: subclassing `PanteraReactorNet`
+
+```mermaid
+flowchart LR
+    subgraph net["HotColdNet (user-written PanteraReactorNet subclass)"]
+        direction LR
+        hot["net.hot (PanteraReactor)"]
+        cold["net.cold (PanteraReactor)"]
+        hot <-->|"net.wall (Wall, heat transfer coefficient U)"| cold
+    end
+```
+
+This section shows how to write your own network by subclassing `PanteraReactorNet`, using `HotColdNet` as the example: a hot reactor and a cold reactor joined by a heat-conducting wall. You define the class in your own code. Its `__init__` builds both reactors and the wall, then passes both reactors to the base class, and the subclass inherits `advance()`, `run()`, and `advance_until()`:
+
+```python
+import cantera as ct
+import pantera as pt
+
+
+class HotColdNet(pt.PanteraReactorNet):
+    def __init__(self, hot, cold, U=500.0, area=1.0):
+        self.hot = pt.PanteraReactor(hot)
+        self.cold = pt.PanteraReactor(cold)
+        self.wall = ct.Wall(self.hot, self.cold, A=area, U=U)
+        super().__init__([self.hot, self.cold])
+
+
+hot = pt.GRI30()
+hot.TPX = 1000, pt.one_atm, "N2:1"
+cold = pt.GRI30()
+cold.TPX = 300, pt.one_atm, "N2:1"
+
+net = HotColdNet(hot, cold)
+history = net.run(10.0, reactor=net.cold)   # time history of the cold reactor
+print(net.hot.T, net.cold.T)                # both about 472 K
+```

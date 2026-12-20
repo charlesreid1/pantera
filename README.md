@@ -75,8 +75,9 @@ Sub-modules under [`pantera/`](pantera/README.md):
 * **reactors** — `PanteraReactor` (extends `ct.Reactor` with `.P` / `.X` / `._contents`
   shortcuts and a params dict), `PistonCylinder` / `IsobaricPC` / `IsochoricPC`, and
   `AutoignitionReactor`.
-* **configurations** - reactor networks: `SingleReactorNet` (a `ReactorNet` that builds
-  one `PanteraReactor` and keeps it as `net.reactor`) and `PistonCylinderNet`.
+* **configurations** - reactor networks: `PanteraReactorNet` (a `ReactorNet` built
+  from any list of reactors), `SingleReactorNet` (builds one `PanteraReactor` and keeps
+  that reactor as `net.reactor`), `PistonCylinderNet`, and `StirredReactorNet`.
 * **exceptions** — Pantera exception hierarchy.
 
 See the [core source README](pantera/README.md) for details on each submodule.

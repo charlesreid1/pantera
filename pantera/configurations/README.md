@@ -1,12 +1,28 @@
 # Reactor Networks (configurations submodule)
 
-`SingleReactorNet` is a `cantera.ReactorNet` that builds one `PanteraReactor` from
-the gas you pass and keeps that reactor as `net.reactor`. You set up the network in
-one call, by passing a gas and options, and then solve the network with `advance(t)`.
+Pantera reactor networks are subclasses of `cantera.ReactorNet` that build their
+reactors, walls, and flow devices in one call:
 
-To build a network of several reactors, inlets, and outlets, subclass
-`SingleReactorNet` and override `__init__` to build the reactors and flow devices.
-The subclass inherits the `cantera.ReactorNet` integration methods.
+* `PanteraReactorNet`: the base class. Takes any list of reactors and keeps the list
+  as `net.reactors`.
+* `SingleReactorNet`: builds one `PanteraReactor` and keeps that reactor as `net.reactor`.
+* `PistonCylinderNet`: builds one `PistonCylinder` reactor.
+* `StirredReactorNet`: builds one reactor with an inlet mass flow controller and an
+  outlet pressure controller.
+
+## `PanteraReactorNet`
+
+To build a network of several reactors, subclass `PanteraReactorNet`: `__init__`
+builds the reactors and the walls or flow devices that join the reactors, then
+passes the reactor list to `super().__init__()`. The Reactor Networks docs page,
+[`docs/reactor-networks.md`](../../docs/reactor-networks.md), shows a user-written
+two-reactor subclass as an example.
+
+`net.run(t_end, n_points=200)` advances to `t_end` and returns a `ct.SolutionArray`
+of reactor states with an extra time column `t`. `net.advance_until(condition, t_max)`
+steps until `condition(reactor)` is true and returns the time, or `None` at `t_max`.
+Both act on the first reactor, or on `net.reactor` in the single-reactor networks;
+pass `reactor=` to pick a different reactor.
 
 ## `SingleReactorNet`
 
@@ -58,3 +74,10 @@ print(net.reactor.T, net.reactor.P)
 ```
 
 [More on piston-cylinder systems](PC.md).
+
+## `StirredReactorNet`
+
+`StirredReactorNet` models a perfectly stirred reactor. A mass flow controller feeds `net.reactor` from the
+`net.inlet` reservoir at `reactor.mass / residence_time`, and a pressure controller
+drains the reactor into `net.exhaust` at the inlet pressure. See
+[`docs/reactor-networks.md`](../../docs/reactor-networks.md) for an example.

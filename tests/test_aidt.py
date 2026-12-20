@@ -21,3 +21,17 @@ def test_AutoignitionReactor_specify_contents_inputparams():
     g = get_gas(T, P, X)
 
     pt.AutoignitionReactor(contents=g, params={})
+
+
+def test_AutoignitionReactor_autoignition_time():
+    """Stoichiometric methane-air at 1200 K and 1 atm ignites at about 45.5 ms."""
+    g = pt.MethaneAir(phi=1.0)
+    g.TP = 1200.0, pt.one_atm
+    t = pt.AutoignitionReactor(contents=g).autoignition_time()
+    assert abs(t - 0.0455) < 0.0005
+
+
+def test_AutoignitionReactor_no_ignition_returns_none():
+    g = pt.MethaneAir(phi=1.0)
+    g.TP = 600.0, pt.one_atm
+    assert pt.AutoignitionReactor(contents=g).autoignition_time(t_max=0.05) is None
