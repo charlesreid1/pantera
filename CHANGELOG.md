@@ -2,6 +2,25 @@
 
 Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.
 
+## 3.5.0 (2026-12-20)
+
+Gas tools. Merge commit: [`b486402`](https://git.charlesreid1.com/charlesreid1/pantera/commit/b486402a063616826937ae6aa616920a4e05cf1b).
+
+### Added
+
+- `pt.FuelAir()` mixes any fuel or fuel blend with air at an equivalence ratio, through Cantera's `set_equivalence_ratio()` ([`3f45916`](https://git.charlesreid1.com/charlesreid1/pantera/commit/3f45916594909a6e484c7f19d9b7430f0736909e)).
+- `pt.HumidAir()` returns air with water vapor at a relative humidity, with the saturation pressure from `ct.Water()` ([`3f45916`](https://git.charlesreid1.com/charlesreid1/pantera/commit/3f45916594909a6e484c7f19d9b7430f0736909e)).
+- `pt.mix()` mixes gases by mole or mass while conserving enthalpy, through `ct.Quantity` objects ([`3f45916`](https://git.charlesreid1.com/charlesreid1/pantera/commit/3f45916594909a6e484c7f19d9b7430f0736909e)).
+- Gases page sections for fuel-air mixtures, humid air, and `pt.mix()` ([`b824c2b`](https://git.charlesreid1.com/charlesreid1/pantera/commit/b824c2bd0b2658b79a48e3c74475cf9d05e6b1b7)).
+
+### Changed
+
+- `MethaneAir()` returns `FuelAir('CH4', phi)` ([`3f45916`](https://git.charlesreid1.com/charlesreid1/pantera/commit/3f45916594909a6e484c7f19d9b7430f0736909e)).
+
+### Fixed
+
+- The gases README says `getGasMixture()` takes mole proportions only ([`b824c2b`](https://git.charlesreid1.com/charlesreid1/pantera/commit/b824c2bd0b2658b79a48e3c74475cf9d05e6b1b7)).
+
 ## 3.4.0 (2026-12-20)
 
 Mechanism tools. Merge commit: [`57be921`](https://git.charlesreid1.com/charlesreid1/pantera/commit/57be921b5dab3597e2e884f1227b51c77262b6ae).
