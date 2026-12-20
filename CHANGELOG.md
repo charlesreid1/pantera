@@ -2,6 +2,18 @@
 
 Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.
 
+## 3.4.0 (2026-12-20)
+
+Mechanism tools. Merge commit: [`57be921`](https://git.charlesreid1.com/charlesreid1/pantera/commit/57be921b5dab3597e2e884f1227b51c77262b6ae).
+
+### Added
+
+- `pt.list_mechanisms()` returns each bundled YAML file with each phase's name, elements, species count, and reaction count ([`ee1ccb0`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ee1ccb0f230b491ee46c3d2b514f8e4a8604f3c4)).
+- `pt.import_chemkin()` converts a Chemkin mechanism with `ck2yaml` into `~/.pantera/mechanisms` (or `$PANTERA_MECHANISM_DIR`), which Pantera adds to Cantera's search path on import ([`ee1ccb0`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ee1ccb0f230b491ee46c3d2b514f8e4a8604f3c4)).
+- `pt.subset_mechanism()` builds a `cantera.Solution` from a subset of species and the reactions among them ([`ee1ccb0`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ee1ccb0f230b491ee46c3d2b514f8e4a8604f3c4)).
+- `scripts/write_mechanism_catalog.py` writes `pantera/mechanisms/CATALOG.md` for the Mechanisms page, and a test fails when the catalog is stale ([`ee1ccb0`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ee1ccb0f230b491ee46c3d2b514f8e4a8604f3c4)).
+- Mechanisms page sections for the catalog, Chemkin import, and species subsets, and a Mechanisms API page ([`ad7c8a4`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ad7c8a4e1e51e25d66c8ac3202b36854d11566bb)).
+
 ## 3.3.0 (2026-12-20)
 
 Reactor network base class. Merge commit: [`56fcb87`](https://git.charlesreid1.com/charlesreid1/pantera/commit/56fcb8778ed7dc2349e932dba6a39e58e907d1d9).
