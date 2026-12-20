@@ -34,6 +34,7 @@ nav:
       - Stirred Reactor Blowout Curve: tutorials/stirred-reactor-blowout.md
       - Adiabatic Flame Temperature: tutorials/adiabatic-flame-temperature.md
       - Hydrogen Ignition Delay: tutorials/hydrogen-ignition-delay.md
+      - Skeletal Mechanism by Directed Relation Graph: tutorials/ethylene-skeletal-mechanism.md
   - API Reference:
       - api/index.md
       - Gases: api/gases.md

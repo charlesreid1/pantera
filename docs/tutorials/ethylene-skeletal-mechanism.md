@@ -1,0 +1,195 @@
+# Skeletal Mechanism by Directed Relation Graph
+
+This tutorial reduces a 70-species ethylene mechanism to a skeletal mechanism with the directed relation graph method of Lu and Law (2005), and compares the ignition delays of the two mechanisms. Before any reduction can start, the published mechanism files have to be patched: as downloaded, Cantera cannot read them, and one species' thermodynamic data carries a sign error that converts without complaint.
+
+## Prerequisites
+
+- Python 3.9 or newer.
+- Cantera 3.0 or newer.
+- Pantera; see [Installation](../installation.md).
+- Matplotlib, for the plot at the end: `pip install matplotlib`.
+- Network access, to download the mechanism files the first time the script runs.
+
+## Paper and figures
+
+T. Lu and C. K. Law, "[A directed relation graph method for mechanism reduction](https://doi.org/10.1016/j.proci.2004.08.145)," Proceedings of the Combustion Institute 30:1333-1341, 2005.
+
+The paper reduces the ethylene-air mechanism of Z. Qin, V. V. Lissianski, H. Yang, W. C. Gardiner, S. G. Davis, and H. Wang, "[Combustion chemistry of propane: a case study of detailed reaction mechanism optimization](https://web.archive.org/web/20240421071413/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/c3_opt.pdf)," Proceedings of the Combustion Institute 28:1663-1669, 2000: 70 species and 463 reactions. Two figures of the paper are rebuilt here:
+
+- **Figure 2:** the number of species in the skeletal mechanism against the threshold \(\varepsilon\), from 0.01 to 1. The paper picks \(\varepsilon = 0.16\), which gives 33 species and 205 reactions.
+- **Figure 6:** ignition time against initial temperature, 1000 to 1800 K, at constant pressure and enthalpy, for 0.1, 1, and 30 atm and equivalence ratios 0.6, 1.0, and 1.5, with the detailed and skeletal mechanisms.
+
+The paper samples its reduction states from perfectly stirred reactors and from autoignition, at 0.1 to 30 atm, equivalence ratios 0.7 to 1.3, and initial temperatures 1000 to 1800 K for autoignition.
+
+## Directed relation graph
+
+Each species is a node. Species \(A\) depends on species \(B\) when removing \(B\) would change the production rate of \(A\). The paper measures that dependence by the share of \(A\)'s production that runs through reactions involving \(B\), its Eqs. (4) and (5):
+
+$$
+r_{AB} = \frac{\sum_i \left| \nu_{A,i} \, \omega_i \, \delta_{B,i} \right|}{\sum_i \left| \nu_{A,i} \, \omega_i \right|},
+\qquad
+\delta_{B,i} =
+\begin{cases}
+1 & \text{if reaction } i \text{ involves } B \\
+0 & \text{otherwise}
+\end{cases}
+$$
+
+where \(\nu_{A,i}\) is the net stoichiometric coefficient of \(A\) in reaction \(i\) and \(\omega_i\) is the net rate of reaction \(i\). A species that appears only as a third body does not count as involved. The graph has an edge from \(A\) to \(B\) when \(r_{AB} \ge \varepsilon\). The skeletal mechanism keeps every species reachable along edges from a starting set: here the fuel, C2H4, and the inert species N2 and AR. The paper builds the graph and searches it at each sample point separately, and the skeletal mechanism is the union of the species kept at every point.
+
+## Mechanism files
+
+The Wang lab publishes the Qin et al. mechanism at [https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/](https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/) as three Chemkin files: the reactions in `Mech.txt`, the thermodynamic data in `thermo.txt`, and the transport data in `trandat.txt`. The script downloads the Wayback Machine snapshots of the three files, listed with their checksums in Patching the published files, once into a working directory:
+
+```python
+B = "https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/"
+ARCHIVE = {
+    "Mech.txt": "https://web.archive.org/web/20261220233725id_/" + B + "Mech.txt",
+    "thermo.txt": "https://web.archive.org/web/20261220233732id_/" + B + "thermo.txt",
+    "trandat.txt": "https://web.archive.org/web/20261220233821id_/" + B + "trandat.txt",
+}
+
+for name, url in ARCHIVE.items():
+    urllib.request.urlretrieve(url, original / name)
+```
+
+The `id_` after each timestamp asks the Wayback Machine for the file's original bytes, without its page banner.
+
+## Patching the published files
+
+The patches below were worked out with these versions:
+
+- **Cantera:** 3.2.0, whose `ck2yaml` gives the error messages quoted below.
+- **Pantera:** 3.5.1.
+- **Mechanism files:** downloaded from the Wang lab page on 2026-12-20 and archived the same day. The server dates all three files 2013-10-23 (`Last-Modified` header). Wayback Machine snapshots of the same day hold byte-identical copies, with these SHA-256 checksums:
+    - [`Mech.txt`](https://web.archive.org/web/20261220233725/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/Mech.txt): `cf77e5338094c4b2288d16e75f8f4bac322bad698b108a4a0a229fe9a208cbb0`
+    - [`thermo.txt`](https://web.archive.org/web/20261220233732/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/thermo.txt): `216e730a98dc1804ffcff1d2335464946e9c78507a1a5d7c40f1cd73938bfacb`
+    - [`trandat.txt`](https://web.archive.org/web/20261220233821/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/trandat.txt): `753370e761ddb566d48613652473b80aac15500e9a25da89798ab96815b28322`
+
+The script checks each download against the checksums above and stops before any patch runs if a file differs.
+
+Cantera's Chemkin converter, `ck2yaml`, cannot convert the files as published. Each fix below uncovers the next problem:
+
+1. **Byte-order mark:** `thermo.txt` starts with a UTF-8 byte-order mark, three invisible bytes in front of the `THERMO` keyword. `ck2yaml` does not see the keyword, reads no thermodynamic data at all, and reports `No thermo data found for species 'H2'`, and the same for every one of the 70 species.
+2. **End marker:** the thermodynamic data ends with `ENDOFDATA`, which `ck2yaml` does not recognize as the end of the section: `Unparsable lines while reading thermo data in thermo.txt ... ENDOFDATA`.
+3. **Repeated transport entries:** `trandat.txt` lists C4H6 three times, with Lennard-Jones diameters of 5.180 and 5.176 Å, and C4H, C4H2, and C4H2OH twice each: `Duplicate transport data for species 'C4H6'`. The script keeps the first entry for each species.
+4. **Sign error:** with the first three fixes the files convert, and Cantera's validation then warns that CH2CHO's heat capacity jumps from \(c_p/R = 26.1\) to 11.7 at the 1000 K midpoint of its two polynomials. The fourth coefficient of the low-temperature polynomial reads `0.71585831E-08`; GRI 3.0's CH2CHO entry has the same digits as `-7.15858310E-09`. A copy of the same entry under the name C2H3O, a species the mechanism does not use, has the same typo. This error is the dangerous one: without validation, the mechanism converts and runs with wrong CH2CHO thermochemistry.
+
+The script patches copies of the files and leaves the downloads untouched. Each patch checks that the text it replaces appears in the published file the expected number of times, so the script fails loudly if the files on the server change:
+
+```python
+def replace(text, old, new, count=1):
+    assert text.count(old) == count, f"expected {count} of {old!r} in the published file"
+    return text.replace(old, new)
+
+thermo = replace(thermo, b"\xef\xbb\xbfTHERMO", b"THERMO")
+thermo = replace(thermo, b"ENDOFDATA", b"END")
+thermo = replace(
+    thermo,
+    b" 0.71585831E-08 0.28673851E-11",
+    b"-0.71585831E-08 0.28673851E-11",
+    count=2,
+)
+```
+
+## Converting with `import_chemkin`
+
+`pt.import_chemkin()` runs `ck2yaml` on the patched files and writes the YAML mechanism, here into the working directory. The patched files convert to 70 species and 463 reactions, the counts the paper gives, and pass Cantera's validation with no warnings:
+
+```python
+path = pt.import_chemkin(
+    patched / "Mech.txt",
+    thermo=patched / "thermo.txt",
+    transport=patched / "trandat.txt",
+    name="qin2000",
+    directory=work_dir,
+)
+detailed = pt.Solution(str(path))   # 70 species, 463 reactions
+```
+
+## Sampling states
+
+The reduction needs reactor states that cover the chemistry the skeletal mechanism must reproduce. The script runs ethylene-air autoignition at the paper's reduction conditions, 0.1, 1, and 30 atm, equivalence ratios 0.7, 1.0, and 1.3, and 1000 to 1800 K in steps of 200 K, and saves 40 states from each run. Twenty states are spaced logarithmically in time through the induction period, where the radical pool builds and the ignition delay is decided. Twenty more are spaced evenly in temperature through ignition, up to 90% of the temperature rise:
+
+```python
+for t in tau * np.logspace(-4, -0.05, n):
+    net.advance(t)
+    states.append(reactor.phase.state.copy())
+```
+
+That gives 1800 states. Sampling only by temperature would skip the induction period, where the ignition delay is set.
+
+## Relation matrix
+
+Eq. (4) for every pair of species at one state is a few array operations on Cantera's stoichiometric coefficients and net rates of progress:
+
+```python
+def relation_matrix(gas, state):
+    gas.state = state
+    nu = gas.product_stoich_coeffs - gas.reactant_stoich_coeffs
+    delta = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
+    contrib = np.abs(nu * gas.net_rates_of_progress)
+    total = contrib.sum(axis=1)[:, None]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(total > 0, (contrib @ delta.T) / total, 0.0)
+```
+
+The search runs from the starting set at each state, and the skeletal species are the union over all states:
+
+```python
+for r in relations:
+    reached = set()
+    stack = [gas.species_index(s) for s in start]
+    while stack:
+        a = stack.pop()
+        if a not in reached:
+            reached.add(a)
+            stack.extend(np.flatnonzero(r[a] >= eps))
+    keep |= reached
+```
+
+Taking the largest \(r_{AB}\) over all states first and searching once gives a different, much larger mechanism: one path can then string together edges from different states, and at \(\varepsilon = 0.16\) all 70 species survive.
+
+## Skeletal mechanism
+
+At \(\varepsilon = 0.16\) the reduction keeps 58 species and 354 reactions. `pt.subset_mechanism()` builds the skeletal mechanism from the kept species and every reaction among them:
+
+```python
+species = skeletal_species(detailed, relations, 0.16)
+skeletal = pt.subset_mechanism(str(path), species)
+```
+
+The removed species are C2H6, C3H8, C4H612, C4H7, C4H81, C5H5O, C5H6, CH3CCH2, CH3CHO, CH3OH, HCCOH, and iC3H7. The species count against \(\varepsilon\) stays at 70 up to about 0.03, falls to 58 at 0.16 and 50 at 0.25, and then drops steeply between 0.3 and 0.6, to 14 species at 0.63.
+
+## Results
+
+The full script below downloads, patches, converts, samples, reduces, and compares 162 ignition delays in about 2 minutes. The largest difference in ignition delay between the skeletal and detailed mechanisms, over 1000 to 1800 K in steps of 100 K, with the detailed mechanism as the baseline:
+
+| Equivalence ratio | 0.1 atm | 1 atm | 30 atm |
+|---:|---:|---:|---:|
+| 0.6 | 0.5% | 1.4% | 2.8% |
+| 1.0 | 0.4% | 1.1% | 2.3% |
+| 1.5 | 0.6% | 1.1% | 3.0% |
+
+The equivalence ratios 0.6 and 1.5 lie outside the 0.7 to 1.3 range the reduction sampled, and the skeletal mechanism still holds within 3% there.
+
+The script saves the species count against the threshold and the ignition delays to `ethylene_skeletal_mechanism.png`. The dashed line in the first panel marks \(\varepsilon = 0.16\). Solid curves use the detailed mechanism and open circles the skeletal mechanism:
+
+![Left: the number of species in the skeletal mechanism against the threshold epsilon on a log scale, flat at 70 up to 0.03, 58 at 0.16, and falling steeply between 0.3 and 0.6. Right three panels: ignition delay against initial temperature from 1000 to 1800 K for equivalence ratios 0.6, 1.0, and 1.5, at 0.1, 1, and 30 atm. The skeletal mechanism's open circles sit on the detailed mechanism's curves in every panel.](img/ethylene-skeletal-mechanism.png)
+
+## Limits
+
+This tutorial is for teaching and demonstration only. It shows how to set up the paper's reduction in Pantera: getting and patching the published mechanism, converting it, sampling states, building the relation graph, and checking the skeletal mechanism against the detailed one. It is not a rigorous reproduction of the paper's skeletal mechanism, and the differences below are starting points for anyone who wants to analyze them:
+
+- **Species count:** the reduction here keeps 58 species at \(\varepsilon = 0.16\), where the paper keeps 33. The paper's 33 species stop at C3, with no C4 to C6 species and no aromatics, while the reduction here at \(\varepsilon = 0.16\) keeps C4 to C6 species, benzene (A1) among them.
+- **Sample states:** the paper samples perfectly stirred reactors as well as autoignition, and says it used more than 1000 sample points without saying how it placed them in time. The reduction here samples autoignition only, with the placement described in Sampling states. The species count at a given \(\varepsilon\) depends on both choices, because the skeletal mechanism is a union over every sample.
+- **Patched mechanism:** the detailed mechanism here is the published files with four patches. The paper's authors ran the mechanism through their own codes, and those codes may have read the original files differently.
+- **Reduced mechanism:** the paper goes on to a 16-step reduced mechanism with quasi-steady-state species chosen by computational singular perturbation. This tutorial stops at the skeletal mechanism.
+
+## Full script
+
+The script lives at `docs/tutorials/ethylene_skeletal_mechanism.py` in the Pantera repository. Run `python ethylene_skeletal_mechanism.py` to download, patch, and convert the mechanism into a `qin2000` directory, run the reduction and the ignition comparison, and save the plot.
+
+```python
+--8<-- "docs/tutorials/ethylene_skeletal_mechanism.py"
+```

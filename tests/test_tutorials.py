@@ -42,3 +42,21 @@ def test_hydrogen_ignition_delay():
     tau = tutorial.ignition_delay(gas, 1250.0, 1.0)
     assert abs(tau / 3.37e-5 - 1.0) < 0.1
     assert 900.0 < tutorial.crossover_temperature(gas, 1.0) < 1000.0
+
+
+def test_ethylene_skeletal_mechanism(tmp_path):
+    """The patched Qin et al. files convert to 70 species and 463 reactions, and the reduction keeps fewer species."""
+    import pytest
+
+    tutorial = load_tutorial("ethylene_skeletal_mechanism")
+    try:
+        original = tutorial.download(tmp_path)
+    except OSError as err:
+        pytest.skip(f"mechanism download failed: {err}")
+    path = tutorial.convert(tutorial.patch(original, tmp_path), tmp_path)
+    gas = tutorial.pt.Solution(str(path))
+    assert (gas.n_species, gas.n_reactions) == (70, 463)
+    states = tutorial.sample_states(gas, 1400.0, 1.0, 1.0, n=10)
+    relations = [tutorial.relation_matrix(gas, s) for s in states]
+    species = tutorial.skeletal_species(gas, relations, 0.16)
+    assert "C2H4" in species and len(species) < 70

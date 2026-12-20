@@ -113,6 +113,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Hydrogen Ignition Delay](tutorials/hydrogen-ignition-delay.md)
 
+-   :material-graph-outline:{ .lg .middle } **Skeletal Mechanism by Directed Relation Graph**
+
+    ---
+
+    Patch a published 70-species ethylene mechanism so Cantera can read it, reduce it by directed relation graph, and compare ignition delays, after Lu and Law (2005).
+
+    [:octicons-arrow-right-24: Skeletal Mechanism by Directed Relation Graph](tutorials/ethylene-skeletal-mechanism.md)
+
 </div>
 
 ## API Reference
