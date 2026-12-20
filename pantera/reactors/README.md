@@ -26,13 +26,20 @@ reactor, Pantera reactors work too.
 
 ### `PanteraReactor`
 
-`ct.Reactor` subclass with three additions:
+`ct.Reactor` subclass with these additions:
 
 * `r.P` and `r.X` properties. Modern Cantera exposes `r.T` and `r.Y` directly on
   the reactor, but not `r.P` or `r.X` — those normally go through the phase.
 * `r._contents` — the reactor's phase object.
 * A `params` dict for user-defined problem parameters, plus a `problemSetup()`
   hook subclasses override.
+* `heat_loss=dict(h=..., area=..., T_wall=...)`: a wall with heat transfer
+  coefficient `h` (W/m^2/K) to a reservoir at `T_wall`, so the reactor loses
+  heat in proportion to its temperature difference from the wall.
+* `r.sensitivity_report(net, t_end, species='T', top=10)`: registers every
+  reaction for sensitivity analysis, advances `net` to `t_end`, and returns the
+  `top` reactions with the largest normalized sensitivity coefficients as
+  `(equation, coefficient)` pairs.
 
 ```python
 import pantera as pt
@@ -55,6 +62,9 @@ pressure differences.
 * `PistonCylinder` (`PC`) — base class. No wall parameters set.
 * `IsobaricPC` — weightless piston, large expansion coefficient (`K = 1e6`).
 * `IsochoricPC` — rigid piston, zero expansion coefficient.
+* `CompressionPC`: piston driven by a volume-versus-time function, for
+  engine compression strokes and rapid compression machines:
+  `pt.CompressionPC(contents=g, volume=lambda t: ...)`.
 
 See [Piston Cylinder details](../configurations/PC.md).
 

@@ -1,4 +1,5 @@
 import cantera as ct
+import numpy as np
 
 from ..gases.BottledGases import Air
 
@@ -24,6 +25,9 @@ class PanteraReactor(ct.Reactor):
       ``.contents`` accessor is gone in 3.x).
     * The constructor accepts a ``params`` dict for user-defined
       problem parameters and calls ``problemSetup()`` on them.
+    * ``heat_loss=dict(h=..., area=..., T_wall=...)`` adds a wall with
+      heat transfer coefficient ``h`` [W/m^2/K] and area [m^2] to a
+      reservoir held at ``T_wall`` [K].
 
     Cantera's Reactor is implemented in Cython and populates its state
     from ``__cinit__`` using the first positional argument. To let
@@ -34,10 +38,23 @@ class PanteraReactor(ct.Reactor):
     def __new__(cls, contents=None, *args, **kwargs):
         return ct.Reactor.__new__(cls, _default_contents(contents))
 
-    def __init__(self, contents=None, params=None, **kwargs):
+    def __init__(self, contents=None, params=None, heat_loss=None, **kwargs):
         self.params = params if params is not None else {}
         self.problemSetup()
         super().__init__(_default_contents(contents), **kwargs)
+        if heat_loss is not None:
+            self.add_heat_loss(**heat_loss)
+
+    def add_heat_loss(self, h, area, T_wall):
+        """
+        Add a wall with heat transfer coefficient ``h`` [W/m^2/K] and
+        ``area`` [m^2] between this reactor and a reservoir at ``T_wall`` [K].
+        """
+        phase = _phase(self)
+        wall_gas = ct.Solution(thermo=phase.thermo_model, species=phase.species())
+        wall_gas.TPX = T_wall, phase.P, phase.X
+        self.heat_loss_env = ct.Reservoir(wall_gas)
+        self.heat_loss_wall = ct.Wall(self, self.heat_loss_env, A=area, U=h)
 
     def problemSetup(self):
         """Hook for subclasses to validate/default self.params."""
@@ -67,3 +84,37 @@ class PanteraReactor(ct.Reactor):
         """Write a reaction pathway diagram (graphviz .dot) for the current phase state."""
         rxnpath = ct.ReactionPathDiagram(self._contents, str(element))
         rxnpath.write_dot(file_name + ".dot")
+
+    def sensitivity_report(self, net, t_end, species='T', top=10):
+        """
+        Register every reaction of this reactor for sensitivity analysis,
+        advance ``net`` to ``t_end``, and return the ``top`` reactions with
+        the largest normalized sensitivity coefficients of ``species``
+        (``'T'`` for temperature, or a species name), as a list of
+        ``(equation, coefficient)`` pairs sorted by magnitude.
+
+        Call this on a network that has not been advanced yet. The
+        temperature coefficients assume an ideal gas.
+        """
+        phase = _phase(self)
+        for i in range(phase.n_reactions):
+            self.add_sensitivity_reaction(i)
+        net.advance(t_end)
+
+        names = [net.component_name(i) for i in range(net.n_vars)]
+        rows = [i for i, n in enumerate(names) if n.startswith(self.name + ': ')]
+        state = self.get_state()
+        S = net.sensitivities()[rows]
+
+        if species == 'T':
+            # dT = (du - sum_k u_k dY_k) / cv, with u = U/m, for an ideal gas
+            D = S * state[:, None]
+            m, U = state[0], state[2]
+            u_k = phase.partial_molar_int_energies / phase.molecular_weights
+            dT = (D[2] / m - U / m**2 * D[0] - u_k @ D[3:]) / phase.cv_mass
+            coeffs = dT / phase.T
+        else:
+            coeffs = S[3 + phase.species_index(species)]
+
+        order = np.argsort(-np.abs(coeffs))[:top]
+        return [(phase.reaction(int(i)).equation, float(coeffs[i])) for i in order]

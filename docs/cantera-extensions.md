@@ -42,11 +42,7 @@ g.set_state(T_C=625, P_atm=9, X="C2H6:1.0, O2:4.0")   # 898.15 K, 911925 Pa
 g.set_state(P_psi=50)                                 # T and X unchanged
 ```
 
-- **Temperature:** `T_C`, in degrees Celsius.
-- **Pressure:** one of `P_atm`, `P_bar`, or `P_psi`. Passing two pressures raises `ValueError`.
-- **Composition:** `X` for mole fractions or `Y` for mass fractions, in any form that `TPX` or `TPY` accepts.
-
-A keyword left out keeps the gas's current value.
+Temperature goes in `T_C`, and pressure goes in one of `P_atm`, `P_bar`, or `P_psi`; passing two pressures raises `ValueError`. `X` sets mole fractions and `Y` sets mass fractions, in any form that `TPX` or `TPY` accepts. A keyword left out keeps the gas's current value.
 
 ## One-line repr
 

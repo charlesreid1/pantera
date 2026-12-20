@@ -21,7 +21,7 @@ The equivalence ratio `phi` is the fuel-to-oxidizer ratio divided by the stoichi
 
 ## Composition formats
 
-Cantera accepts two composition formats, and both are awkward in code:
+Cantera accepts two composition formats:
 
 - A string, such as `"CH4:1.0, O2:8.0"`. Strings are tedious to build from molar or volume ratios.
 - A vector, such as `[0.0, 0.7, 9.0, 15.3, 0.0, 1.0e-5]`. The mechanism file fixes the species order, so vectors are hard to write by hand.
