@@ -42,3 +42,23 @@ class IsochoricPC(PC):
         super().__init__(*args, **kwargs)
         self.w.expansion_rate_coeff = 0.0
         self.w.area = 1.0
+
+
+class CompressionPC(PC):
+    """
+    Piston-cylinder whose volume follows a prescribed function of time,
+    ``volume(t)`` [m^3], such as an engine compression stroke or a rapid
+    compression machine trace. The piston velocity is the central
+    difference of ``volume(t)`` over the unit-area piston.
+    """
+
+    def __init__(self, contents=None, volume=None, environment=None,
+                 params=None, dt=1.0e-7, **kwargs):
+        if volume is None:
+            raise ValueError("CompressionPC needs a volume(t) function")
+        super().__init__(contents, environment, params, **kwargs)
+        self.volume_function = volume
+        self.volume = volume(0.0)
+        self.w.expansion_rate_coeff = 0.0
+        self.w.area = 1.0
+        self.w.velocity = lambda t: (volume(t + dt) - volume(t - dt)) / (2.0 * dt)
