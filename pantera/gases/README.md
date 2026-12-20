@@ -57,7 +57,7 @@ Converting gases to composition vectors, dicts, and strings:
 import pantera as pt
 
 gas = pt.SanDiego()
-gas.TPX = 898.15, 9*pt.one_atm, "C2H6:1.0, O2:4.0"
+gas.set_state(T_C=625, P_atm=9, X="C2H6:1.0, O2:4.0")
 
 print(pt.convert_gas_to_composition_vector(gas))
 # ans = [ 0.   0.   0.   0.   0.8  0.   0.   0.   0.   0.   0.   0.   0.   0.   0.
@@ -78,7 +78,7 @@ print(pt.convert_gas_to_composition_string(gas))
 import pantera as pt
 
 gas = pt.SanDiego()
-gas.TPX = 898.15, 9*pt.one_atm, "C2H6:1.0, O2:4.0"
+gas.set_state(T_C=625, P_atm=9, X="C2H6:1.0, O2:4.0")
 
 namesvector = gas.species_names
 xvector = array([ 0.,  0.,  0.,  0.,  0.8,  0.,  0.,  0. , 0.,  0.,  0.,  0.,  0.,  0.,  0., 

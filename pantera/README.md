@@ -28,8 +28,16 @@ Ys = my_solution.mass_fraction(speciesName)
 
 Works for a single species name or a list.
 
+`Solution` also gets:
+
+* `adiabatic_flame_temperature()`: equilibrates a copy of the gas at constant
+  enthalpy and pressure and returns the copy's temperature, leaving the gas unchanged.
+* `set_state(T_C=..., P_atm=..., P_bar=..., P_psi=..., X=..., Y=...)`: sets the
+  state from Celsius and atm, bar, or psi (pounds per square inch).
+* a one-line `repr`, such as `<Solution gri30: 1200 K, 1.00 atm, N2 0.71, O2 0.19, CH4 0.10>`.
+
 Also exposed in the `pantera` namespace: `pt.one_atm` / `pt.OneAtm` / `pt.one_bar`
-/ `pt.OneBar` aliases.
+/ `pt.OneBar` / `pt.one_psi` / `pt.OnePsi` aliases.
 
 ## Reactors submodule
 
