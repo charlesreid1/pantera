@@ -30,6 +30,9 @@ nav:
       - Reactor Networks: reactor-networks.md
       - Mechanisms: mechanisms.md
       - Cantera Extensions: cantera-extensions.md
+  - Tutorials:
+      - Stirred Reactor Blowout Curve: tutorials/stirred-reactor-blowout.md
+      - Adiabatic Flame Temperature: tutorials/adiabatic-flame-temperature.md
   - API Reference:
       - api/index.md
       - Gases: api/gases.md

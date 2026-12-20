@@ -89,6 +89,22 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
 <div class="grid cards" markdown>
 
+-   :material-fire-circle:{ .lg .middle } **Stirred Reactor Blowout Curve**
+
+    ---
+
+    Reactor temperature against residence time down to blowout, after the Sandia PSR report (Glarborg et al. 1986).
+
+    [:octicons-arrow-right-24: Stirred Reactor Blowout Curve](tutorials/stirred-reactor-blowout.md)
+
+-   :material-thermometer-high:{ .lg .middle } **Adiabatic Flame Temperature**
+
+    ---
+
+    Flame temperature and equilibrium products for several fuels and humid air, after NASA CEA (Gordon and McBride 1994).
+
+    [:octicons-arrow-right-24: Adiabatic Flame Temperature](tutorials/adiabatic-flame-temperature.md)
+
 </div>
 
 ## API Reference
