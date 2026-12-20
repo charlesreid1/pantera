@@ -1,20 +1,13 @@
+"""
+Bottled gases: a library of gas mixtures with set mechanisms and compositions,
+inspired by Cantera's GRI30().
+
+Charles Reid, August 2013.
+"""
 import cantera as ct
 
 from .CanteraGasUtils import *
 
-"""
-==========================
-Bottled Gases
-
-Charles Reid
-August 2013
-
-==========================
-
-This is a library of gases with various
-mechanisms and compositions.
-Inspired by Cantera's GRI30().
-"""
 
 DEFAULT_MECH = 'gri30.yaml'
 DEFAULT_GAS_ID = 'gri30'
