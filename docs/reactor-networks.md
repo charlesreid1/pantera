@@ -177,7 +177,7 @@ flowchart LR
     end
 ```
 
-Pantera does not include a `HotColdNet` class. This section shows how to write your own network by subclassing `PanteraReactorNet`, using `HotColdNet` as the example: a hot reactor and a cold reactor joined by a heat-conducting wall. You define the class in your own code. Its `__init__` builds both reactors and the wall, then passes both reactors to the base class, and the subclass inherits `advance()`, `run()`, and `advance_until()`:
+This section shows how to write your own network by subclassing `PanteraReactorNet`, using `HotColdNet` as the example: a hot reactor and a cold reactor joined by a heat-conducting wall. You define the class in your own code. Its `__init__` builds both reactors and the wall, then passes both reactors to the base class, and the subclass inherits `advance()`, `run()`, and `advance_until()`:
 
 ```python
 import cantera as ct
