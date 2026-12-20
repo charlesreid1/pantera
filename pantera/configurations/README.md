@@ -87,7 +87,7 @@ print(net.reactor.T, net.reactor.P)
 
 ## `StirredReactorNet`
 
-A perfectly stirred reactor: a mass flow controller feeds `net.reactor` from the
+`StirredReactorNet` models a perfectly stirred reactor. A mass flow controller feeds `net.reactor` from the
 `net.inlet` reservoir at `reactor.mass / residence_time`, and a pressure controller
 drains the reactor into `net.exhaust` at the inlet pressure.
 

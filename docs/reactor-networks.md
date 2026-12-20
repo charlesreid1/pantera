@@ -19,7 +19,7 @@ flowchart LR
     end
 ```
 
-`PanteraReactorNet` takes a list of reactors and integrates all of the reactors together. A network with more than one reactor subclasses `PanteraReactorNet`: the subclass's `__init__` builds the reactors and the walls or flow devices that join the reactors, then passes the reactor list to `super().__init__()`. The [two-reactor example](#two-reactor-network-example) below shows a full subclass.
+`PanteraReactorNet` takes a list of reactors and integrates all of the reactors together. A network with more than one reactor subclasses `PanteraReactorNet`: the subclass's `__init__` builds the reactors and the walls or flow devices that join the reactors, then passes the reactor list to `super().__init__()`. `HotColdNet`, in the [two-reactor network example](#two-reactor-network-example), is a full subclass.
 
 ```python
 import pantera as pt
@@ -53,7 +53,7 @@ print(states.P[-1], states('OH').X[-1])
 t = net.advance_until(lambda r: r.T > 1500, t_max=1.0)
 ```
 
-Both methods act on `net.reactors[0]` by default, or on `net.reactor` for the single-reactor networks below. Pass `reactor=` to record or test a different reactor in the network.
+Both methods act on `net.reactors[0]` by default, or on `net.reactor` in `SingleReactorNet` and its subclasses. Pass `reactor=` to record or test a different reactor in the network.
 
 ## `SingleReactorNet`
 
@@ -157,7 +157,7 @@ flowchart LR
     end
 ```
 
-A perfectly stirred reactor is the standard open-flow model in combustion work: fresh gas flows in, mixes with the reactor contents at once, and leaves at the reactor's state. `StirredReactorNet` builds that reactor:
+In a perfectly stirred reactor, fresh gas flows in, mixes with the reactor contents at once, and leaves at the reactor's state. Combustion studies use the perfectly stirred reactor as their standard open-flow model. `StirredReactorNet` builds a perfectly stirred reactor from two flow devices:
 
 - A mass flow controller feeds `net.reactor` from the `net.inlet` reservoir at `reactor.mass / residence_time`.
 - A pressure controller drains `net.reactor` into the `net.exhaust` reservoir and holds the reactor pressure at the inlet pressure.
@@ -188,7 +188,7 @@ flowchart LR
     end
 ```
 
-This subclass of `PanteraReactorNet` holds a hot reactor and a cold reactor joined by a heat-conducting wall. `__init__` builds both reactors and the wall, then passes both reactors to the base class:
+`HotColdNet` subclasses `PanteraReactorNet` and holds a hot reactor and a cold reactor joined by a heat-conducting wall. `__init__` builds both reactors and the wall, then passes both reactors to the base class:
 
 ```python
 import cantera as ct
