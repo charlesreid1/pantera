@@ -81,6 +81,26 @@ print(net.reactor.T, net.reactor.P)
 
     [:octicons-arrow-right-24: Cantera Extensions](cantera-extensions.md)
 
+</div>
+
+## Tutorials
+
+<div class="grid cards" markdown>
+
+-   :material-school:{ .lg .middle } **Tutorials**
+
+    ---
+
+    Published figures rebuilt in Pantera, from the paper's setup to one script.
+
+    [:octicons-arrow-right-24: Tutorials](tutorials/index.md)
+
+</div>
+
+## API Reference
+
+<div class="grid cards" markdown>
+
 -   :material-api:{ .lg .middle } **API Reference**
 
     ---

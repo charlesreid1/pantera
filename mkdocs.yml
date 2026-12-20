@@ -30,6 +30,8 @@ nav:
       - Reactor Networks: reactor-networks.md
       - Mechanisms: mechanisms.md
       - Cantera Extensions: cantera-extensions.md
+  - Tutorials:
+      - tutorials/index.md
   - API Reference:
       - api/index.md
       - Gases: api/gases.md
