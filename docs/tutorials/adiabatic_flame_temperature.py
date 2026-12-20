@@ -116,20 +116,22 @@ def plot(phis, sweep, filename):
 
 
 def main(n_phi=31, plot_file=None):
-    print("CEA example 3")
+    print("CEA example 3, difference = (Pantera - CEA) / CEA")
+    print("P [bar]   CEA [K]  Pantera [K]  Difference  Complete combustion [K]")
     for P_bar, T_cea in CEA_T.items():
         T = cea_example3(P_bar).T
-        T_complete = cea_example3(
-            P_bar, product_gas(["N2", "O2", "Ar", "CO2", "H2O"])
-        ).T
+        complete = product_gas(["N2", "O2", "Ar", "CO2", "H2O"])
+        T_complete = cea_example3(P_bar, complete).T
+        diff = (T - T_cea) / T_cea
         print(
-            f"{P_bar:5.0f} bar: {T:.2f} K, CEA {T_cea:.2f} K, complete combustion {T_complete:.2f} K"
+            f"{P_bar:7.0f}  {T_cea:8.2f}  {T:11.2f}  {diff:+10.3%}  {T_complete:23.2f}"
         )
 
     gas = cea_example3(1.0)
-    print("Mole fractions at 1 bar")
+    print("Species  CEA X at 1 bar  Pantera X  Difference")
     for name, x_cea in CEA_X_1BAR.items():
-        print(f"{name:>4s} {gas[name].X[0]:.4e}, CEA {x_cea:.4e}")
+        x = gas[name].X[0]
+        print(f"{name:>7s}  {x_cea:14.4e}  {x:9.4e}  {(x - x_cea) / x_cea:+10.2%}")
 
     phis = np.linspace(0.5, 2.0, n_phi)
     sweep = {

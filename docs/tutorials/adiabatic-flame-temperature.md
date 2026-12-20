@@ -140,24 +140,30 @@ The water vapor adds mass that the flame heat has to warm, so the stoichiometric
 
 ## Results
 
-The full script below runs example 3 and the sweeps in about 14 s. Pantera's flame temperatures for example 3, next to CEA's:
+The full script below runs example 3 and the sweeps in about 14 s. The difference columns use CEA as the baseline, (Pantera - CEA) / CEA.
 
-- **100 bar:** 2419.53 K, CEA 2419.33 K.
-- **10 bar:** 2391.65 K, CEA 2391.60 K.
-- **1 bar:** 2340.02 K, CEA 2340.16 K.
+Flame temperatures for example 3:
 
-Pantera's major product mole fractions at 1 bar, next to CEA's:
+| Pressure | CEA [K] | Pantera [K] | Difference |
+|---:|---:|---:|---:|
+| 100 bar | 2419.33 | 2419.53 | +0.008% |
+| 10 bar | 2391.60 | 2391.65 | +0.002% |
+| 1 bar | 2340.16 | 2340.02 | -0.006% |
 
-- **N2:** 0.73138, CEA 0.73142.
-- **CO2:** 0.10705, CEA 0.10712.
-- **H2O:** 0.099254, CEA 0.099280.
-- **O2:** 0.029772, CEA 0.029742.
-- **CO:** 0.0092965, CEA 0.0092288.
-- **NO:** 0.0061764, CEA 0.0061768.
-- **OH:** 0.0051997, CEA 0.0051814.
-- **H2:** 0.0015045, CEA 0.0014948.
+Product mole fractions at 1 bar:
 
-The flame temperatures agree within 0.2 K, and the minor species CO, OH, and H2 agree within 1%.
+| Species | CEA | Pantera | Difference |
+|:---|---:|---:|---:|
+| N2 | 0.73142 | 0.73138 | -0.01% |
+| CO2 | 0.10712 | 0.10705 | -0.06% |
+| H2O | 0.099280 | 0.099254 | -0.03% |
+| O2 | 0.029742 | 0.029772 | +0.10% |
+| CO | 0.0092288 | 0.0092965 | +0.73% |
+| NO | 0.0061768 | 0.0061764 | -0.01% |
+| OH | 0.0051814 | 0.0051997 | +0.35% |
+| H2 | 0.0014948 | 0.0015045 | +0.65% |
+
+The flame temperatures agree within 0.01%, and every mole fraction agrees within 1%. The minor species CO, OH, and H2 differ the most, by 0.35% to 0.73%.
 
 The script also saves the equivalence-ratio sweep to `adiabatic_flame_temperature.png`:
 
