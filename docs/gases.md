@@ -97,5 +97,5 @@ print(mix.X)
 - Pressure is the mole-averaged pressure.
 - All gases must share one mechanism, so the mixture holds the same species as each input gas.
 
-!!! warning "One object, three references"
-    `[pt.Solution('gri30.yaml')] * 3` creates one `Solution` and a list of three references to that one object, so changing one gas changes all three. Build the list with a comprehension, as in the example above.
+!!! warning "List comprehension required for a list of gases"
+    Build a list of gases with a list comprehension, such as `[pt.Solution('gri30.yaml') for _ in range(3)]`. List multiplication, such as `[pt.Solution('gri30.yaml')] * 3`, creates one `Solution` and repeats that one object three times, so setting the state of any gas in the list sets the state of all three.
