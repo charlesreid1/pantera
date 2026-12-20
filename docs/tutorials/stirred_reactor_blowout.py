@@ -2,16 +2,21 @@
 Stirred reactor blowout curve: steady reactor temperature against
 residence time for stoichiometric methane-air, down to blowout.
 """
+
 import numpy as np
 
 import pantera as pt
 
-MECH = "gri30.yaml"       # mechanism file: species, thermo data, and reactions
+# Mechanism file: species, thermo data, and reactions
+MECH = "gri30.yaml"
 FUEL = "CH4"
 PHI = 1.0
-T_INLET = 298.15          # K
-P = pt.one_atm            # Pa
-LIT_MARGIN = 300.0        # K above the inlet temperature that counts as lit
+# Inlet temperature [K]
+T_INLET = 298.15
+# Pressure [Pa]
+P = pt.one_atm
+# Temperature rise above the inlet [K] that counts as lit
+LIT_MARGIN = 300.0
 
 
 def copy_gas(gas):
@@ -35,8 +40,9 @@ def burned_gas():
 
 def steady_state(contents, inlet, residence_time):
     """Run a stirred reactor from ``contents`` to steady state and return the network."""
-    net = pt.StirredReactorNet(copy_gas(contents), inlet=inlet,
-                               residence_time=residence_time)
+    net = pt.StirredReactorNet(
+        copy_gas(contents), inlet=inlet, residence_time=residence_time
+    )
     try:
         net.advance_to_steady_state()
     except pt.CanteraError:
@@ -95,13 +101,27 @@ def plot(results, tau_b, T_b, filename):
     color = "#d9480f"
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.plot(*zip(*sorted(lit)), color=color, lw=2, marker="o", ms=5,
-            label="burning branch")
-    ax.plot(*zip(*out), ls="none", marker="o", ms=6, mfc="none", mec=color,
-            label="blown out")
+    ax.plot(
+        *zip(*sorted(lit)), color=color, lw=2, marker="o", ms=5, label="burning branch"
+    )
+    ax.plot(
+        *zip(*out),
+        ls="none",
+        marker="o",
+        ms=6,
+        mfc="none",
+        mec=color,
+        label="blown out",
+    )
     ax.axvline(tau_b, color="gray", ls="--", lw=1)
-    ax.annotate(f"blowout\n{tau_b * 1e6:.0f} µs", (tau_b, 900), xytext=(8, 0),
-                textcoords="offset points", va="center", color="0.25")
+    ax.annotate(
+        f"blowout\n{tau_b * 1e6:.0f} µs",
+        (tau_b, 900),
+        xytext=(8, 0),
+        textcoords="offset points",
+        va="center",
+        color="0.25",
+    )
     ax.set_xscale("log")
     ax.set_xlabel("Residence time [s]")
     ax.set_ylabel("Steady reactor temperature [K]")
