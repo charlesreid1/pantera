@@ -52,3 +52,7 @@ coverage.xml
 # Sphinx documentation
 docs/_build/
 
+
+# Documentation site build and local venv
+site/
+.venv/
