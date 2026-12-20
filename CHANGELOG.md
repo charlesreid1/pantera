@@ -2,6 +2,16 @@
 
 Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.
 
+## 3.0.0 (2026-12-20)
+
+Reactor network rename. Merge commit: [`0cecff8`](https://git.charlesreid1.com/charlesreid1/pantera/commit/0cecff866c75a14020b0f621821cb5bb56e478bb).
+
+### Changed
+
+- `Configuration` is renamed `SingleReactorNet`, and `PistonCylinderConfig` is renamed `PistonCylinderNet` ([`7085c97`](https://git.charlesreid1.com/charlesreid1/pantera/commit/7085c97d916c9e20fdf17b58cb69971fa1afe74a)).
+- The reactor inside a network is the public attribute `net.reactor` ([`7085c97`](https://git.charlesreid1.com/charlesreid1/pantera/commit/7085c97d916c9e20fdf17b58cb69971fa1afe74a)).
+- The Configurations docs pages are now the Reactor Networks pages, with a diagram of the reactor inside the network and examples that read `net.reactor` ([`ea6aa45`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ea6aa455ed7d46391042cbc27a57c46b3d003792)).
+
 ## 2.1.0 (2026-12-20)
 
 Documentation release. Merge commit: [`47a95fe`](https://git.charlesreid1.com/charlesreid1/pantera/commit/47a95feeec1a3f14872e794c3b83cee890f9eccb).
