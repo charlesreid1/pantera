@@ -101,7 +101,7 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     ---
 
-    Flame temperature and equilibrium products for several fuels and humid air, after NASA CEA (Gordon and McBride 1994).
+    Flame temperature and equilibrium products of a liquid fuel blend in preheated air, after example 3 of NASA's CEA manual (McBride and Gordon 1996), then sweeps for several fuels and humid air.
 
     [:octicons-arrow-right-24: Adiabatic Flame Temperature](tutorials/adiabatic-flame-temperature.md)
 

@@ -26,3 +26,10 @@ def test_stirred_reactor_blowout():
     assert results[0][1] > 2100.0
     assert tau_blowout is not None
     assert 3.0e-5 < tau_blowout < 2.0e-4
+
+
+def test_adiabatic_flame_temperature():
+    """CEA example 3 at 100 bar within 1 K of CEA, and stoichiometric methane-air between 2200 K and 2250 K."""
+    tutorial = load_tutorial("adiabatic_flame_temperature")
+    assert abs(tutorial.cea_example3(100.0).T - 2419.33) < 1.0
+    assert 2200.0 < tutorial.flame_temperature("CH4", 1.0) < 2250.0

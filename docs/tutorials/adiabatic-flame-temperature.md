@@ -1,6 +1,178 @@
-# Adiabatic Flame Temperature and Equilibrium Products
+# Adiabatic Flame Temperature
 
-Rebuilds a constant enthalpy and pressure example problem from S. Gordon and B. J. McBride, "Computer Program for Calculation of Complex Chemical Equilibrium Compositions and Applications," NASA Reference Publication 1311, 1994, with `FuelAir`, `HumidAir`, `set_state()`, and `adiabatic_flame_temperature()`.
+This tutorial rebuilds example 3 of NASA's CEA users manual, the flame temperature and equilibrium products of a liquid fuel blend burned in preheated air, and then sweeps the flame temperature of methane, hydrogen, and propane over equivalence ratio, in dry and humid air.
 
-!!! note "Placeholder"
-    This page is a placeholder for the tutorial in progress.
+## Prerequisites
+
+- Python 3.9 or newer.
+- Cantera 3.0 or newer.
+- Pantera; see [Installation](../installation.md).
+- Matplotlib, for the plot at the end: `pip install matplotlib`.
+
+## Paper and table
+
+CEA (Chemical Equilibrium with Applications) is NASA's equilibrium program, documented in two reports:
+
+- S. Gordon and B. J. McBride, "[Computer Program for Calculation of Complex Chemical Equilibrium Compositions and Applications, I. Analysis](https://ntrs.nasa.gov/citations/19950013764)," NASA Reference Publication 1311, 1994.
+- B. J. McBride and S. Gordon, "[Computer Program for Calculation of Complex Chemical Equilibrium Compositions and Applications, II. Users Manual and Program Description](https://ntrs.nasa.gov/citations/19960044559)," NASA Reference Publication 1311, 1996.
+
+Example 3 of the users manual (section 7.2.1, with the output listing in appendix G) is a combustion problem at constant enthalpy and pressure, an "hp" problem in CEA's terms:
+
+- **Fuel:** a liquid blend of 40% toluene, `C7H8(L)`, and 60% n-octane, `C8H18(L),n-octa`, by mass, at 298.15 K.
+- **Oxidizer:** air preheated to 700 K.
+- **Mixture:** oxidant-to-fuel mass ratio 17, an equivalence ratio of 0.852.
+- **Pressures:** 100, 10, and 1 bar.
+
+CEA reports a reactant mixture enthalpy of 317.83 kJ/kg and flame temperatures of 2419.33 K at 100 bar, 2391.60 K at 10 bar, and 2340.16 K at 1 bar, with the mole fraction of every product species.
+
+## The constant enthalpy and pressure problem
+
+The burned gas of an adiabatic flame at constant pressure has the enthalpy of the unburned reactants. Each reactant \(i\) enters at its own temperature \(T_i\) with mass fraction \(w_i\):
+
+$$
+h_\text{products}\left(T_\text{ad}, P\right) = h_\text{reactants} = \sum_i w_i \, h_i\left(T_i\right)
+$$
+
+The product composition at the adiabatic flame temperature \(T_\text{ad}\) and pressure \(P\) is the one that minimizes the Gibbs energy with the amount of each element held fixed. CEA solves the problem by Gibbs energy minimization, and Cantera's `gas.equilibrate("HP")` solves the same problem for a gas at a set enthalpy and pressure.
+
+## Thermodynamic data and product species
+
+Cantera ships the NASA Glenn thermodynamic database, the database CEA reads, as two species files: `nasa_gas.yaml` for gases and `nasa_condensed.yaml` for liquids and solids. The files hold species and no phase, so the script builds an ideal-gas phase from every gas species made of carbon, hydrogen, oxygen, nitrogen, and argon, 147 species in all:
+
+```python
+import pantera as pt
+
+ELEMENTS = {"C", "H", "O", "N", "Ar"}
+species = [s for s in pt.Species.list_from_file("nasa_gas.yaml")
+           if set(s.composition) <= ELEMENTS]
+gas = pt.Solution(thermo="ideal-gas", species=species, name="nasa-products")
+```
+
+CEA's air holds argon and a trace of carbon dioxide along with nitrogen and oxygen. The example's reactant listing gives the air's atoms per mole, which come to these mole fractions:
+
+```python
+AIR = "N2:0.78085, O2:0.209475, Ar:0.00937, CO2:0.00032"
+```
+
+## Reactant enthalpy
+
+A gas phase cannot hold the liquid fuels, so the script adds up the reactant enthalpy from each reactant's own thermodynamic data. The air is a gas at 700 K, and each liquid fuel's molar enthalpy at 298.15 K comes from its NASA polynomial, `species.thermo.h(T)`, divided by its molecular weight:
+
+```python
+w_air, w_fuel = O_TO_F / (1 + O_TO_F), 1 / (1 + O_TO_F)
+gas.TPX = T_AIR, pt.one_atm, AIR
+h = w_air * gas.enthalpy_mass
+
+liquids = {s.name: s for s in pt.Species.list_from_file("nasa_condensed.yaml")}
+for name, w in FUELS.items():
+    fuel = liquids[name]
+    W = sum(pt.Element(e).weight * n for e, n in fuel.composition.items())
+    h += w_fuel * w * fuel.thermo.h(T_FUEL) / W
+```
+
+The sum comes to 317.83 kJ/kg, the value CEA prints. The script's `reactants()` function also counts the kilomoles of each element per kilogram of mixture, the only input the equilibrium step needs from the reactants: `gas.elemental_mass_fraction()` gives the air's share, and each fuel's formula gives the fuel's share.
+
+## Flame temperature and products
+
+The script gives the gas any composition with the right element amounts: all carbon as CO2, all hydrogen as H2O, all nitrogen as N2, and the leftover oxygen as O2. `g.set_state(P_bar=...)` sets the pressure in bar, and `gas.HP` sets the mixture enthalpy:
+
+```python
+X = {
+    "Ar": el["Ar"],
+    "N2": el["N"] / 2,
+    "H2O": el["H"] / 2,
+    "CO2": el["C"],
+    "O2": el["O"] / 2 - el["C"] - el["H"] / 4,
+}
+gas.set_state(P_bar=100.0, X=X)
+gas.HP = h0, gas.P
+print(gas)        # <Solution nasa-products: 2457 K, 98.69 atm, N2 0.74, CO2 0.12, H2O 0.10>
+```
+
+At this point the gas holds complete-combustion products at the reactant enthalpy, at 2457 K. `gas.adiabatic_flame_temperature()` equilibrates a copy of the gas and returns the copy's temperature, 2419.53 K, without changing `gas`. `gas.equilibrate("HP")` changes `gas` itself to the equilibrium products, which the script reads mole fraction by mole fraction:
+
+```python
+T_ad = gas.adiabatic_flame_temperature()   # 2419.53 K
+gas.equilibrate("HP")
+print(gas["CO"].X[0], gas["OH"].X[0], gas["NO"].X[0])
+```
+
+## Dissociation
+
+At flame temperatures, part of the CO2 and H2O splits into CO, H2, OH, O, and H. Splitting molecules takes energy, so dissociation lowers the flame temperature. The script measures that drop by running example 3 again with only the complete-combustion products N2, O2, Ar, CO2, and H2O:
+
+```python
+complete = product_gas(["N2", "O2", "Ar", "CO2", "H2O"])
+cea_example3(1.0, complete).T              # 2457.13 K
+```
+
+With complete-combustion products the flame reaches 2457.13 K at every pressure. With all 147 species the flame reaches 38 K less at 100 bar, 65 K less at 10 bar, and 117 K less at 1 bar. Dissociation makes more molecules than it uses, so a higher pressure holds it back, and the flame temperature rises with pressure.
+
+## Equivalence-ratio sweep
+
+`pt.FuelAir()` builds any fuel-air mixture at an equivalence ratio, here with the GRI 3.0 mechanism, `gri30.yaml`, at 298.15 K and 1 atm. The mechanism file supplies the species and their thermodynamic data; the equilibrium step uses no reactions:
+
+```python
+MECH = "gri30.yaml"
+
+def flame_temperature(fuel, phi, oxidizer="O2:0.21, N2:0.79"):
+    gas = pt.FuelAir(fuel, phi=phi, mech=MECH, oxidizer=oxidizer)
+    return gas.adiabatic_flame_temperature()
+
+phis = np.linspace(0.5, 2.0, 31)
+sweep = {f: [flame_temperature(f, phi) for phi in phis] for f in ["CH4", "H2", "C3H8"]}
+```
+
+All three fuels reach their peak flame temperature at an equivalence ratio of 1.05, just rich of stoichiometric: 2231 K for methane, 2277 K for propane, and 2394 K for hydrogen.
+
+## Humid air
+
+`pt.HumidAir()` returns air with water vapor at a relative humidity. `pt.convert_gas_to_composition_string()` turns that air into a composition string, which `pt.FuelAir()` takes as its oxidizer:
+
+```python
+for rh in [0.0, 0.5, 1.0]:
+    air = pt.HumidAir(rel_humidity=rh, T=298.15, mech=MECH)
+    oxidizer = pt.convert_gas_to_composition_string(air)
+    print(rh, flame_temperature("CH4", 1.0, oxidizer=oxidizer))
+```
+
+The water vapor adds mass that the flame heat has to warm, so the stoichiometric methane flame temperature falls from 2224.2 K in dry air to 2202.8 K at 50% relative humidity and 2181.0 K at 100% relative humidity.
+
+## Results
+
+The full script below runs example 3 and the sweeps in about 14 s. Pantera's flame temperatures for example 3, next to CEA's:
+
+- **100 bar:** 2419.53 K, CEA 2419.33 K.
+- **10 bar:** 2391.65 K, CEA 2391.60 K.
+- **1 bar:** 2340.02 K, CEA 2340.16 K.
+
+Pantera's major product mole fractions at 1 bar, next to CEA's:
+
+- **N2:** 0.73138, CEA 0.73142.
+- **CO2:** 0.10705, CEA 0.10712.
+- **H2O:** 0.099254, CEA 0.099280.
+- **O2:** 0.029772, CEA 0.029742.
+- **CO:** 0.0092965, CEA 0.0092288.
+- **NO:** 0.0061764, CEA 0.0061768.
+- **OH:** 0.0051997, CEA 0.0051814.
+- **H2:** 0.0015045, CEA 0.0014948.
+
+The flame temperatures agree within 0.2 K, and the minor species CO, OH, and H2 agree within 1%.
+
+The script also saves the equivalence-ratio sweep to `adiabatic_flame_temperature.png`:
+
+![Adiabatic flame temperature against equivalence ratio from 0.5 to 2.0 for methane, hydrogen, and propane in air at 298 K and 1 atm. Each curve peaks at an equivalence ratio of 1.05: methane at 2231 K, propane at 2277 K, and hydrogen at 2394 K. Hydrogen stays hottest across the range.](img/adiabatic-flame-temperature.png)
+
+## Limits
+
+- The product phase holds gases only. CEA also considered solid carbon, `C(gr)`, as a product of example 3 and found none at these lean conditions; a rich mixture that forms soot needs a condensed phase added to the equilibrium calculation.
+- Cantera's NASA files are a later release of the database than the 1996 manual used, so some species data differ slightly. Liquid n-octane's enthalpy at 298.15 K, for example, is -250,293 kJ/kmol in Cantera's file and -250,260 kJ/kmol in the CEA listing.
+- The sweeps use GRI 3.0's thermodynamic data, so the sweep temperatures match reactor runs on GRI 3.0, such as the 2224 K starting state in the [Stirred Reactor Blowout Curve](stirred-reactor-blowout.md) tutorial. GRI 3.0 has no liquid species and no toluene or octane, so example 3 uses the NASA files.
+
+## Full script
+
+The script lives at `docs/tutorials/adiabatic_flame_temperature.py` in the Pantera repository. Run `python adiabatic_flame_temperature.py` to print the comparison and the sweep tables and save the plot.
+
+```python
+--8<-- "docs/tutorials/adiabatic_flame_temperature.py"
+```
