@@ -10,11 +10,13 @@ Pantera reactors inherit from `ct.Reactor`, so a Pantera reactor works anywhere 
 
 ## `PanteraReactor`
 
-`PanteraReactor` is a `ct.Reactor` subclass with three additions:
+`PanteraReactor` is a `ct.Reactor` subclass with these additions:
 
 - `r.P` and `r.X` properties. Cantera's reactor exposes `r.T` and `r.Y` directly, but pressure and mole fractions normally go through the reactor's phase object.
 - `r._contents`, which returns the reactor's phase object.
 - A `params` dict for user-defined problem parameters, plus a `problemSetup()` hook that subclasses override to validate or fill in defaults.
+
+Two further methods, heat loss and the sensitivity report, have their own sections below.
 
 ```python
 import pantera as pt
@@ -41,6 +43,7 @@ dV/dt = K * A * (P_left - P_right)
 - `PistonCylinder` (alias `PC`): the base class, with no wall parameters set. With no `environment` argument, the environment is air at the reactor's temperature and pressure.
 - `IsobaricPC`: a weightless piston with a large expansion coefficient (`K = 1e6`), which holds the reactor at constant pressure.
 - `IsochoricPC`: a rigid piston with `K = 0`, which holds the reactor at constant volume.
+- `CompressionPC`: a piston driven by a volume-versus-time function `volume(t)` in m³, for engine compression strokes and rapid compression machines (lab devices that compress a gas mixture in milliseconds to study ignition).
 
 ```python
 import pantera as pt
@@ -50,6 +53,23 @@ g.TPX = 1200, pt.one_atm, "CH4:1, O2:2, N2:7.52"
 
 constant_p = pt.IsobaricPC(contents=g)
 constant_v = pt.IsochoricPC(contents=g)
+```
+
+`CompressionPC` sets the reactor volume to `volume(0)` and moves the piston at the rate `dV/dt`, taken as a central difference of `volume(t)`. This example compresses air 10:1 in 10 ms:
+
+```python
+import pantera as pt
+
+g = pt.Air()
+V0 = 1.0e-3   # m^3
+
+def volume(t):
+    return V0 * (1.0 - 0.9 * min(t, 0.01) / 0.01)
+
+pc = pt.CompressionPC(contents=g, volume=volume)
+net = pt.ReactorNet([pc])
+net.advance(0.01)
+print(pc.volume, pc.T)   # 1e-4 m^3, about 723 K
 ```
 
 ## `AutoignitionReactor`
@@ -79,3 +99,44 @@ Or set `energy_enabled` after construction:
 pr = pt.PanteraReactor(g)
 pr.energy_enabled = False   # isothermal
 ```
+
+## Heat loss
+
+Between the adiabatic and isothermal cases, a real vessel loses heat through its walls. The `heat_loss` argument adds a `ct.Wall` with heat transfer coefficient `h` (W/m²·K) and area `area` (m²) between the reactor and a reservoir held at `T_wall` (K), so the reactor loses heat in proportion to its temperature difference from the wall:
+
+```python
+import pantera as pt
+
+g = pt.GRI30()
+g.TPX = 1000, pt.one_atm, "H2:2, O2:1, N2:4"
+
+r = pt.PanteraReactor(g, heat_loss=dict(h=50.0, area=0.01, T_wall=300.0))
+```
+
+The wall and the reservoir are `r.heat_loss_wall` and `r.heat_loss_env`. Every Pantera reactor class takes `heat_loss`, including the piston-cylinder reactors, and `r.add_heat_loss(h, area, T_wall)` adds a heat-loss wall after construction.
+
+## Sensitivity report
+
+A sensitivity coefficient measures how much an output, such as temperature, changes when one reaction's rate changes. Pantera reports the normalized coefficient, `d ln(output) / d ln(k)`, where `k` is the reaction's rate constant.
+
+`r.sensitivity_report(net, t_end, species='T', top=10)` registers every reaction of `r` for sensitivity analysis, advances `net` to `t_end`, and returns the `top` reactions with the largest coefficients as `(equation, coefficient)` pairs:
+
+```python
+import pantera as pt
+
+g = pt.GRI30()
+g.TPX = 1000, pt.one_atm, "H2:2, O2:1, N2:4"
+
+r = pt.PanteraReactor(g)
+net = pt.ReactorNet([r])
+
+for equation, s in r.sensitivity_report(net, 3e-4, top=3):
+    print(f"{s:7.3f}  {equation}")
+#   3.207  H + O2 <=> O + OH
+#  -1.144  H + O2 + N2 <=> HO2 + N2
+#  -0.850  H + O2 + M <=> HO2 + M
+```
+
+- **Output:** `species='T'` reports temperature sensitivities, and a species name such as `'OH'` reports sensitivities of that species' mass fraction.
+- **Network state:** pass a network that has not been advanced yet, since Cantera registers sensitivity parameters only before integration starts.
+- **Gas model:** the temperature coefficients come from the reactor's mass, internal energy, and mass fraction sensitivities, and assume an ideal gas.
