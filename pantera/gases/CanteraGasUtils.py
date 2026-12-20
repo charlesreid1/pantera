@@ -1,24 +1,17 @@
+"""
+Gas mixing: combine several Cantera gas objects of different states and
+compositions, in given proportions, into one gas object.
+
+Each gas must share a common mechanism file so that the final mixture
+shares species.
+
+Charles Reid, August 2013.
+"""
 import cantera as ct
 from numpy import *
 
 from .CanteraCompositionUtils import *
 
-"""
-=============================
-Cantera Gas Utility Functions
-
-Charles Reid
-August 2013
-
-=============================
-It is often convenient to be able to
-take multiple gas objects of various
-compositions and mix them all together
-in specified proportions.
-
-Note that each gas must share a common mechanism file so that the final
-mixture shares species.
-"""
 
 
 # =======================================
