@@ -73,6 +73,9 @@ See [Piston Cylinder details](../configurations/PC.md).
 `IsobaricPC` intended for constant-pressure autoignition studies.
 `autoignition_time(t_max=1.0)` steps the reactor until `dT/dt` peaks and returns
 the time of the peak, or `None` if the mixture has not ignited by `t_max`.
+The mixture counts as ignited once its temperature has risen 400 K and `dT/dt`
+has fallen below 10% of its peak; a mixture that heats up by less than 400 K
+returns `None`.
 
 ## Isothermal vs. adiabatic
 

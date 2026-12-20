@@ -48,6 +48,11 @@ class AutoignitionReactor(IsobaricPC):
         peak, or ``None`` if the mixture has not ignited by ``t_max``.
         With no ``net``, the method builds a ``PanteraReactorNet``
         holding this reactor.
+
+        The mixture counts as ignited once its temperature has risen
+        400 K above the starting temperature and dT/dt has fallen below
+        10% of its peak. A mixture that heats up by less than 400 K,
+        such as a very lean one, returns ``None``.
         """
         if net is None:
             from ..configurations.PanteraConfigs import PanteraReactorNet

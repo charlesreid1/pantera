@@ -74,7 +74,7 @@ print(pc.volume, pc.T)   # 1e-4 m^3, about 723 K
 
 `AutoignitionReactor` is an `IsobaricPC` for constant-pressure autoignition studies. The autoignition delay time is the time at which `dT/dt` peaks. The constructor reads an initial composition from `params['X']` or `params['Y']`.
 
-`autoignition_time(t_max=1.0)` steps the reactor in a `PanteraReactorNet` until `dT/dt` peaks and returns the time of the peak, or `None` if the mixture has not ignited by `t_max`:
+`autoignition_time(t_max=1.0)` steps the reactor in a `PanteraReactorNet` until `dT/dt` peaks and returns the time of the peak, or `None` if the mixture has not ignited by `t_max`. The mixture counts as ignited once its temperature has risen 400 K above the starting temperature and `dT/dt` has fallen below 10% of its peak, so a mixture that heats up by less than 400 K, such as a very lean mixture, returns `None`:
 
 ```python
 import pantera as pt

@@ -14,19 +14,9 @@ reactors, walls, and flow devices in one call:
 
 To build a network of several reactors, subclass `PanteraReactorNet`: `__init__`
 builds the reactors and the walls or flow devices that join the reactors, then
-passes the reactor list to `super().__init__()`.
-
-```python
-import cantera as ct
-import pantera as pt
-
-class HotColdNet(pt.PanteraReactorNet):
-    def __init__(self, hot, cold, U=500.0, area=1.0):
-        self.hot = pt.PanteraReactor(hot)
-        self.cold = pt.PanteraReactor(cold)
-        self.wall = ct.Wall(self.hot, self.cold, A=area, U=U)
-        super().__init__([self.hot, self.cold])
-```
+passes the reactor list to `super().__init__()`. The Reactor Networks docs page,
+[`docs/reactor-networks.md`](../../docs/reactor-networks.md), has a full two-reactor
+example.
 
 `net.run(t_end, n_points=200)` advances to `t_end` and returns a `ct.SolutionArray`
 of reactor states with an extra time column `t`. `net.advance_until(condition, t_max)`
@@ -89,16 +79,5 @@ print(net.reactor.T, net.reactor.P)
 
 `StirredReactorNet` models a perfectly stirred reactor. A mass flow controller feeds `net.reactor` from the
 `net.inlet` reservoir at `reactor.mass / residence_time`, and a pressure controller
-drains the reactor into `net.exhaust` at the inlet pressure.
-
-```python
-import pantera as pt
-
-inlet = pt.MethaneAir(phi=1.0)
-burned = pt.MethaneAir(phi=1.0)
-burned.equilibrate('HP')            # start the reactor lit
-
-net = pt.StirredReactorNet(burned, inlet=inlet, residence_time=1e-3)
-net.advance(0.05)
-print(net.T)                        # about 2000 K
-```
+drains the reactor into `net.exhaust` at the inlet pressure. See
+[`docs/reactor-networks.md`](../../docs/reactor-networks.md) for an example.

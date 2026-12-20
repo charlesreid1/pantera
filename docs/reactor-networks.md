@@ -9,16 +9,6 @@ The `pantera.configurations` subpackage holds reactor networks: subclasses of `c
 
 ## `PanteraReactorNet`
 
-```mermaid
-flowchart LR
-    subgraph net["PanteraReactorNet"]
-        direction LR
-        r0["net.reactors[0]"]
-        r1["net.reactors[1]"]
-        rn["net.reactors[...]"]
-    end
-```
-
 `PanteraReactorNet` takes a list of reactors and integrates all of the reactors together. A network with more than one reactor subclasses `PanteraReactorNet`: the subclass's `__init__` builds the reactors and the walls or flow devices that join the reactors, then passes the reactor list to `super().__init__()`. `HotColdNet`, in the [two-reactor network example](#two-reactor-network-example), is a full subclass.
 
 ```python
@@ -38,10 +28,9 @@ print(net.reactors[0].T)
 `net.run(t_end, n_points=200)` advances the network to `t_end` and returns a `cantera.SolutionArray` holding the reactor state at `n_points` evenly spaced times, from the current network time to `t_end`. The array has an extra column `t` for the time of each saved state:
 
 ```python
-import matplotlib.pyplot as plt
-
 states = net.run(0.05, n_points=200)
-plt.plot(states.t, states.T)
+for t, T in zip(states.t[::50], states.T[::50]):
+    print(f"{t:.4f} s  {T:7.1f} K")
 print(states.P[-1], states('OH').X[-1])
 ```
 
@@ -93,17 +82,17 @@ net.advance(0.01)
 ## `PistonCylinderNet`
 
 ```mermaid
-flowchart LR
-    gas["gas (cantera.Solution)"]
+flowchart TB
+    gas["gas"]
     subgraph net["PistonCylinderNet"]
-        direction LR
+        direction TB
         subgraph integrated["integrated by the network"]
             reactor["net.reactor (PistonCylinder)"]
         end
         subgraph fixed["held fixed"]
             env["net.reactor.env (Reservoir)"]
         end
-        reactor <-->|"piston: net.reactor.w (Wall)"| env
+        reactor <-->|"net.reactor.w (piston)"| env
     end
     gas --> reactor
 ```
@@ -152,12 +141,12 @@ flowchart LR
         inlet["net.inlet (Reservoir)"]
         reactor["net.reactor (PanteraReactor)"]
         exhaust["net.exhaust (Reservoir)"]
-        inlet -->|"net.inlet_mfc (MassFlowController)"| reactor
-        reactor -->|"net.outlet_pc (PressureController)"| exhaust
+        inlet -->|"net.inlet_mfc"| reactor
+        reactor -->|"net.outlet_pc"| exhaust
     end
 ```
 
-In a perfectly stirred reactor, fresh gas flows in, mixes with the reactor contents at once, and leaves at the reactor's state. Combustion studies use the perfectly stirred reactor as their standard open-flow model. `StirredReactorNet` builds a perfectly stirred reactor from two flow devices:
+In a perfectly stirred reactor, fresh gas flows in, mixes with the reactor contents at once, and leaves at the reactor's state. Combustion studies use the perfectly stirred reactor as their standard open-flow model. `StirredReactorNet` builds a perfectly stirred reactor from two flow devices, `net.inlet_mfc` (a `MassFlowController`) and `net.outlet_pc` (a `PressureController`):
 
 - A mass flow controller feeds `net.reactor` from the `net.inlet` reservoir at `reactor.mass / residence_time`.
 - A pressure controller drains `net.reactor` into the `net.exhaust` reservoir and holds the reactor pressure at the inlet pressure.
