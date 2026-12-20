@@ -5,7 +5,7 @@ hide:
 
 # Pantera
 
-Pantera is a toolbox for using and extending [Cantera](https://cantera.org/) in Python. Cantera is an object-oriented toolkit for chemical kinetics, thermodynamics, and transport. Pantera adds ready-made gas mixtures, reactor classes with shortcuts for common engineering calculations, and configurations that set up and integrate a reactor network in one call.
+Pantera is a toolbox for using and extending [Cantera](https://cantera.org/) in Python. Cantera is an object-oriented toolkit for chemical kinetics, thermodynamics, and transport. Pantera adds ready-made gas mixtures, reactor classes with shortcuts for common engineering calculations, and reactor networks that set up and integrate in one call.
 
 !!! warning "Beta software"
     Pantera is beta software, and its interfaces may change between releases.
@@ -16,9 +16,9 @@ import pantera as pt
 g = pt.MethaneAir(phi=1.0)          # stoichiometric CH4/air at 1 atm, 298.15 K
 g.TP = 1200, pt.one_atm             # heat the mixture so it ignites
 
-pc = pt.PistonCylinderConfig(contents=g)
-pc.advance(0.01)                    # integrate 10 ms
-print(pc.T, pc.P)
+net = pt.PistonCylinderNet(contents=g)
+net.advance(0.01)                   # integrate 10 ms
+print(net.reactor.T, net.reactor.P)
 ```
 
 ## Guide
@@ -57,13 +57,13 @@ print(pc.T, pc.P)
 
     [:octicons-arrow-right-24: Reactors](reactors.md)
 
--   :material-sitemap:{ .lg .middle } **Configurations**
+-   :material-sitemap:{ .lg .middle } **Reactor Networks**
 
     ---
 
-    Reactor networks you build like a reactor and advance like a network.
+    `SingleReactorNet` and `PistonCylinderNet`: one call builds the reactor and the network.
 
-    [:octicons-arrow-right-24: Configurations](configurations.md)
+    [:octicons-arrow-right-24: Reactor Networks](reactor-networks.md)
 
 -   :material-file-tree:{ .lg .middle } **Mechanisms**
 

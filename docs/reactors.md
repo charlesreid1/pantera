@@ -6,7 +6,7 @@ The `pantera.reactors` subpackage holds reactor classes that extend Cantera's `c
 
 Cantera separates `Reactor` and `ReactorNet`. A reactor supplies the source terms for a set of ordinary differential equations (ODEs). Adding reactors, inlets, and outlets to a `ReactorNet` builds the full equation set, and the `ReactorNet` is the ODE integrator you call `advance(t)` on.
 
-Pantera reactors inherit from `ct.Reactor`, so a Pantera reactor works anywhere Cantera accepts a reactor. Most modeling work happens at the network level, which Pantera wraps in a [Configuration](configurations.md).
+Pantera reactors inherit from `ct.Reactor`, so a Pantera reactor works anywhere Cantera accepts a reactor. Most modeling work happens at the network level, which Pantera builds with [`SingleReactorNet` and `PistonCylinderNet`](reactor-networks.md).
 
 ## `PanteraReactor`
 

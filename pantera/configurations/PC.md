@@ -12,8 +12,8 @@ dV/dt = K * A * (P_left - P_right)
 ## Initialization
 
 Because piston cylinders are single-reactor systems, they naturally mix reactor
-initialization with reactor-network solving. `PistonCylinderConfig` collapses
-that into one interface: construct it like a reactor, advance it like a network.
+initialization with reactor-network solving. `PistonCylinderNet` builds the reactor,
+wall, reservoir, and network in one call and keeps the reactor as `net.reactor`.
 
 ### Cantera's approach
 
@@ -39,8 +39,8 @@ net.advance(0.01)
 import pantera as pt
 
 g = get_gas()
-pc = pt.PistonCylinderConfig(contents=g)
-pc.advance(0.01)
+net = pt.PistonCylinderNet(contents=g)
+net.advance(0.01)
 ```
 
 ## Piston variants
@@ -54,8 +54,7 @@ responds instantly to pressure differences:
 K = 1.0e6
 ```
 
-Constructed automatically by `pt.IsobaricPC()` or via
-`pt.PistonCylinderConfig` if you swap the wrapped reactor to `IsobaricPC`.
+Constructed by `pt.IsobaricPC()`.
 
 ### `IsochoricPC` — rigid piston
 
