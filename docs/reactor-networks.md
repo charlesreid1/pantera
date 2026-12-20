@@ -163,7 +163,7 @@ net.advance(0.05)
 print(net.T)                        # about 2000 K
 ```
 
-The reactor starts from equilibrium products so that the flame is lit. A shorter residence time lowers the steady temperature, and below about 30 microseconds the flame blows out and the reactor cools to the inlet temperature. With no `inlet` gas, the inlet holds a copy of `contents`.
+The reactor starts from equilibrium products so that the flame is lit. A shorter residence time lowers the steady temperature, and below about 80 microseconds the flame blows out and the reactor cools to the inlet temperature. With no `inlet` gas, the inlet holds a copy of `contents`.
 
 ### Reactor pressure
 
