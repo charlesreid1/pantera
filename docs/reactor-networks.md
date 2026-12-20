@@ -22,11 +22,11 @@ g.TPX = 1200, pt.one_atm, "CH4:1, O2:2, N2:7.52"
 
 net = pt.SingleReactorNet(contents=g)   # builds PanteraReactor(g) + ReactorNet([reactor])
 net.advance(0.01)                       # ReactorNet method
-print(net.reactor.T)                    # the reactor is still there
+print(net.reactor.T)                    # the PanteraReactor inside the network
 print(net.T)                            # shortcut that reads net.reactor.T
 ```
 
-The properties `T`, `P`, `X`, `Y`, and `params` on the network read and write the values of `net.reactor`. Every `cantera.ReactorNet` method, such as `advance()`, `step()`, and `time`, works on the network directly, because `SingleReactorNet` subclasses `cantera.ReactorNet`.
+The properties `T`, `P`, `X`, `Y`, and `params` on the network read and write the values of `net.reactor`. Every `cantera.ReactorNet` method, such as `advance()`, `step()`, and `time`, works on the network, because `SingleReactorNet` subclasses `cantera.ReactorNet`.
 
 Cantera's own pattern builds the reactor and the network in two steps, and `SingleReactorNet` does both steps for you:
 

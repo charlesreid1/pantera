@@ -16,8 +16,6 @@ Pantera reactors inherit from `ct.Reactor`, so a Pantera reactor works anywhere 
 - `r._contents`, which returns the reactor's phase object.
 - A `params` dict for user-defined problem parameters, plus a `problemSetup()` hook that subclasses override to validate or fill in defaults.
 
-Two further methods, heat loss and the sensitivity report, have their own sections below.
-
 ```python
 import pantera as pt
 
@@ -137,6 +135,4 @@ for equation, s in r.sensitivity_report(net, 3e-4, top=3):
 #  -0.850  H + O2 + M <=> HO2 + M
 ```
 
-- **Output:** `species='T'` reports temperature sensitivities, and a species name such as `'OH'` reports sensitivities of that species' mass fraction.
-- **Network state:** pass a network that has not been advanced yet, since Cantera registers sensitivity parameters only before integration starts.
-- **Gas model:** the temperature coefficients come from the reactor's mass, internal energy, and mass fraction sensitivities, and assume an ideal gas.
+`species='T'` reports temperature sensitivities, and a species name such as `'OH'` reports sensitivities of that species' mass fraction. Pass a network that has not been advanced yet, because Cantera registers sensitivity parameters only before integration starts. Pantera computes the temperature coefficients from the reactor's mass, internal energy, and mass fraction sensitivities, assuming an ideal gas.
