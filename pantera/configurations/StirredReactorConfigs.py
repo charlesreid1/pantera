@@ -15,8 +15,8 @@ class StirredReactorNet(SingleReactorNet):
     """
     A perfectly stirred reactor: ``net.reactor`` fed from an inlet
     reservoir through a mass flow controller, and drained to an exhaust
-    reservoir through a pressure controller that holds the reactor
-    pressure near the inlet pressure.
+    reservoir through a pressure controller. The exhaust reservoir sits at
+    the inlet pressure, so the reactor runs at the inlet pressure.
 
     The inlet mass flow rate is ``reactor.mass / residence_time``.
     With no ``inlet`` gas, the inlet holds a copy of ``contents``.
@@ -29,7 +29,8 @@ class StirredReactorNet(SingleReactorNet):
 
         inlet_gas = _reservoir_gas(self.reactor._contents if inlet is None else inlet)
         self.inlet = ct.Reservoir(inlet_gas)
-        self.exhaust = ct.Reservoir(_reservoir_gas(self.reactor._contents))
+        # Exhaust at the inlet pressure, so the pressure controller holds the reactor at the inlet pressure
+        self.exhaust = ct.Reservoir(_reservoir_gas(inlet_gas))
 
         self.inlet_mfc = ct.MassFlowController(
             self.inlet, self.reactor,

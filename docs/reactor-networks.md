@@ -149,7 +149,7 @@ flowchart LR
 In a perfectly stirred reactor, fresh gas flows in, mixes with the reactor contents at once, and leaves at the reactor's state. Combustion studies use the perfectly stirred reactor as their standard open-flow model. `StirredReactorNet` builds a perfectly stirred reactor from two flow devices, `net.inlet_mfc` (a `MassFlowController`) and `net.outlet_pc` (a `PressureController`):
 
 - A mass flow controller feeds `net.reactor` from the `net.inlet` reservoir at `reactor.mass / residence_time`.
-- A pressure controller drains `net.reactor` into the `net.exhaust` reservoir and holds the reactor pressure at the inlet pressure.
+- A pressure controller drains `net.reactor` into the `net.exhaust` reservoir, which sits at the inlet pressure.
 
 ```python
 import pantera as pt
@@ -164,6 +164,19 @@ print(net.T)                        # about 2000 K
 ```
 
 The reactor starts from equilibrium products so that the flame is lit. A shorter residence time lowers the steady temperature, and below about 30 microseconds the flame blows out and the reactor cools to the inlet temperature. With no `inlet` gas, the inlet holds a copy of `contents`.
+
+### Reactor pressure
+
+`StirredReactorNet` runs the reactor at the inlet gas's pressure. The pressure controller drains the reactor into an exhaust reservoir held at the inlet pressure, so any pressure difference between the reactor and the inlet bleeds off through the outlet. To study a stirred reactor at 2 atm, set the inlet gas to 2 atm.
+
+!!! warning "Reactor contents at a different pressure from the inlet"
+    The mass flow controller feeds gas at `reactor.mass / residence_time` whatever the inlet pressure, so the inlet pressure sets the reactor pressure only through the exhaust reservoir. When `contents` starts at a different pressure from `inlet`, the reactor starts at the `contents` pressure and relaxes to the inlet pressure over the first few residence times. For methane-air contents at 1 atm, a 2 atm inlet, and a 1 ms residence time, the reactor passes 1.99 atm at 1.8 ms. Equilibrate `contents` at the inlet pressure to skip that startup transient:
+
+    ```python
+    burned = pt.MethaneAir(phi=1.0)
+    burned.TP = 300, 2 * pt.one_atm
+    burned.equilibrate('HP')
+    ```
 
 ## Custom network example: subclassing `PanteraReactorNet`
 

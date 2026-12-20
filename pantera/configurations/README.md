@@ -79,5 +79,7 @@ print(net.reactor.T, net.reactor.P)
 
 `StirredReactorNet` models a perfectly stirred reactor. A mass flow controller feeds `net.reactor` from the
 `net.inlet` reservoir at `reactor.mass / residence_time`, and a pressure controller
-drains the reactor into `net.exhaust` at the inlet pressure. See
+drains the reactor into `net.exhaust`, a reservoir at the inlet pressure, so the
+reactor runs at the inlet pressure. A reactor whose `contents` start at a different
+pressure relaxes to the inlet pressure over the first few residence times. See
 [`docs/reactor-networks.md`](../../docs/reactor-networks.md) for an example.
