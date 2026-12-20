@@ -2,6 +2,14 @@
 
 Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.
 
+## 3.5.1 (2026-12-20)
+
+Stirred reactor pressure fix. Merge commit: [`3ed0dca`](https://git.charlesreid1.com/charlesreid1/pantera/commit/3ed0dca600e41dbcea4a36de3a77353e85e343cf).
+
+### Fixed
+
+- `StirredReactorNet` runs the reactor at the inlet gas's pressure; the reactor used to stay at the starting pressure of `contents`. The Reactor Networks page documents the startup transient when `contents` starts at a different pressure ([`885600e`](https://git.charlesreid1.com/charlesreid1/pantera/commit/885600e5a44c9327b55341b96d1895faadd56d2f)).
+
 ## 3.5.0 (2026-12-20)
 
 Gas tools. Merge commit: [`b486402`](https://git.charlesreid1.com/charlesreid1/pantera/commit/b486402a063616826937ae6aa616920a4e05cf1b).
