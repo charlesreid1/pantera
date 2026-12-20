@@ -17,20 +17,22 @@ This page runs stoichiometric methane-air at 1 atm with a 298.15 K inlet and the
 
 ## Perfectly stirred reactor model
 
-A perfectly stirred reactor of volume `V` takes fresh gas at mass flow rate `mdot`, mixes the gas with its contents at once, and lets gas out at the reactor's own state. PSR solves the steady balances of mass, species `k`, and energy:
+A perfectly stirred reactor of volume \(V\) takes fresh gas at mass flow rate \(\dot m\), mixes the gas with its contents at once, and lets gas out at the reactor's own state. PSR solves the steady balances of mass, species \(k\), and energy:
 
-```
-mdot = rho * V / tau
-mdot * (Y_k - Y_k,in) = omega_k * W_k * V
-mdot * (h - h_in) = -Q
-```
+$$
+\begin{aligned}
+\dot m &= \frac{\rho V}{\tau} \\
+\dot m \left(Y_k - Y_{k,\text{in}}\right) &= \dot\omega_k W_k V \\
+\dot m \left(h - h_\text{in}\right) &= -\dot Q
+\end{aligned}
+$$
 
-Here `tau` is the residence time, `Y_k` the mass fraction of species `k`, `omega_k` its molar production rate per unit volume, `W_k` its molecular weight, `h` the mixture enthalpy per unit mass, and `Q` the heat loss, zero for an adiabatic reactor.
+Here \(\rho\) is the gas density, \(\tau\) the residence time, \(Y_k\) the mass fraction of species \(k\), \(\dot\omega_k\) its molar production rate per unit volume, \(W_k\) its molecular weight, \(h\) the mixture enthalpy per unit mass, and \(\dot Q\) the rate of heat loss, zero for an adiabatic reactor.
 
 `StirredReactorNet` builds the same reactor from Cantera objects and integrates it in time until it stops changing:
 
 - `net.inlet`, a reservoir holding the fresh mixture.
-- `net.inlet_mfc`, a mass flow controller feeding the reactor at `reactor.mass / residence_time`, which equals `rho * V / tau`.
+- `net.inlet_mfc`, a mass flow controller feeding the reactor at `reactor.mass / residence_time`, which equals \(\rho V / \tau\).
 - `net.reactor`, the stirred reactor.
 - `net.outlet_pc`, a pressure controller draining the reactor into `net.exhaust`, a reservoir at the inlet pressure.
 

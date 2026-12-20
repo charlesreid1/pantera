@@ -32,11 +32,11 @@ pr = pt.PanteraReactor(g, params={'aidt_target': 1e-3})
 
 ## Piston-cylinder reactors
 
-A piston-cylinder reactor is a reactor plus a `ct.Wall` (the piston) and an environment `ct.Reservoir`. The wall's expansion coefficient `K` sets how fast the reactor volume responds to pressure differences:
+A piston-cylinder reactor is a reactor plus a `ct.Wall` (the piston) and an environment `ct.Reservoir`. The wall's expansion coefficient \(K\) sets how fast the reactor volume responds to pressure differences:
 
-```
-dV/dt = K * A * (P_left - P_right)
-```
+$$
+\frac{dV}{dt} = K A \left(P_\text{left} - P_\text{right}\right)
+$$
 
 - `PistonCylinder` (alias `PC`): the base class, with no wall parameters set. With no `environment` argument, the environment is air at the reactor's temperature and pressure.
 - `IsobaricPC`: a weightless piston with a large expansion coefficient (`K = 1e6`), which holds the reactor at constant pressure.
