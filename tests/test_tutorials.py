@@ -33,3 +33,12 @@ def test_adiabatic_flame_temperature():
     tutorial = load_tutorial("adiabatic_flame_temperature")
     assert abs(tutorial.cea_example3(100.0).T - 2419.33) < 1.0
     assert 2200.0 < tutorial.flame_temperature("CH4", 1.0) < 2250.0
+
+
+def test_hydrogen_ignition_delay():
+    """Hydrogen-air at 1 atm and 1250 K ignites within 10% of the paper's Fig. 3, and crossover sits near 950 K."""
+    tutorial = load_tutorial("hydrogen_ignition_delay")
+    gas = tutorial.mechanism()
+    tau = tutorial.ignition_delay(gas, 1250.0, 1.0)
+    assert abs(tau / 3.37e-5 - 1.0) < 0.1
+    assert 900.0 < tutorial.crossover_temperature(gas, 1.0) < 1000.0

@@ -33,6 +33,7 @@ nav:
   - Tutorials:
       - Stirred Reactor Blowout Curve: tutorials/stirred-reactor-blowout.md
       - Adiabatic Flame Temperature: tutorials/adiabatic-flame-temperature.md
+      - Hydrogen Ignition Delay: tutorials/hydrogen-ignition-delay.md
   - API Reference:
       - api/index.md
       - Gases: api/gases.md

@@ -105,6 +105,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Adiabatic Flame Temperature](tutorials/adiabatic-flame-temperature.md)
 
+-   :material-timer-sand:{ .lg .middle } **Hydrogen Ignition Delay**
+
+    ---
+
+    Hydrogen-air ignition delay at 1, 10, and 50 atm with detailed and skeletal chemistry, the crossover temperature, and branching sensitivity, after Sánchez and Williams (2014).
+
+    [:octicons-arrow-right-24: Hydrogen Ignition Delay](tutorials/hydrogen-ignition-delay.md)
+
 </div>
 
 ## API Reference
