@@ -10,8 +10,9 @@ Sub-modules:
 * Cantera monkey-patches — small helper methods on `cantera.Solution`
 * [gases](gases/README.md) — bottled gases, composition utilities, gas mixing
 * [reactors](reactors/README.md) — `PanteraReactor` and piston-cylinder subclasses
-* [configurations](configurations/README.md) - reactor networks: `SingleReactorNet`
-  (one `PanteraReactor` inside a `ReactorNet`) and `PistonCylinderNet`
+* [configurations](configurations/README.md) - reactor networks: the `PanteraReactorNet`
+  base class, `SingleReactorNet` (one `PanteraReactor` inside a `ReactorNet`),
+  `PistonCylinderNet`, and `StirredReactorNet`
 * exceptions — Pantera exception hierarchy
 * engineering — currently empty; placeholder for future applied-engineering code
 
@@ -60,14 +61,20 @@ Piston-cylinder subclasses: `PistonCylinder` (`PC`), `IsobaricPC` (weightless
 piston, `dV/dt = KA·ΔP` with large `K`), `IsochoricPC` (rigid piston, `K = 0`).
 
 `AutoignitionReactor` is an `IsobaricPC` intended for constant-pressure autoignition
-studies. Constructor works; `autoignition_time()` is still a stub.
+studies. `autoignition_time()` steps the reactor until `dT/dt` peaks and returns
+the time of the peak.
 
 [Reactors README](reactors/README.md).
 
 ## Reactor networks (configurations submodule)
 
-`SingleReactorNet` is a `ct.ReactorNet` that builds one `PanteraReactor` from the gas
-you pass and keeps that reactor as `net.reactor`:
+`PanteraReactorNet` is a `ct.ReactorNet` built from any list of reactors, kept as
+`net.reactors`. Multi-reactor networks subclass `PanteraReactorNet`. The base class
+adds `run(t_end, n_points)`, which returns a `ct.SolutionArray` time history, and
+`advance_until(condition, t_max)`, which steps until `condition(reactor)` is true.
+
+`SingleReactorNet` is a `PanteraReactorNet` that builds one `PanteraReactor` from the
+gas you pass and keeps that reactor as `net.reactor`:
 
 ```python
 import pantera as pt
@@ -81,7 +88,8 @@ print(net.reactor.T, net.reactor.P)
 ```
 
 `PistonCylinderNet` builds a `PistonCylinder` reactor (reactor, wall, and environment
-reservoir) in place of a bare `PanteraReactor`.
+reservoir) in place of a bare `PanteraReactor`. `StirredReactorNet` builds a stirred
+reactor fed through a mass flow controller and drained through a pressure controller.
 
 [Reactor networks README](configurations/README.md).
 

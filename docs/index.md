@@ -61,7 +61,7 @@ print(net.reactor.T, net.reactor.P)
 
     ---
 
-    `SingleReactorNet` and `PistonCylinderNet`: one call builds the reactor and the network.
+    `PanteraReactorNet` and its single-reactor, piston-cylinder, and stirred-reactor subclasses, with time histories and stop conditions.
 
     [:octicons-arrow-right-24: Reactor Networks](reactor-networks.md)
 

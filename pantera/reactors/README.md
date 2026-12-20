@@ -9,7 +9,7 @@ pr = pt.PanteraReactor()
 ```
 
 Most modeling work happens at the reactor-network level, which Pantera builds with
-[`SingleReactorNet` and `PistonCylinderNet`](../configurations/README.md).
+[`PanteraReactorNet` and its subclasses](../configurations/README.md).
 This submodule provides the reactor building blocks.
 
 ## Reactors and reactor networks
@@ -70,9 +70,9 @@ See [Piston Cylinder details](../configurations/PC.md).
 
 ### `AutoignitionReactor`
 
-`IsobaricPC` intended for constant-pressure autoignition studies. Constructor
-is wired up; the `autoignition_time()` measurement method is a stub for future
-work.
+`IsobaricPC` intended for constant-pressure autoignition studies.
+`autoignition_time(t_max=1.0)` steps the reactor until `dT/dt` peaks and returns
+the time of the peak, or `None` if the mixture has not ignited by `t_max`.
 
 ## Isothermal vs. adiabatic
 

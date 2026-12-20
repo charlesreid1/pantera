@@ -6,7 +6,7 @@ The `pantera.reactors` subpackage holds reactor classes that extend Cantera's `c
 
 Cantera separates `Reactor` and `ReactorNet`. A reactor supplies the source terms for a set of ordinary differential equations (ODEs). Adding reactors, inlets, and outlets to a `ReactorNet` builds the full equation set, and the `ReactorNet` is the ODE integrator you call `advance(t)` on.
 
-Pantera reactors inherit from `ct.Reactor`, so a Pantera reactor works anywhere Cantera accepts a reactor. Most modeling work happens at the network level, which Pantera builds with [`SingleReactorNet` and `PistonCylinderNet`](reactor-networks.md).
+Pantera reactors inherit from `ct.Reactor`, so a Pantera reactor works anywhere Cantera accepts a reactor. Most modeling work happens at the network level, which Pantera builds with [`PanteraReactorNet` and its subclasses](reactor-networks.md).
 
 ## `PanteraReactor`
 
@@ -74,8 +74,17 @@ print(pc.volume, pc.T)   # 1e-4 m^3, about 723 K
 
 `AutoignitionReactor` is an `IsobaricPC` for constant-pressure autoignition studies. The autoignition delay time is the time at which `dT/dt` peaks. The constructor reads an initial composition from `params['X']` or `params['Y']`.
 
-!!! note
-    `AutoignitionReactor.autoignition_time()` is a stub and returns `None`.
+`autoignition_time(t_max=1.0)` steps the reactor in a `PanteraReactorNet` until `dT/dt` peaks and returns the time of the peak, or `None` if the mixture has not ignited by `t_max`:
+
+```python
+import pantera as pt
+
+g = pt.MethaneAir(phi=1.0)
+g.TP = 1200, pt.one_atm
+
+r = pt.AutoignitionReactor(contents=g)
+print(r.autoignition_time())   # about 0.0455 s
+```
 
 ## Adiabatic and isothermal reactors
 
