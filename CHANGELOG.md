@@ -1,0 +1,60 @@
+# Changelog
+
+Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.
+
+## 2.1.0 (2026-12-20)
+
+Documentation release. Merge commit: [`47a95fe`](https://git.charlesreid1.com/charlesreid1/pantera/commit/47a95feeec1a3f14872e794c3b83cee890f9eccb).
+
+### Added
+
+- Documentation site built with Zensical from `mkdocs.yml`: a dark orange theme with a flame icon, a home page with one card per guide page, and seven guide pages ported from the package READMEs ([`3610ac6`](https://git.charlesreid1.com/charlesreid1/pantera/commit/3610ac6e6c9f6654ed7e0da11eb0910420fea2f2), [`ff2d815`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ff2d815716bfd2fdd91cee5e4706662e1abf6b32), [`9b70edd`](https://git.charlesreid1.com/charlesreid1/pantera/commit/9b70edd4bc40cd2f4a9d95dc82a71b8f54fa92dc)).
+- API reference pages generated from the docstrings by mkdocstrings ([`e548837`](https://git.charlesreid1.com/charlesreid1/pantera/commit/e5488371949f7ee4031ce7234d6801f9b20bf0f4)).
+- `docs` optional dependency extra: `pip install -e '.[docs]'` installs Zensical and mkdocstrings ([`3610ac6`](https://git.charlesreid1.com/charlesreid1/pantera/commit/3610ac6e6c9f6654ed7e0da11eb0910420fea2f2)).
+- This changelog, as `CHANGELOG.md` and as the Changelog page of the documentation site.
+- `pantera.__version__`, read from the installed package metadata.
+
+### Changed
+
+- The module header strings in `BottledGases.py`, `CanteraCompositionUtils.py`, and `CanteraGasUtils.py` are now real module docstrings, placed before the imports ([`970d3b9`](https://git.charlesreid1.com/charlesreid1/pantera/commit/970d3b977f13ce8f7b6f32f8409398d74d9b242d)).
+
+## 2.0.0 (2026-08-31)
+
+Modernization for Python 3 and Cantera 3. Merge commits: [`8e3dd79`](https://git.charlesreid1.com/charlesreid1/pantera/commit/8e3dd798bcc7c69938554734672c85cc3de41bc2), [`c032b12`](https://git.charlesreid1.com/charlesreid1/pantera/commit/c032b12bbd3136344fda164984a9a717a702e419).
+
+### Changed
+
+- Packaging moved to `pyproject.toml`. Pantera requires Python 3.9+, Cantera 3.0+, and numpy, and drops nose and simplejson ([`60a9932`](https://git.charlesreid1.com/charlesreid1/pantera/commit/60a99324a1023440767c50f9552431df149c8730)).
+- Python 3 syntax throughout, with explicit relative imports ([`870c12c`](https://git.charlesreid1.com/charlesreid1/pantera/commit/870c12c9f09cab7e84aa1926f6068589d0eecbcd)).
+- The San Diego and equilibrium mechanisms are converted to Cantera's YAML format ([`f57cb78`](https://git.charlesreid1.com/charlesreid1/pantera/commit/f57cb78d107cce1ac4b51cbfba30e08f377352a4)).
+- `PanteraReactor` is one class that adds only what Cantera 3 lacks: `P`, `X`, and `_contents` ([`4571ec8`](https://git.charlesreid1.com/charlesreid1/pantera/commit/4571ec8df7189c65cc667d02763d81da90346dde)).
+- Piston-cylinder reactors, `AutoignitionReactor`, and `Configuration` are fixed for Cantera 3 API changes, mutable default arguments, and broken property setters ([`e6b2e50`](https://git.charlesreid1.com/charlesreid1/pantera/commit/e6b2e50b1f9b64aa1bb9e2c5199da87e1b7c8250)).
+- `PistonCylinderConfig` is a real subclass that wraps a `PistonCylinder` ([`22cb081`](https://git.charlesreid1.com/charlesreid1/pantera/commit/22cb081549058cd46b08c58ecdcbe1b9c8c0d0c8)).
+- The test suite runs under pytest with Cantera 3.2 ([`ba1be2b`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ba1be2bc2518d9fe38f7132f3a1e9323980ef97c)).
+- The mechanism search path uses `importlib.resources` in place of the deprecated `pkg_resources` ([`c4e8442`](https://git.charlesreid1.com/charlesreid1/pantera/commit/c4e8442dd8cccc606b891f7e81a7d56ae8a4b611)).
+- READMEs and docstrings are rewritten for the modernized package ([`d2eb801`](https://git.charlesreid1.com/charlesreid1/pantera/commit/d2eb8011c371214f2d52b5367a1e22a74b9dcd02), [`f8bd882`](https://git.charlesreid1.com/charlesreid1/pantera/commit/f8bd882d78449563925fd92f929baa058fbb2f5f), [`c4e8442`](https://git.charlesreid1.com/charlesreid1/pantera/commit/c4e8442dd8cccc606b891f7e81a7d56ae8a4b611)).
+
+### Fixed
+
+- The error path in `convert_composition_string_to_dict` raises the intended exception in place of a `TypeError` ([`c4e8442`](https://git.charlesreid1.com/charlesreid1/pantera/commit/c4e8442dd8cccc606b891f7e81a7d56ae8a4b611)).
+
+### Removed
+
+- The `nSpecies` and `nReactions` aliases and the `get_contents` helper from the Cantera monkey patches ([`4571ec8`](https://git.charlesreid1.com/charlesreid1/pantera/commit/4571ec8df7189c65cc667d02763d81da90346dde)).
+- Stub and broken modules: packed-bed, plug-flow, tubular, and equilibrium reactors; `engineering/HeatDuty.py`; `AutoignitionConfig` and `EquilibriumConfig`; and `mixture_HPX` ([`22cb081`](https://git.charlesreid1.com/charlesreid1/pantera/commit/22cb081549058cd46b08c58ecdcbe1b9c8c0d0c8)).
+- The unused `Ws`, `Ys`, and `Vs` parameters of `getGasMixture`, and `PanteraGasChangedException` ([`c4e8442`](https://git.charlesreid1.com/charlesreid1/pantera/commit/c4e8442dd8cccc606b891f7e81a7d56ae8a4b611)).
+
+## 1.0.0 (2016-12-04)
+
+The original Python 2 and Cantera 2 package, developed from 2014-04-01 ([`9c3e92f`](https://git.charlesreid1.com/charlesreid1/pantera/commit/9c3e92f48753b13d9f9b2f324c248e04408a7de3)) through 2016-12-04 ([`66f0fa9`](https://git.charlesreid1.com/charlesreid1/pantera/commit/66f0fa9ee7237f99711c56ded6cd22ed2729ca58)). `setup.py` labeled this code version 0.1.
+
+### Added
+
+- Gases submodule: composition conversion and gas mixing utilities ([`50495fd`](https://git.charlesreid1.com/charlesreid1/pantera/commit/50495fdd8527076c6f12911d5cd3884df8fdaa7a)), bottled gases ([`6b54f54`](https://git.charlesreid1.com/charlesreid1/pantera/commit/6b54f54a6e020f3fbc62e549ca3aacf719e62d9d)), and the San Diego mechanism with its `SanDiego()` gas ([`6c14f60`](https://git.charlesreid1.com/charlesreid1/pantera/commit/6c14f6094c21f11b43a06dac593187413434fcef)).
+- Cantera monkey patches on `Solution`, with tests ([`367c208`](https://git.charlesreid1.com/charlesreid1/pantera/commit/367c208c7e5edab34e84a9768ba77fac5771317d)).
+- Piston-cylinder reactor classes and tests ([`7604cac`](https://git.charlesreid1.com/charlesreid1/pantera/commit/7604cacfcaae63f8988fbebdadc3c2b45426506a)), an autoignition test ([`6660064`](https://git.charlesreid1.com/charlesreid1/pantera/commit/6660064e3cbbf43ee1ae7e9893cbdf510bc6fdf4)), and `PanteraException` ([`e39e66c`](https://git.charlesreid1.com/charlesreid1/pantera/commit/e39e66cafeb170888e456a5b9ed21a0f025685f3)).
+- Configurations submodule, which took over most of the reactor network code from the reactors submodule ([`42447dd`](https://git.charlesreid1.com/charlesreid1/pantera/commit/42447ddc0b993500c7f5b2b1586792c39c590f54)).
+
+### Fixed
+
+- `MethaneAir` uses its `phi` argument ([`73ecb77`](https://git.charlesreid1.com/charlesreid1/pantera/commit/73ecb777d437444c7fd3c47d304c3af7608efbfc)).

@@ -36,6 +36,7 @@ nav:
       - Reactors: api/reactors.md
       - Configurations: api/configurations.md
       - Exceptions: api/exceptions.md
+  - Changelog: changelog.md
 
 plugins:
   - search
@@ -66,6 +67,9 @@ markdown_extensions:
       permalink: true
   - pymdownx.details
   - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: [.]
+      check_paths: true
   - pymdownx.highlight:
       anchor_linenums: true
   - pymdownx.inlinehilite

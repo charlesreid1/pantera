@@ -1,3 +1,5 @@
+from importlib.metadata import version as _version
+
 import cantera as ct
 from .gases import *
 from .reactors import *
@@ -21,3 +23,4 @@ ct.add_directory(str(_files('pantera').joinpath('mechanisms')))
 
 from .cantera_monkey_patches import *
 
+__version__ = _version('pantera')
