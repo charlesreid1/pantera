@@ -66,6 +66,10 @@ Ships mechanisms (in Cantera YAML format):
 * `SanDiego.yaml` — UC San Diego combustion mechanism (Complete, 2014-02-17)
 * `equilibrium.yaml` — equilibrium chemistry mechanism
 
+`pt.list_mechanisms()` lists the bundled mechanisms, `pt.import_chemkin()` converts
+a Chemkin mechanism into a per-user mechanism directory, and `pt.subset_mechanism()`
+builds a mechanism from a subset of species.
+
 # What's in the Pantera Library?
 
 Sub-modules under [`pantera/`](pantera/README.md):

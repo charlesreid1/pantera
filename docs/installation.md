@@ -33,4 +33,4 @@ import pantera as pt
 ## Optional extras
 
 - `pip install -e '.[test]'` installs pytest. Run the test suite with `pytest` from the repository root.
-- `pip install -e '.[docs]'` installs Zensical and mkdocstrings. Build this documentation site with `zensical build`, which writes the site to `site/`.
+- `pip install -e '.[docs]'` installs Zensical and mkdocstrings. Build this documentation site with `python scripts/write_mechanism_catalog.py` and then `zensical build`, which writes the site to `site/`.

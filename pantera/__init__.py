@@ -17,6 +17,11 @@ from cantera import *
 from importlib.resources import files as _files
 ct.add_directory(str(_files('pantera').joinpath('mechanisms')))
 
+# Mechanisms converted with pt.import_chemkin() load by name in every session
+from .mechanism_tools import list_mechanisms, import_chemkin, subset_mechanism, USER_MECHANISM_DIR
+if USER_MECHANISM_DIR.is_dir():
+    ct.add_directory(str(USER_MECHANISM_DIR))
+
 
 #################################
 # Monkey patch Cantera 

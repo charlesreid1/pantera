@@ -13,6 +13,8 @@ Sub-modules:
 * [configurations](configurations/README.md) - reactor networks: the `PanteraReactorNet`
   base class, `SingleReactorNet` (one `PanteraReactor` inside a `ReactorNet`),
   `PistonCylinderNet`, and `StirredReactorNet`
+* [mechanisms](mechanisms/README.md) and `mechanism_tools.py` - bundled YAML mechanisms,
+  `list_mechanisms()`, `import_chemkin()`, and `subset_mechanism()`
 * exceptions — Pantera exception hierarchy
 * engineering — currently empty; placeholder for future applied-engineering code
 
