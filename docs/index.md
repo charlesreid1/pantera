@@ -85,15 +85,9 @@ print(net.reactor.T, net.reactor.P)
 
 ## Tutorials
 
+Each tutorial rebuilds one figure from a published paper in Pantera, from the paper's setup to one script.
+
 <div class="grid cards" markdown>
-
--   :material-school:{ .lg .middle } **Tutorials**
-
-    ---
-
-    Published figures rebuilt in Pantera, from the paper's setup to one script.
-
-    [:octicons-arrow-right-24: Tutorials](tutorials/index.md)
 
 </div>
 
