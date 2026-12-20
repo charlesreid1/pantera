@@ -69,7 +69,7 @@ print(net.reactor.T, net.reactor.P)
 
     ---
 
-    The reaction mechanism files bundled with Pantera.
+    The bundled mechanism files, Chemkin import, and species-subset mechanisms.
 
     [:octicons-arrow-right-24: Mechanisms](mechanisms.md)
 
