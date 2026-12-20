@@ -9,7 +9,7 @@ The `pantera.configurations` subpackage holds reactor networks: subclasses of `c
 
 ## `PanteraReactorNet`
 
-`PanteraReactorNet` takes a list of reactors and integrates all of the reactors together. A network with more than one reactor subclasses `PanteraReactorNet`: the subclass's `__init__` builds the reactors and the walls or flow devices that join the reactors, then passes the reactor list to `super().__init__()`. `HotColdNet`, in the [two-reactor network example](#two-reactor-network-example), is a full subclass.
+`PanteraReactorNet` takes a list of reactors and integrates all of the reactors together. A network with more than one reactor subclasses `PanteraReactorNet`: the subclass's `__init__` builds the reactors and the walls or flow devices that join the reactors, then passes the reactor list to `super().__init__()`. The [custom network example](#custom-network-example-subclassing-panterareactornet) writes such a subclass.
 
 ```python
 import pantera as pt
@@ -165,11 +165,11 @@ print(net.T)                        # about 2000 K
 
 The reactor starts from equilibrium products so that the flame is lit. A shorter residence time lowers the steady temperature, and below about 30 microseconds the flame blows out and the reactor cools to the inlet temperature. With no `inlet` gas, the inlet holds a copy of `contents`.
 
-## Two-reactor network example
+## Custom network example: subclassing `PanteraReactorNet`
 
 ```mermaid
 flowchart LR
-    subgraph net["HotColdNet (PanteraReactorNet subclass)"]
+    subgraph net["HotColdNet (user-written PanteraReactorNet subclass)"]
         direction LR
         hot["net.hot (PanteraReactor)"]
         cold["net.cold (PanteraReactor)"]
@@ -177,7 +177,7 @@ flowchart LR
     end
 ```
 
-`HotColdNet` subclasses `PanteraReactorNet` and holds a hot reactor and a cold reactor joined by a heat-conducting wall. `__init__` builds both reactors and the wall, then passes both reactors to the base class:
+Pantera does not include a `HotColdNet` class. This section shows how to write your own network by subclassing `PanteraReactorNet`, using `HotColdNet` as the example: a hot reactor and a cold reactor joined by a heat-conducting wall. You define the class in your own code. Its `__init__` builds both reactors and the wall, then passes both reactors to the base class, and the subclass inherits `advance()`, `run()`, and `advance_until()`:
 
 ```python
 import cantera as ct

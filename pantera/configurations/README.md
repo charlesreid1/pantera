@@ -15,8 +15,8 @@ reactors, walls, and flow devices in one call:
 To build a network of several reactors, subclass `PanteraReactorNet`: `__init__`
 builds the reactors and the walls or flow devices that join the reactors, then
 passes the reactor list to `super().__init__()`. The Reactor Networks docs page,
-[`docs/reactor-networks.md`](../../docs/reactor-networks.md), has a full two-reactor
-example.
+[`docs/reactor-networks.md`](../../docs/reactor-networks.md), shows a user-written
+two-reactor subclass as an example.
 
 `net.run(t_end, n_points=200)` advances to `t_end` and returns a `ct.SolutionArray`
 of reactor states with an extra time column `t`. `net.advance_until(condition, t_max)`
