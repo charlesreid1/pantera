@@ -129,6 +129,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Rapid Compression Machine](tutorials/rapid-compression-machine.md)
 
+-   :material-engine:{ .lg .middle } **HCCI Engine**
+
+    ---
+
+    Natural gas in a Volvo TD100 cylinder with no spark: a single zone against 10 zones at one shared pressure, built as a custom reactor network, after Aceves et al. (2000).
+
+    [:octicons-arrow-right-24: HCCI Engine](tutorials/hcci-engine.md)
+
 </div>
 
 ## API Reference

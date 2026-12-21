@@ -69,3 +69,14 @@ def test_rapid_compression_machine():
     assert abs(tutorial.core_temperature(gas, 640.0, 29.8) - 1010.5) < 5.0
     times, pressures = tutorial.pressure_trace(gas, 640.0)
     assert 3.0e-3 < tutorial.ignition_delay(times, pressures) < 5.0e-3
+
+
+def test_hcci_engine():
+    """The compression reaches the paper's 1030 K and 159 bar at 5 deg before TDC, and the 10 zones share one pressure."""
+    tutorial = load_tutorial("hcci_engine")
+    gas, _, woschni = tutorial.compression(359.8, 2.801e5)
+    assert abs(gas.T - 1030.4) < 2.0 and abs(gas.P / 1e5 - 159.3) < 1.0
+    shares = [w * m for w, m in zip(tutorial.ZONE_WALL, tutorial.ZONE_MASS)]
+    _, net = tutorial.run(tutorial.zones_at_split(gas), shares, -5.0, -2.0, woschni)
+    P = [z.P for z in net.zones]
+    assert max(P) / min(P) - 1.0 < 1e-4
