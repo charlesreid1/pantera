@@ -117,17 +117,26 @@ The script uses \(U = 1000\) W/m²/K with \(D = 3\), \(U(1+D) = 4000\) W/m²/K, 
 ## Pantera model
 
 ```mermaid
-flowchart TB
-    table["Table 3 parameters"] -->|"ct.ReactionRate.from_dict()"| rates["10 custom rates, per kg catalyst"]
-    rates --> gas["gas (pt.Solution, orders 0)"]
-    gri["gri30.yaml species thermo"] --> gas
-    gas -->|"net_production_rates, partial_molar_enthalpies, partial_molar_cp"| bed["bed_derivatives(): dF/dW, dT/dW"]
-    bed --> rk["packed_bed(): Runge-Kutta march in W"]
-    rk --> secant["bath_for_hot_spot(): bath T for the Fig. 2 hot spot"]
-    secant --> out["outlet conversions and yields"]
+flowchart LR
+    feed["feed (CH4/O2/N2 at the bath temperature)"]
+    subgraph bed["packed bed, marched in catalyst mass W"]
+        direction LR
+        inlet["slice at W = 0"] -->|"dF/dW, dT/dW"| slice["slice at W"]
+        slice -->|"dF/dW, dT/dW"| outlet["slice at W = tau V_STP"]
+    end
+    subgraph fixed["held fixed"]
+        bath["sand bath (T_bath)"]
+    end
+    gas["gas (pt.Solution, 10 custom rates)"] -.->|"rates, h_k, cp_k at each slice"| bed
+    feed --> inlet
+    bed <-->|"tube wall, U a_W (T_bath - T)"| bath
+    outlet --> out["conversions and yields"]
 ```
 
-The reactor is a steady packed bed, not a Cantera reactor object: the script marches the bed itself and uses the Cantera `Solution` for the rates, enthalpies, and heat capacities at each point. Cantera's plug flow reactor, `FlowReactor`, marches in distance, but in Cantera 3.2 it accepts a `Wall` and transfers no heat through it: nitrogen at 1000 K flowing 0.5 m past a wall to a 300 K reservoir stays at 1000.000 K for every heat transfer coefficient from 0 to 1e6 W/m²/K. The sand bath needs that heat transfer, so the script marches the bed itself.
+- **Gas:** `gas` is a [`pt.Solution`](../gases.md) holding the 10 reactions with their custom rates, every rate per kg of catalyst. At each slice of the bed, `bed_derivatives()` sets the slice's temperature and composition on `gas` and reads `net_production_rates`, `partial_molar_enthalpies`, and `partial_molar_cp`.
+- **Bed:** a steady packed bed with no Cantera reactor object. `packed_bed()` marches the slices from inlet to outlet in catalyst mass with an adaptive Runge-Kutta method, carrying the molar flows and the temperature.
+- **Sand bath:** held at one temperature for the whole bed. The tube wall carries heat between the bed and the bath at \(U a_W (T_\text{bath} - T)\) per kg of catalyst, and `bath_for_hot_spot()` picks the bath temperature that puts the bed's hottest slice at Figure 2's temperature.
+- **Cantera's plug flow reactor:** `FlowReactor` marches in distance, but in Cantera 3.2 it accepts a `Wall` and transfers no heat through it. Nitrogen at 1000 K flowing 0.5 m past a wall to a 300 K reservoir stays at 1000.000 K for every heat transfer coefficient from 0 to 1e6 W/m²/K. The sand bath needs that heat transfer, so the script marches the bed itself.
 
 ## Results
 
