@@ -1,6 +1,6 @@
 # Oxidative Coupling of Methane
 
-This tutorial rebuilds Figure 2 of Stansch, Mleczko, and Baerns (1997): methane and oxygen over a La2O3/CaO catalyst in an isothermal fixed bed, with conversions and product yields against contact time at 700 °C and 830 °C. The paper's kinetics are 10 lumped rate laws, six of them Hougen-Watson laws with an adsorption term in the denominator. Cantera has no built-in reaction type for those laws, so the tutorial writes each law as a Python custom rate and loads all 10 into an ordinary Cantera `Solution`.
+This tutorial rebuilds Figure 2 of Stansch, Mleczko, and Baerns (1997): methane and oxygen over a La2O3/CaO catalyst in a fixed bed, with conversions and product yields against contact time at hot-spot temperatures of 700 °C and 830 °C. The paper's kinetics are 10 lumped rate laws, six of them Hougen-Watson laws with an adsorption term in the denominator. Cantera has no built-in reaction type for those laws, so the tutorial writes each law as a Python custom rate and loads all 10 into an ordinary Cantera `Solution`. The bed is a packed-bed model marched in catalyst mass, with an energy balance and heat transfer to the sand bath, because the reaction heats the bed by up to 150 °C.
 
 ## Prerequisites
 
@@ -13,12 +13,12 @@ This tutorial rebuilds Figure 2 of Stansch, Mleczko, and Baerns (1997): methane 
 
 Z. Stansch, L. Mleczko, and M. Baerns, "[Comprehensive Kinetics of Oxidative Coupling of Methane over the La2O3/CaO Catalyst](https://doi.org/10.1021/ie960562k)," Industrial & Engineering Chemistry Research 36:2568-2579, 1997.
 
-Oxidative coupling of methane (OCM) turns methane and oxygen into ethane and ethylene over a basic oxide catalyst at 700-950 °C. The same catalyst also burns methane and the C2 products to CO and CO2, so the useful yield is a race between coupling and combustion. The paper measured 135 runs in a quartz microreactor 6 mm across, with the catalyst diluted in quartz particles and the tube held in a fluidized sand bath. Over those runs the paper fitted a 10-step model:
+Oxidative coupling of methane (OCM) turns methane and oxygen into ethane and ethylene over a basic oxide catalyst at 700-950 °C. The same catalyst also burns methane and the C2 products to CO and CO2, so the useful yield is a race between coupling and combustion, and the combustion releases most of the heat. The paper measured 135 runs in a quartz tube 6 mm across, holding 0.25-0.355 mm catalyst particles diluted with one to six volumes of quartz particles of the same size, in a fluidized sand bath. Even so, the paper reports temperature gradients in the bed of up to 150 °C, so it reports every run at its hot-spot temperature and fitted its kinetics with the measured temperature profiles. The 10 steps:
 
 - **Primary steps:** methane to CO2 (step 1), to ethane (step 2), and to CO (step 3).
 - **Consecutive steps:** CO to CO2 (step 4), ethane to ethylene with oxygen (step 5) or by itself in the gas phase (step 7), ethylene to CO with oxygen (step 6) or with steam (step 8), and the water-gas shift in both directions (steps 9 and 10).
 
-Figure 2 plots the conversions of methane and oxygen and the carbon yields of ethane, ethylene, CO, and CO2 against the contact time \(m_\text{cat}/\dot V_\text{STP}\), the catalyst mass over the feed flow at standard conditions, from 0 to 50 kg s/m³. The feed is 70% CH4, 10% O2, and 20% N2.
+Figure 2 plots the conversions of methane and oxygen and the carbon yields of ethane, ethylene, CO, and CO2 against the contact time \(m_\text{cat}/\dot V_\text{STP}\), the catalyst mass over the feed flow at standard conditions, from 0 to 50 kg s/m³. The feed is 70% CH4, 10% O2, and 20% N2, and the two temperatures, 700 °C and 830 °C, are hot-spot temperatures.
 
 ## Rate laws
 
@@ -37,7 +37,7 @@ $$
 
 Steps 7-10 are power laws (eqs. 14-17). Step 7, ethane dehydrogenation in the gas between the particles, has its rate per m³ of gas, where every other step has its rate per gram of catalyst.
 
-The printed paper leaves two details open. Eq. 12 prints \(p_{O_2}\) in the CO2 term of its denominator, where Table 3 gives that term a CO2 adsorption constant, so the script reads the term as \(p_{CO_2}\). Eq. 13 prints the denominator's power as a bare \(n\). The script defaults to 2, the power of eq. 12, and also runs a power of 1 to compare the two readings against Figure 2.
+The printed paper leaves two details open. Eq. 12 prints \(p_{O_2}\) in the CO2 term of its denominator, where Table 3 gives that term a CO2 adsorption constant, so the script reads the term as \(p_{CO_2}\). Eq. 13 prints the denominator's power as a bare \(n\), and the script uses 2, the power of eq. 12.
 
 ## Custom rates in Cantera
 
@@ -55,100 +55,116 @@ class PartialPressures(ct.ExtensibleRateData):
 
 @ct.extension(name="stansch-hougen-watson", data=PartialPressures)
 class HougenWatsonRate(ct.ExtensibleRate):
-    __slots__ = ("step", "loading", "exponent")
+    __slots__ = ("step",)
     ...
     def eval(self, data):
         ...
-        r = k * p[carbon] ** m * p["O2"] ** n / (1 + co2) ** self.exponent
-        return r * self.loading   # kmol/m^3/s
+        return k * p[carbon] ** m * p["O2"] ** n / (1 + co2) ** 2
 ```
 
-The `@ct.extension` decorator registers the class under a name, and `ct.ReactionRate.from_dict()` builds a rate of that type from a dictionary of parameters. `mechanism()` builds the 10 reactions with species thermodynamics from GRI-Mech 3.0, sets their orders to zero, and makes a `Solution`:
+The `@ct.extension` decorator registers the class under a name, and `ct.ReactionRate.from_dict()` builds a rate of that type. `mechanism()` builds the 10 reactions with species thermodynamics from GRI-Mech 3.0, sets their orders to zero, and makes a `Solution`:
 
 ```python
-rate = ct.ReactionRate.from_dict(dict(type="stansch-hougen-watson", step=1, exponent=2.0, loading=...))
+rate = ct.ReactionRate.from_dict(dict(type="stansch-hougen-watson", step=1))
 rxn = ct.Reaction(equation="CH4 + 2 O2 => CO2 + 2 H2O", rate=rate)
 rxn.orders = {s: 0.0 for s in rxn.reactants}
 gas = pt.Solution(thermo="ideal-gas", kinetics="gas", species=species, reactions=reactions)
 ```
 
-The `loading` turns a rate per gram of catalyst into a rate per m³ of gas: grams of catalyst per m³ of gas in the bed, divided by 1000 for kmol. The script takes a bed voidage of 0.4 and one volume of quartz per volume of catalyst, with the paper's particle density of 3600 kg/m³, which gives 3.7e-4 m³ of gas per kg of catalyst. Raising the quartz dilution to 20 volumes per volume of catalyst changes the ethylene yield at 830 °C by less than 0.7 percentage points, so the assumed dilution barely matters.
+A rate of 1 mol per gram per second is the same number as 1 kmol per kg per second, so the catalytic rates go into Cantera unchanged, and step 7 is multiplied by the gas volume per kg of catalyst. Every rate in the `Solution` is then per kg of catalyst, and `gas.net_production_rates` is the change of each species' molar flow along the bed, \(dF_k/dW\) in kmol per kg of catalyst per second.
 
-The `Solution` behaves like any other Cantera mechanism. In a gas part way through the bed at 830 °C, `gas.net_rates_of_progress` gives the 10 rates in kmol/m³/s:
+## Packed bed model
 
-```text
-  2.191e-01  CH4 + 2 O2 => CO2 + 2 H2O
-  8.841e-01  2 CH4 + 0.5 O2 => C2H6 + H2O
-  5.748e-01  CH4 + O2 => CO + H2 + H2O
-  3.327e-01  CO + 0.5 O2 => CO2
-  4.756e-01  C2H6 + 0.5 O2 => C2H4 + H2O
-  4.643e-01  C2H4 + 2 O2 => 2 CO + 2 H2O
-  4.771e-04  C2H6 => C2H4 + H2
-  1.271e-04  C2H4 + 2 H2O => 2 CO + 4 H2
-  1.979e-02  CO + H2O => CO2 + H2
-  5.369e-03  CO2 + H2 => CO + H2O
+The bed is a steady, one-dimensional packed bed marched in catalyst mass \(W\) from inlet to outlet, at constant pressure, with the gas and the catalyst at one local temperature \(T\):
+
+$$
+\frac{dF_k}{dW} = \sum_j \nu_{kj} r_j, \qquad
+\Big(\sum_k F_k c_{p,k}\Big) \frac{dT}{dW} = -\sum_k h_k \frac{dF_k}{dW} + U a_W \left(T_\text{bath} - T\right)
+$$
+
+Here \(F_k\) is the molar flow of species \(k\), \(c_{p,k}\) and \(h_k\) its molar heat capacity and enthalpy, \(U\) the bed-to-bath heat transfer coefficient, and \(a_W\) the tube wall area per kg of catalyst. The first term of the energy balance is the heat of all 10 steps, taken from Cantera's species enthalpies, so no heat of reaction has to be typed in. `bed_derivatives()` evaluates both equations with one call to Cantera:
+
+```python
+gas.TPX = T, P, F / F.sum()
+dF = gas.net_production_rates
+cp_flow = np.dot(F, gas.partial_molar_cp)
+heat = -np.dot(gas.partial_molar_enthalpies, dF) + U * WALL_PER_CATALYST * (T_bath - T)
+return dF, heat / cp_flow
 ```
+
+`packed_bed()` integrates the equations with an adaptive Runge-Kutta method (Dormand-Prince 5(4)), written out in the script so the tutorial needs only Cantera and NumPy. The feed enters at the bath temperature, as it does after the paper's preheating section of quartz particles.
+
+The bed geometry comes from the paper: a 6 mm tube and a particle density of 3600 kg/m³. The script assumes a bed voidage of 0.4, three volumes of quartz per volume of catalyst, a feed of 1e-5 m³/s at standard conditions (inside the paper's 4e-6 to 13e-6 m³/s), and a total pressure of 1 bar. The bed then holds 540 kg of catalyst per m³, with 0.74 L of gas and 1.23 m² of tube wall per kg of catalyst. The paper's contact times span a factor of 330 while its flows span a factor of 3, so the paper set most of its contact times with the catalyst mass, and the script does the same: each contact time in Figure 2 is a separate bed of \(\tau \dot V_\text{STP}\) kg of catalyst.
+
+## Hot-spot temperature
+
+Figure 2's temperatures are the hottest points of the beds, and the paper does not report the bath temperatures. For each contact time, `bath_for_hot_spot()` finds the bath temperature whose bed peaks at the figure's temperature, by secant iteration on `packed_bed()`. At 830 °C the bath comes out at 683 °C for every bed of 7.5 kg s/m³ or more, and 735 °C for the shortest bed, which ends before its hot spot forms. At 700 °C the bath comes out at 649-663 °C.
+
+## Cooling
+
+The paper gives no heat transfer coefficient between the bed and the bath. Cooling per kg of catalyst scales with \(U(1 + D)\), where \(D\) is the quartz dilution, because quartz spreads the catalyst over more tube wall. Scanning that product against the mean deviation from Figure 2 and the largest hot-spot rise above the bath:
+
+| \(U(1+D)\) [W/m²/K] | Mean deviation [points] | Largest rise at 830 °C [K] | Largest rise at 700 °C [K] |
+|---:|---:|---:|---:|
+| 1000 | 3.10 | 191 | 101 |
+| 2000 | 2.55 | 192 | 75 |
+| 4000 | 1.75 | 147 | 51 |
+| 8000 | 1.68 | 103 | 32 |
+| 14000 | 1.63 | 72 | 21 |
+
+The script uses \(U = 1000\) W/m²/K with \(D = 3\), \(U(1+D) = 4000\) W/m²/K, the weakest cooling that keeps the largest rise inside the paper's 150 °C. Stronger cooling fits Figure 2 slightly better and gives smaller hot spots than the paper reports.
 
 ## Pantera model
 
 ```mermaid
-flowchart LR
-    table["Table 3 parameters"] -->|"ct.ReactionRate.from_dict()"| rates["10 custom rates"]
-    rates --> gas["gas (Solution, orders 0)"]
+flowchart TB
+    table["Table 3 parameters"] -->|"ct.ReactionRate.from_dict()"| rates["10 custom rates, per kg catalyst"]
+    rates --> gas["gas (pt.Solution, orders 0)"]
     gri["gri30.yaml species thermo"] --> gas
-    subgraph net["PanteraReactorNet"]
-        reactor["IdealGasConstPressureReactor, energy off"]
-    end
-    gas -->|"contents"| reactor
-    reactor -->|"advance_until(): contact time"| tau["conversions and yields against m_cat / V_STP"]
+    gas -->|"net_production_rates, partial_molar_enthalpies, partial_molar_cp"| bed["bed_derivatives(): dF/dW, dT/dW"]
+    bed --> rk["packed_bed(): Runge-Kutta march in W"]
+    rk --> secant["bath_for_hot_spot(): bath T for the Fig. 2 hot spot"]
+    secant --> out["outlet conversions and yields"]
 ```
 
-- **Reactor:** the fixed bed is a plug flow reactor. A parcel of gas moving through an isothermal plug flow reactor at constant pressure is a constant-pressure batch reactor, so the script follows one parcel in Cantera's `IdealGasConstPressureReactor` with the energy equation off, which holds the temperature fixed.
-- **Network:** a [`PanteraReactorNet`](../reactor-networks.md#panterareactornet) holds the reactor, and `net.advance_until()` steps the network until the parcel has seen 50 kg s/m³ of catalyst.
-- **Contact time:** the parcel sees catalyst at a rate of its gas volume times the catalyst per gas volume, so the condition that `advance_until()` calls adds up \(\int V\, dt\) and divides by the parcel's volume at standard conditions:
-
-```python
-def record(r):
-    state["tau"] += (r.volume + state["V"]) / 2 * (net.time - state["t"]) / GAS_PER_CATALYST / V_stp
-    ...
-    return state["tau"] >= tau_max
-```
-
-The script assumes a total pressure of 1 bar; the paper's runs span 100 to 130 kPa.
+The reactor is a steady packed bed, not a Cantera reactor object: the script marches the bed itself and uses the Cantera `Solution` for the rates, enthalpies, and heat capacities at each point. Cantera's plug flow reactor, `FlowReactor`, marches in distance, but in Cantera 3.2 it accepts a `Wall` and transfers no heat through it: nitrogen at 1000 K flowing 0.5 m past a wall to a 300 K reservoir stays at 1000.000 K for every heat transfer coefficient from 0 to 1e6 W/m²/K. The sand bath needs that heat transfer, so the script marches the bed itself.
 
 ## Results
 
-The full script below runs both readings of eq. 13 at both temperatures in about 10 s. With the denominator power of 2, the model sits a mean of 2.2 percentage points from the 67 readings of Figure 2. With a power of 1 the mean is 3.1 percentage points, so the script keeps 2. At the longest contact time, 50 kg s/m³, Pantera against Figure 2:
+The full script below runs both temperatures with the packed bed, and again with the whole bed held at the hot-spot temperature, in about 6 s. Over the 67 readings of Figure 2, the packed bed sits a mean of 1.75 percentage points from the paper, and the isothermal bed 2.23. At the longest contact time, 50 kg s/m³:
 
-| Quantity [%] | 830 °C, paper | 830 °C, Pantera | 700 °C, paper | 700 °C, Pantera |
-|:---|---:|---:|---:|---:|
-| CH4 conversion | 18.7 | 18.0 | 7.7 | 10.8 |
-| O2 conversion | 96.3 | 100.0 | 53.1 | 80.0 |
-| C2H6 yield | 6.59 | 7.46 | 2.10 | 2.89 |
-| C2H4 yield | 5.85 | 3.67 | 0.28 | 0.74 |
-| CO2 yield | 4.72 | 5.38 | 2.75 | 4.37 |
-| CO yield | 1.43 | 1.53 | 2.10 | 2.82 |
+| Quantity [%] | 830 °C, paper | 830 °C, packed bed | 830 °C, isothermal | 700 °C, paper | 700 °C, packed bed | 700 °C, isothermal |
+|:---|---:|---:|---:|---:|---:|---:|
+| CH4 conversion | 18.7 | 16.7 | 18.0 | 7.7 | 7.0 | 10.8 |
+| O2 conversion | 96.3 | 97.5 | 100.0 | 53.1 | 53.7 | 80.0 |
+| C2H6 yield | 6.59 | 6.44 | 7.46 | 2.10 | 1.64 | 2.89 |
+| C2H4 yield | 5.85 | 3.10 | 3.67 | 0.28 | 0.21 | 0.74 |
+| CO2 yield | 4.72 | 4.95 | 5.38 | 2.75 | 2.59 | 4.37 |
+| CO yield | 1.43 | 2.19 | 1.53 | 2.10 | 2.53 | 2.82 |
 
 The figure readings come from reading Figure 2 pixel by pixel from the published PDF. At each contact time the methane conversion read off panel a matches the sum of the four carbon yields read off panels b and c to within 0.2 percentage points at 830 °C.
 
-At 830 °C the model's total C2 yield at 50 kg s/m³ is 11.1% against the measured 12.4%, and its CO yield rises and falls like the measured CO yield, with a peak 0.6 percentage points higher. The model uses up the oxygen by 7.5 kg s/m³, where the experiment still has 20% of the oxygen left, and it makes too little ethylene. With the oxygen gone, nothing converts more ethane to ethylene except the slow gas-phase step 7, so the model's ethylene stops at 3.7%. At 700 °C the model runs ahead of the experiment at long contact times, converting 80% of the oxygen where the experiment converts 53%.
+The isothermal bed holds every particle at the hot-spot temperature, so it over-predicts every rate: at 700 °C it converts 80% of the oxygen where the experiment converts 53%. The packed bed puts the hot spot 11-14% of the way along the longest beds, 147 K above the bath at 830 °C and 50 K above it at 700 °C, and the rest of the bed runs near the bath temperature. With that profile the oxygen conversion lands within 1.3 percentage points of the paper at 50 kg s/m³ at both temperatures, and the CO2 yield within 0.25.
 
-The script also saves the plot to `oxidative_coupling_of_methane.png`. Lines are Pantera, symbols are Figure 2, red is 830 °C, and blue is 700 °C:
+Two gaps remain. The model makes half the measured ethylene at 830 °C: after the oxygen is gone, only the slow gas-phase step 7 turns ethane into ethylene, and the bed after the hot spot runs 150 K colder than the hot spot. The short beds at 830 °C convert too little: a bed of 1.5 or 3.5 kg s/m³ ends while its temperature is still rising, so its hottest point is its outlet and the rest of the bed runs colder.
 
-![Three panels against contact time from 0 to 50 kg s per cubic meter. Left, conversions: at 830 C the model's oxygen conversion reaches 100% by 7.5 while the measured points climb to 96% by 50, and the model's methane conversion levels at 18% close to the measured 19%. At 700 C the model's oxygen conversion runs above the measured points beyond 10. Middle, C2 yields: the model's ethane at 830 C levels near 7.5% close to the measured 7%, and its ethylene levels at 3.7% below the measured rise to 5.9%. Right, carbon oxide yields: the model's CO at 830 C rises to 2.6% and falls to 1.5%, following the measured shape, and its CO2 runs 0.5 to 1.1 points above the measured points.](img/oxidative-coupling-of-methane.png)
+The script also saves the plot to `oxidative_coupling_of_methane.png`. Lines with dots are the packed bed, faint lines the isothermal bed, open symbols Figure 2, red 830 °C, and blue 700 °C. The bottom right panel shows the bed temperature along the bed for the shortest and longest beds:
+
+![Four panels. Top left, conversions against contact time from 0 to 50 kg s per cubic meter: the packed bed's oxygen conversion at 830 C climbs to 97% close to the measured points from 7.5 on, while the faint isothermal line reaches 100% by 7.5; at 700 C the packed bed meets the measured oxygen points from 15 on, up to 53%, and the isothermal line overshoots to 80%. Top right, C2 yields: the packed bed's ethane at 830 C levels at 6.4% near the measured 6.6-7.1%, and its ethylene levels at 3.1% below the measured 5.9%. Bottom left, carbon oxide yields: the packed bed's CO2 runs within 0.8 points of the measured points at both temperatures from 15 on. Bottom right, bed temperature against position along the bed: for the 50 kg s per cubic meter beds the temperature rises from the inlet to a peak of 830 C at 14% of the length and falls back to the 683 C bath, and to 700 C over a 650 C bath; the 3.5 kg s per cubic meter beds rise all the way to the outlet.](img/oxidative-coupling-of-methane.png)
 
 ## Limits
 
-This tutorial is for teaching and demonstration only. It shows how to carry a published set of lumped catalytic rate laws into Cantera with custom rates and run them in a plug flow reactor. The differences from Figure 2 are not findings about the paper's kinetics. The differences below are starting points for anyone who wants to analyze the disagreement:
+This tutorial is for teaching and demonstration only. It shows how to carry a published set of lumped catalytic rate laws into Cantera with custom rates and run them in a non-isothermal packed bed. The differences from Figure 2 are not findings about the paper's kinetics. The differences below are starting points for anyone who wants to analyze the disagreement:
 
-- **Temperature:** the paper fitted its parameters with measured temperature profiles along the bed, because not every run was isothermal. The script holds the whole bed at the bath temperature.
-- **Bed and pressure:** the gas volume per kg of catalyst, the 1 bar total pressure, and standard conditions of 273.15 K and 1 atm are assumptions. The paper's model also counted the gas volume after the catalyst for the gas-phase step.
-- **Printed equations:** the script reads eq. 12's CO2 term with \(p_{CO_2}\) and eq. 13's denominator with power 2, and the comparison of the two powers rests on the readings of Figure 2.
+- **Temperature profiles:** the paper fitted its parameters with the measured temperature profile of each run. The script computes the profile from an assumed bed-to-bath heat transfer coefficient and dilution, and matches only the hot-spot temperature.
+- **One-dimensional bed:** the model has no radial temperature profile, no axial dispersion, and no temperature difference between gas and particle, and it lumps the wall and radial heat transfer into one coefficient.
+- **Bed and flow:** the voidage, the dilution, the feed flow, the 1 bar total pressure, and standard conditions of 273.15 K and 1 atm are assumptions. The paper's model also counted the gas volume after the catalyst for the gas-phase step.
+- **Printed equations:** the script reads eq. 12's CO2 term with \(p_{CO_2}\) and eq. 13's denominator with power 2.
 - **Lumped products:** the paper's "ethylene+" lumps ethylene, propane, and propene, and the model has only ethylene.
 
 ## Full script
 
-The script lives at `docs/tutorials/oxidative_coupling_of_methane.py` in the Pantera repository. Run `python oxidative_coupling_of_methane.py` to print the comparison for both readings of eq. 13 and the rates of progress, and to save the plot.
+The script lives at `docs/tutorials/oxidative_coupling_of_methane.py` in the Pantera repository. Run `python oxidative_coupling_of_methane.py` to print the bed properties, the deviations of both models, and the packed-bed comparison with Figure 2, and to save the plot.
 
 ```python
 --8<-- "docs/tutorials/oxidative_coupling_of_methane.py"

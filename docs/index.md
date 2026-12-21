@@ -141,7 +141,7 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     ---
 
-    Ten lumped catalytic rate laws over La2O3/CaO as Cantera custom rates, in an isothermal plug flow reactor, after Stansch, Mleczko, and Baerns (1997).
+    Ten lumped catalytic rate laws over La2O3/CaO as Cantera custom rates, in a packed bed with its hot spot and sand-bath cooling, after Stansch, Mleczko, and Baerns (1997).
 
     [:octicons-arrow-right-24: Oxidative Coupling of Methane](tutorials/oxidative-coupling-of-methane.md)
 

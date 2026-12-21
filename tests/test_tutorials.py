@@ -85,10 +85,12 @@ def test_hcci_engine():
 
 
 def test_oxidative_coupling_of_methane():
-    """At 830 C and 50 kg s/m^3 the 10-step model converts 15-21% of the methane with a C2 yield of 9-13%."""
+    """A 50 kg s/m^3 bed with an 830 C hot spot sits 120-170 K above its bath and converts 14-20% of the methane."""
     tutorial = load_tutorial("oxidative_coupling_of_methane")
     gas = tutorial.mechanism()
-    taus, moles = tutorial.plug_flow(gas, 1103.15)
-    perf = tutorial.performance(gas, taus, moles, at=[50.0])
-    assert 15.0 < perf["X_CH4"][0] < 21.0
-    assert 9.0 < perf["C2H6"][0] + perf["C2H4"][0] < 13.0
+    T_bath = tutorial.bath_for_hot_spot(gas, 1103.15, 50.0)
+    W, F, T = tutorial.packed_bed(gas, T_bath, 50.0)
+    assert abs(T.max() - 1103.15) < 1.0
+    assert 120.0 < T.max() - T_bath < 170.0
+    perf = tutorial.performance(F)
+    assert 14.0 < perf["X_CH4"] < 20.0 and perf["X_O2"] > 90.0

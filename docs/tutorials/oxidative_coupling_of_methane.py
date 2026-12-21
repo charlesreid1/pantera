@@ -1,7 +1,8 @@
 """
 Oxidative coupling of methane over La2O3/CaO: the 10-step Hougen-Watson and
 power-law kinetics of Stansch et al. (1997) as Cantera reactions with custom
-Python rates, in an isothermal plug flow reactor, against the paper's Fig. 2.
+Python rates, in a non-isothermal packed bed cooled by its sand bath, against
+the paper's Fig. 2.
 """
 
 import cantera as ct
@@ -11,14 +12,25 @@ import pantera as pt
 
 R = 8.314  # J/mol/K
 P = 1.0e5  # Pa, assumed; the paper's runs span 100-130 kPa
-FEED = "CH4:0.70, O2:0.10, N2:0.20"
+FEED = {"CH4": 0.70, "O2": 0.10, "N2": 0.20}
 V_MOLAR_STP = 0.022414  # m^3/mol at 273.15 K and 1 atm
-# Gas volume per kg of catalyst in the diluted bed, assumed: voidage 0.4, one volume of quartz per volume of catalyst
-EPS, DILUTION, RHO_PARTICLE = 0.4, 1.0, 3600.0
-GAS_PER_CATALYST = EPS * (1 + DILUTION) / ((1 - EPS) * RHO_PARTICLE)  # m^3/kg
 
-# Table 3 of the paper. Catalytic steps: k0 [mol g^-1 s^-1 Pa^-(m+n)], Ea [kJ/mol], m, n,
-# K_CO2 [1/Pa], dH_CO2 [kJ/mol]
+# Reactor, the paper's Section 2: 6 mm quartz tube in a fluidized sand bath, catalyst particles
+# of density 3600 kg/m^3 diluted 1:1 to 1:6 with quartz particles of the same size
+TUBE_DIAMETER = 0.006  # m
+RHO_PARTICLE = 3600.0  # kg/m^3
+# Assumed: bed voidage, quartz volumes per catalyst volume, feed flow, and bed-to-bath heat transfer coefficient
+VOIDAGE = 0.4
+DILUTION = 3.0
+V_STP = 1.0e-5  # m^3/s, inside the paper's 4e-6 to 13e-6
+U_WALL = 1000.0  # W/m^2/K
+
+CATALYST_PER_BED = (1 - VOIDAGE) * RHO_PARTICLE / (1 + DILUTION)  # kg catalyst per m^3 of bed
+GAS_PER_CATALYST = VOIDAGE / CATALYST_PER_BED  # m^3 gas per kg catalyst
+WALL_PER_CATALYST = 4.0 / TUBE_DIAMETER / CATALYST_PER_BED  # m^2 tube wall per kg catalyst
+
+# Table 3 of the paper. Catalytic steps: equation, carbon reactant, k0 [mol g^-1 s^-1 Pa^-(m+n)],
+# Ea [kJ/mol], m, n, K_CO2 [1/Pa], dH_CO2 [kJ/mol]
 CATALYTIC = {
     1: ("CH4 + 2 O2 => CO2 + 2 H2O", "CH4", 0.20e-5, 48, 0.24, 0.76, 0.25e-12, -175),
     2: ("2 CH4 + 0.5 O2 => C2H6 + H2O", "CH4", 23.2, 182, 1.0, 0.40, 0.83e-13, -186),
@@ -28,7 +40,7 @@ CATALYTIC = {
     6: ("C2H4 + 2 O2 => 2 CO + 2 H2O", "C2H4", 0.06, 166, 1.0, 0.96, 0.16e-12, -211),
 }
 K_O2, DH_O2 = 0.23e-11, -124  # 1/Pa, kJ/mol, step 2 only
-# Power-law steps: k0, Ea [kJ/mol], and the orders of two species
+# Power-law steps: equation, k0, Ea [kJ/mol], orders
 POWER_LAW = {
     7: ("C2H6 => C2H4 + H2", 1.2e7, 226, {"C2H6": 1.0}),  # mol s^-1 m^-3 Pa^-1, per gas volume
     8: ("C2H4 + 2 H2O => 2 CO + 4 H2", 9.3e3, 300, {"C2H4": 0.97, "H2O": 0.0}),
@@ -37,8 +49,8 @@ POWER_LAW = {
 }
 SPECIES = ["CH4", "O2", "CO2", "H2O", "C2H6", "C2H4", "CO", "H2", "N2"]
 
-# Fig. 2 readings, contact time m_cat/V_STP [kg s/m^3] against percent: conversions of CH4 and O2,
-# and carbon yields of C2H6, C2H4+, CO2, and CO
+# Fig. 2 readings at the hot-spot temperatures [K]: contact time m_cat/V_STP [kg s/m^3] against percent,
+# conversions of CH4 and O2 and carbon yields of C2H6, C2H4+, CO2, and CO
 TAU = [1.5, 3.5, 7.5, 15, 25, 50]
 FIGURE_2 = {
     1103.15: {"X_CH4": [9.0, 14.3, 16.5, 18.3, 19.0, 18.7], "X_O2": [None, 67.7, 79.8, 89.5, 94.6, 96.3],
@@ -66,65 +78,63 @@ class PartialPressures(ct.ExtensibleRateData):
 
 @ct.extension(name="stansch-hougen-watson", data=PartialPressures)
 class HougenWatsonRate(ct.ExtensibleRate):
-    """Stansch eqs. 12 and 13: rate per gram of catalyst, times catalyst per gas volume."""
+    """Stansch eqs. 12 and 13, in kmol per kg of catalyst per second."""
 
-    __slots__ = ("step", "loading", "exponent")
+    __slots__ = ("step",)
 
     def set_parameters(self, node, units):
-        self.step, self.loading, self.exponent = node["step"], node["loading"], node["exponent"]
+        self.step = node["step"]
 
     def get_parameters(self, node):
-        node["step"], node["loading"], node["exponent"] = self.step, self.loading, self.exponent
+        node["step"] = self.step
 
     def eval(self, data):
         _, carbon, k0, Ea, m, n, K, dH = CATALYTIC[self.step]
         T, p = data.T, data.p
-        k = k0 * np.exp(-Ea * 1e3 / (R * T))
+        k = k0 * np.exp(-Ea * 1e3 / (R * T))  # mol/g/s is the same number as kmol/kg/s
         co2 = K * np.exp(-dH * 1e3 / (R * T)) * p["CO2"]
         if self.step == 2:
             o2 = (K_O2 * np.exp(-DH_O2 * 1e3 / (R * T)) * p["O2"]) ** n
-            r = k * o2 * p["CH4"] / (1 + o2 + co2) ** 2
-        else:
-            r = k * p[carbon] ** m * p["O2"] ** n / (1 + co2) ** self.exponent
-        return r * self.loading  # kmol/m^3/s
+            return k * o2 * p["CH4"] / (1 + o2 + co2) ** 2
+        return k * p[carbon] ** m * p["O2"] ** n / (1 + co2) ** 2
 
 
 @ct.extension(name="stansch-power-law", data=PartialPressures)
 class PowerLawRate(ct.ExtensibleRate):
-    """Stansch eqs. 14-17: power law in partial pressures."""
+    """Stansch eqs. 14-17, in kmol per kg of catalyst per second."""
 
-    __slots__ = ("step", "loading")
+    __slots__ = ("step",)
 
     def set_parameters(self, node, units):
-        self.step, self.loading = node["step"], node["loading"]
+        self.step = node["step"]
 
     def get_parameters(self, node):
-        node["step"], node["loading"] = self.step, self.loading
+        node["step"] = self.step
 
     def eval(self, data):
         _, k0, Ea, orders = POWER_LAW[self.step]
         r = k0 * np.exp(-Ea * 1e3 / (R * data.T))
         for s, order in orders.items():
             r *= data.p[s] ** order
-        return r * self.loading
+        if self.step == 7:
+            r *= GAS_PER_CATALYST / 1000  # mol per m^3 of gas -> kmol per kg of catalyst
+        return r
 
 
-def mechanism(exponent=2.0):
+def mechanism():
     """
     The 10-step mechanism as a Cantera Solution with thermo from GRI-Mech 3.0. Every
-    reaction has order zero in every species, so the custom rate is the whole rate
-    of progress [kmol/m^3/s]. exponent is the power on eq. 13's denominator.
+    reaction has order zero in every species, so the custom rate is the whole rate of
+    progress, and every rate is per kg of catalyst: gas.net_production_rates gives
+    dF_k/dW in kmol per kg of catalyst per second.
     """
     gri = ct.Solution("gri30.yaml")
-    g_per_m3 = 1000.0 / GAS_PER_CATALYST  # g of catalyst per m^3 of gas
     reactions = []
     for step, (equation, *_) in CATALYTIC.items():
-        rate = ct.ReactionRate.from_dict(dict(
-            type="stansch-hougen-watson", step=step, exponent=exponent, loading=g_per_m3 / 1000))
+        rate = ct.ReactionRate.from_dict(dict(type="stansch-hougen-watson", step=step))
         reactions.append(ct.Reaction(equation=equation, rate=rate))
     for step, (equation, *_) in POWER_LAW.items():
-        loading = 1.0 / 1000 if step == 7 else g_per_m3 / 1000  # mol -> kmol; step 7 is per gas volume
-        rate = ct.ReactionRate.from_dict(dict(type="stansch-power-law", step=step, loading=loading))
+        rate = ct.ReactionRate.from_dict(dict(type="stansch-power-law", step=step))
         reactions.append(ct.Reaction(equation=equation, rate=rate))
     for rxn in reactions:
         rxn.orders = {s: 0.0 for s in rxn.reactants}
@@ -132,108 +142,168 @@ def mechanism(exponent=2.0):
                        reactions=reactions, name="stansch")
 
 
-def plug_flow(gas, T, tau_max=50.0):
+def bed_derivatives(gas, F, T, T_bath, U):
     """
-    Isothermal plug flow, followed as one parcel of gas in a constant-pressure reactor.
-    Return the contact time m_cat/V_STP [kg s/m^3] and the moles of each species per
-    mole of feed at each step.
+    dF/dW [kmol/kg/s per species] and dT/dW [K/kg] for a steady packed bed, marched in catalyst mass W.
+    Species: dF_k/dW = sum_j nu_kj r_j. Energy: sum_k F_k cp_k dT/dW = -sum_k h_k dF_k/dW + U a (T_bath - T).
+    U=None holds the bed at T_bath.
     """
-    gas.TPX = T, P, FEED
-    reactor = ct.IdealGasConstPressureReactor(gas, energy="off")
-    net = pt.PanteraReactorNet([reactor])
-    n0 = reactor.mass / gas.mean_molecular_weight  # kmol
-    V_stp = n0 * 1000 * V_MOLAR_STP
-    taus, moles = [0.0], [gas.X.copy()]
-    state = {"tau": 0.0, "t": 0.0, "V": reactor.volume}
-
-    def record(r):
-        # catalyst seen by the parcel: (kg catalyst per m^3 gas) * integral of V dt, over the parcel's STP volume
-        state["tau"] += (r.volume + state["V"]) / 2 * (net.time - state["t"]) / GAS_PER_CATALYST / V_stp
-        state["t"], state["V"] = net.time, r.volume
-        taus.append(state["tau"])
-        moles.append(gas.X * (r.mass / gas.mean_molecular_weight) / n0)
-        return state["tau"] >= tau_max
-
-    net.advance_until(record, 100.0)
-    return np.array(taus), np.array(moles)
+    F = np.maximum(F, 0.0)
+    gas.TPX = T, P, F / F.sum()
+    dF = gas.net_production_rates
+    if U is None:
+        return dF, 0.0
+    cp_flow = np.dot(F, gas.partial_molar_cp)  # W/K
+    heat = -np.dot(gas.partial_molar_enthalpies, dF) + U * WALL_PER_CATALYST * (T_bath - T)  # W/kg
+    return dF, heat / cp_flow
 
 
-def performance(gas, taus, moles, at=TAU):
-    """Conversions and carbon yields [%] at the contact times `at`."""
-    i = {s: gas.species_index(s) for s in SPECIES}
-    n = lambda s: np.interp(at, taus, moles[:, i[s]])
-    CH4_0, O2_0 = moles[0, i["CH4"]], moles[0, i["O2"]]
+def packed_bed(gas, T_bath, tau, U=U_WALL, rtol=1e-6):
+    """
+    Integrate the bed from inlet to outlet with an adaptive Runge-Kutta (Dormand-Prince 5(4)) method.
+    The bed holds tau * V_STP kg of catalyst. Return W [kg], molar flows F [kmol/s], and T [K] along the bed.
+    """
+    F0 = V_STP / V_MOLAR_STP / 1000 * np.array([FEED.get(s, 0.0) for s in SPECIES])
+    W_end = tau * V_STP
+    y = np.append(F0, T_bath)
+    scale = np.append(np.full(len(SPECIES), F0.sum() * 1e-6), 1e-2)
+
+    def f(y):
+        dF, dT = bed_derivatives(gas, y[:-1], y[-1], T_bath, U)
+        return np.append(dF, dT)
+
+    c = [0, 1 / 5, 3 / 10, 4 / 5, 8 / 9, 1, 1]
+    a = [[], [1 / 5], [3 / 40, 9 / 40], [44 / 45, -56 / 15, 32 / 9],
+         [19372 / 6561, -25360 / 2187, 64448 / 6561, -212 / 729],
+         [9017 / 3168, -355 / 33, 46732 / 5247, 49 / 176, -5103 / 18656],
+         [35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84]]
+    b5 = np.array([35 / 384, 0, 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84, 0])
+    b4 = np.array([5179 / 57600, 0, 7571 / 16695, 393 / 640, -92097 / 339200, 187 / 2100, 1 / 40])
+    W, h = 0.0, W_end * 1e-4
+    out_W, out_y = [0.0], [y.copy()]
+    k = [f(y)]
+    while W < W_end:
+        h = min(h, W_end - W)
+        k = k[:1]
+        for i in range(1, 7):
+            k.append(f(y + h * sum(aij * kj for aij, kj in zip(a[i], k))))
+        y5 = y + h * np.dot(b5, k)
+        err = np.max(np.abs(h * np.dot(b5 - b4, k)) / (scale + rtol * np.abs(y5)))
+        if err <= 1.0:
+            W, y = W + h, y5
+            out_W.append(W)
+            out_y.append(y.copy())
+            k = [k[-1]]  # first-same-as-last
+        else:
+            k = k[:1]
+        h *= min(5.0, max(0.2, 0.9 * max(err, 1e-10) ** -0.2))
+    out_y = np.array(out_y)
+    return np.array(out_W), out_y[:, :-1], out_y[:, -1]
+
+
+def bath_for_hot_spot(gas, T_hot, tau, U=U_WALL):
+    """Sand bath temperature [K] that puts the bed's hottest point at T_hot, by secant iteration."""
+    T0, T1 = T_hot - 20.0, T_hot - 5.0
+    g0 = packed_bed(gas, T0, tau, U)[2].max() - T_hot
+    for _ in range(20):
+        g1 = packed_bed(gas, T1, tau, U)[2].max() - T_hot
+        if abs(g1) < 0.2:
+            return T1
+        T0, T1, g0 = T1, T1 - g1 * (T1 - T0) / (g1 - g0), g1
+    return T1
+
+
+def performance(F):
+    """Conversions and carbon yields [%] at the bed outlet."""
+    i = {s: SPECIES.index(s) for s in SPECIES}
+    F0, F1 = F[0], F[-1]
+    CH4 = F0[i["CH4"]]
     return {
-        "X_CH4": 100 * (1 - n("CH4") / CH4_0),
-        "X_O2": 100 * (1 - n("O2") / O2_0),
-        "C2H6": 100 * 2 * n("C2H6") / CH4_0,
-        "C2H4": 100 * 2 * n("C2H4") / CH4_0,
-        "CO2": 100 * n("CO2") / CH4_0,
-        "CO": 100 * n("CO") / CH4_0,
+        "X_CH4": 100 * (1 - F1[i["CH4"]] / CH4),
+        "X_O2": 100 * (1 - F1[i["O2"]] / F0[i["O2"]]),
+        "C2H6": 100 * 2 * F1[i["C2H6"]] / CH4,
+        "C2H4": 100 * 2 * F1[i["C2H4"]] / CH4,
+        "CO2": 100 * F1[i["CO2"]] / CH4,
+        "CO": 100 * F1[i["CO"]] / CH4,
     }
 
 
-def deviation(model, paper):
-    """Mean of |model - paper| over every Fig. 2 reading, in percentage points."""
-    d = [abs(m - p) for key in paper for m, p in zip(model[key], paper[key]) if p is not None]
+def fig2_runs(gas, T_hot, U=U_WALL, taus=TAU):
+    """One bed per contact time, each with its bath set to give the hot-spot temperature T_hot."""
+    runs = []
+    for tau in taus:
+        T_bath = T_hot if U is None else bath_for_hot_spot(gas, T_hot, tau, U)
+        W, F, T = packed_bed(gas, T_bath, tau, U)
+        runs.append(dict(tau=tau, T_bath=T_bath, W=W, T=T, perf=performance(F)))
+    return runs
+
+
+def deviation(runs, paper):
+    """Mean |model - paper| over the Fig. 2 readings, in percentage points."""
+    d = [abs(run["perf"][key] - p) for key in paper for run, p in zip(runs, paper[key]) if p is not None]
     return float(np.mean(d))
 
 
-def plot(curves, filename):
+def plot(models, filename):
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.2))
-    panels = [("X_CH4", "X_O2", "Conversion [%]"), ("C2H6", "C2H4", "C2 yield [%]"), ("CO2", "CO", "COx yield [%]")]
+    fig, axes = plt.subplots(2, 2, figsize=(11, 8))
     colors = {1103.15: "#d62728", 973.15: "#257de0"}
-    for ax, (a, b, ylabel) in zip(axes, panels):
-        for T, (tau, perf) in curves.items():
-            for key, ls, marker in [(a, "-", "o"), (b, "--", "s")]:
-                ax.plot(tau, perf[key], color=colors[T], ls=ls, lw=1.5)
-                y = FIGURE_2[T][key]
-                pts = [(t, v) for t, v in zip(TAU, y) if v is not None]
-                ax.plot(*zip(*pts), ls="none", marker=marker, mfc="none", mec=colors[T], ms=6)
-        ax.plot([], [], color="0.3", ls="-", label=a.replace("_", " "))
-        ax.plot([], [], color="0.3", ls="--", label=b.replace("_", " "))
+    panels = [(axes[0, 0], ("X_CH4", "X_O2"), "Conversion [%]"), (axes[0, 1], ("C2H6", "C2H4"), "C2 yield [%]"),
+              (axes[1, 0], ("CO2", "CO"), "COx yield [%]")]
+    for ax, keys, ylabel in panels:
+        for T_hot, color in colors.items():
+            for key, marker, ls in zip(keys, ("o", "s"), ("-", "--")):
+                bed = models["packed bed"][T_hot]
+                ax.plot([r["tau"] for r in bed], [r["perf"][key] for r in bed], color=color, ls=ls, marker=".")
+                iso = models["isothermal"][T_hot]
+                ax.plot([r["tau"] for r in iso], [r["perf"][key] for r in iso], color=color, ls=ls, lw=0.8, alpha=0.4)
+                pts = [(t, v) for t, v in zip(TAU, FIGURE_2[T_hot][key]) if v is not None]
+                ax.plot(*zip(*pts), ls="none", marker=marker, mfc="none", mec=color, ms=7)
+        for key, ls in zip(keys, ("-", "--")):
+            ax.plot([], [], color="0.3", ls=ls, label=key.replace("_", " "))
         ax.set(xlabel="m_cat / V_STP [kg s/m^3]", ylabel=ylabel, xlim=(0, 52))
+        ax.legend(frameon=False, fontsize=9, loc="center right")
+    ax = axes[1, 1]
+    for T_hot, color in colors.items():
+        for run in models["packed bed"][T_hot]:
+            if run["tau"] in (3.5, 50):
+                z = run["W"] / CATALYST_PER_BED / (np.pi * TUBE_DIAMETER**2 / 4) * 100  # cm of bed
+                ax.plot(z / z[-1], run["T"] - 273.15, color=color, ls="-" if run["tau"] == 50 else ":",
+                        label=f"hot spot {T_hot - 273.15:.0f} C, tau = {run['tau']}")
+    ax.set(xlabel="Position along the bed [fraction of bed length]", ylabel="Bed temperature [C]")
+    ax.legend(frameon=False, fontsize=8)
+    for ax in axes.flat:
         ax.grid(color="0.9")
         ax.spines[["top", "right"]].set_visible(False)
-        ax.legend(frameon=False, fontsize=9, loc="center right")
-    axes[0].plot([], [], color=colors[1103.15], label="830 C")
-    axes[0].plot([], [], color=colors[973.15], label="700 C")
-    axes[0].legend(frameon=False, fontsize=9, loc="center right")
-    fig.suptitle("CH4/O2/N2 = 70/10/20 over La2O3/CaO: Pantera (lines) against Stansch et al. Fig. 2 (symbols)")
+    fig.suptitle("CH4/O2/N2 = 70/10/20 over La2O3/CaO: packed bed (dots), isothermal bed (faint), Fig. 2 (symbols)")
     fig.tight_layout()
     fig.savefig(filename, dpi=150)
 
 
 def main(plot_file=None):
-    curves = {}
-    for exponent in (2.0, 1.0):
-        gas = mechanism(exponent)
-        print(f"Eq. 13 denominator exponent {exponent:.0f}")
-        print(f"{'T [C]':>6s} {'quantity':>8s} " + " ".join(f"{t:>11.1f}" for t in TAU))
-        total = []
-        for T, paper in FIGURE_2.items():
-            taus, moles = plug_flow(gas, T)
-            model = performance(gas, taus, moles)
-            total.append(deviation(model, paper))
-            for key in paper:
-                cells = [f"{m:5.2f}/{p:5.2f}" if p is not None else f"{m:5.2f}/  -  " for m, p in zip(model[key], paper[key])]
-                print(f"{T - 273.15:6.0f} {key:>8s} " + " ".join(cells))
-            if exponent == 2.0:
-                fine = np.linspace(0.0, 50.0, 101)
-                curves[T] = (fine, performance(gas, taus, moles, at=fine))
-        print(f"Mean deviation from Fig. 2: {np.mean(total):.2f} percentage points")
-
     gas = mechanism()
-    gas.TPX = 1103.15, P, "CH4:0.62, O2:0.05, C2H6:0.02, C2H4:0.01, CO:0.01, CO2:0.02, H2:0.01, H2O:0.06, N2:0.20"
-    print("Rates of progress at 830 C [kmol/m^3/s] in a gas part way through the bed")
-    for rxn, q in zip(gas.reactions(), gas.net_rates_of_progress):
-        print(f"  {q:9.3e}  {rxn.equation}")
-
+    print(f"Bed: {CATALYST_PER_BED:.0f} kg catalyst per m^3, {GAS_PER_CATALYST * 1e3:.2f} L gas and "
+          f"{WALL_PER_CATALYST:.2f} m^2 wall per kg catalyst")
+    models = {"isothermal": {}, "packed bed": {}}
+    for T_hot in FIGURE_2:
+        models["isothermal"][T_hot] = fig2_runs(gas, T_hot, U=None)
+        models["packed bed"][T_hot] = fig2_runs(gas, T_hot)
+    for name, by_T in models.items():
+        dev = np.mean([deviation(by_T[T], FIGURE_2[T]) for T in FIGURE_2])
+        print(f"{name}: mean deviation from Fig. 2 {dev:.2f} percentage points")
+    for T_hot in FIGURE_2:
+        print(f"Hot spot {T_hot - 273.15:.0f} C, packed bed against Fig. 2 (model/paper)")
+        runs = models["packed bed"][T_hot]
+        print("  tau       " + " ".join(f"{r['tau']:>11.1f}" for r in runs))
+        print("  bath [C]  " + " ".join(f"{r['T_bath'] - 273.15:>11.1f}" for r in runs))
+        for key, paper in FIGURE_2[T_hot].items():
+            cells = [f"{r['perf'][key]:5.2f}/{p:5.2f}" if p is not None else f"{r['perf'][key]:5.2f}/  -  "
+                     for r, p in zip(runs, paper)]
+            print(f"  {key:8s}  " + " ".join(cells))
     if plot_file:
-        plot(curves, plot_file)
-    return curves
+        plot(models, plot_file)
+    return models
 
 
 if __name__ == "__main__":
