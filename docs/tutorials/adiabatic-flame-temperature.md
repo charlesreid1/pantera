@@ -40,6 +40,8 @@ flowchart LR
     cea -->|"equilibrate('HP')"| burned
 ```
 
+**Figure 1.** Pantera model of the flame temperature calculations: the gas objects and the functions that set their state.
+
 - **Gases:** [`pt.FuelAir()`](../gases.md#fuel-air-mixtures) builds a fuel-air mixture at a given equivalence ratio, and [`pt.HumidAir()`](../gases.md#humid-air) builds moist air, which [`pt.convert_gas_to_composition_string()`](../gases.md#gas-to-composition) turns into the oxidizer string for `pt.FuelAir()`.
 - **CEA example 3:** the script builds its own ideal-gas `Solution` from the NASA species files that Cantera ships, and computes the reactant enthalpy from the NASA liquid fuels.
 - **Equilibrium:** `gas.adiabatic_flame_temperature()` equilibrates a copy of the gas at constant enthalpy and pressure and returns the copy's temperature. `gas.equilibrate("HP")` changes the gas itself.
@@ -187,6 +189,8 @@ The flame temperatures agree within 0.01%, and every mole fraction agrees within
 The script also saves the equivalence-ratio sweep to `adiabatic_flame_temperature.png`:
 
 ![Adiabatic flame temperature against equivalence ratio from 0.5 to 2.0 for methane, hydrogen, and propane in air at 298 K and 1 atm. Each curve peaks at an equivalence ratio of 1.05: methane at 2231 K, propane at 2277 K, and hydrogen at 2394 K. Hydrogen stays hottest across the range.](img/adiabatic-flame-temperature.png)
+
+**Figure 2.** Adiabatic flame temperature against equivalence ratio for methane, hydrogen, and propane in air at 298 K and 1 atm.
 
 ## Limits
 

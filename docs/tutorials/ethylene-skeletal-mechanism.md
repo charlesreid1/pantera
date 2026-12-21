@@ -16,8 +16,8 @@ T. Lu and C. K. Law, "[A directed relation graph method for mechanism reduction]
 
 The paper reduces the ethylene-air mechanism of Z. Qin, V. V. Lissianski, H. Yang, W. C. Gardiner, S. G. Davis, and H. Wang, "[Combustion chemistry of propane: a case study of detailed reaction mechanism optimization](https://web.archive.org/web/20240421071413/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/c3_opt.pdf)," Proceedings of the Combustion Institute 28:1663-1669, 2000: 70 species and 463 reactions. Two figures of the paper are rebuilt here:
 
-- **Figure 2:** the number of species in the skeletal mechanism against the threshold \(\varepsilon\), from 0.01 to 1. The paper picks \(\varepsilon = 0.16\), which gives 33 species and 205 reactions.
-- **Figure 6:** ignition time against initial temperature, 1000 to 1800 K, at constant pressure and enthalpy, for 0.1, 1, and 30 atm and equivalence ratios 0.6, 1.0, and 1.5, with the detailed and skeletal mechanisms.
+- **The paper's Figure 2:** the number of species in the skeletal mechanism against the threshold \(\varepsilon\), from 0.01 to 1. The paper picks \(\varepsilon = 0.16\), which gives 33 species and 205 reactions.
+- **The paper's Figure 6:** ignition time against initial temperature, 1000 to 1800 K, at constant pressure and enthalpy, for 0.1, 1, and 30 atm and equivalence ratios 0.6, 1.0, and 1.5, with the detailed and skeletal mechanisms.
 
 The paper samples its reduction states from perfectly stirred reactors and from autoignition, at 0.1 to 30 atm, equivalence ratios 0.7 to 1.3, and initial temperatures 1000 to 1800 K for autoignition.
 
@@ -38,6 +38,8 @@ flowchart TB
     end
     pipeline -->|"detailed or skeletal Solution as contents"| net
 ```
+
+**Figure 1.** Pantera model of the reduction: the mechanism pipeline from the Qin et al. Chemkin files to the skeletal mechanism, and the autoignition reactor that runs both mechanisms.
 
 - **Mechanism pipeline:** `pt.import_chemkin()` converts the patched files to Cantera YAML, and `pt.subset_mechanism()` keeps the species the directed relation graph picks, with every reaction among them. The [Mechanisms](../mechanisms.md#importing-a-chemkin-mechanism) page covers both functions.
 - **Reactor:** [`AutoignitionReactor`](../reactors.md#autoignitionreactor), a constant-pressure adiabatic reactor built on Cantera's `ConstPressureReactor`, with no wall or reservoir.
@@ -198,6 +200,8 @@ The equivalence ratios 0.6 and 1.5 lie outside the 0.7 to 1.3 range the reductio
 The script saves the species count against the threshold and the ignition delays to `ethylene_skeletal_mechanism.png`. The dashed line in the first panel marks \(\varepsilon = 0.16\). Solid curves use the detailed mechanism and open circles the skeletal mechanism:
 
 ![Left: the number of species in the skeletal mechanism against the threshold epsilon on a log scale, flat at 70 up to 0.03, 58 at 0.16, and falling steeply between 0.3 and 0.6. Right three panels: ignition delay against initial temperature from 1000 to 1800 K for equivalence ratios 0.6, 1.0, and 1.5, at 0.1, 1, and 30 atm. The skeletal mechanism's open circles sit on the detailed mechanism's curves in every panel.](img/ethylene-skeletal-mechanism.png)
+
+**Figure 2.** Species count against threshold (left) and ignition delay with the detailed and skeletal mechanisms (right three panels), after the paper's Figures 2 and 6.
 
 ## Limits
 

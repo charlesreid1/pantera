@@ -48,6 +48,8 @@ flowchart LR
     zones <-->|"zone.heat_loss_wall, share of Woschni's h A"| wall
 ```
 
+**Figure 1.** Pantera model of the HCCI cycle: a one-zone compression to 5° before TDC, then 10 `CompressionPC` zones at one shared pressure.
+
 - **Zones:** each zone is a [`CompressionPC`](../reactors.md#piston-cylinder-reactors), so each zone has its own piston wall `zone.w`, environment reservoir `zone.env`, and, through `heat_loss=`, a [heat-loss wall](../reactors.md#heat-loss) `zone.heat_loss_wall` to a reservoir at the wall temperature.
 - **Shared pressure:** Cantera `Wall` objects with expansion coefficient `K` tie every zone to zone 10. A tie wall moves at \(K A (P_{10} - P_i)\), so a zone that ignites and raises its pressure takes volume from the others until the pressures match again.
 - **Piston:** each zone's piston sweeps the zone's share of the cylinder volume, fixed when the zones are made. The tie walls only trade volume between zones, so the zones fill the cylinder at every crank angle.
@@ -101,7 +103,7 @@ net.advance_until(record, seconds(theta_end - theta0))
 
 ## Charge and compression
 
-The charge is the paper's natural gas in air at equivalence ratio 0.259, with the n-butane lumped into propane by carbon atoms because the bundled `gri30.yaml` mechanism has no butane. The paper's Step 7 adjusts the temperature and pressure at IVC, because neither can be measured there. `calibrate()` adjusts them until the one-zone compression reaches two values from the paper at 5° before TDC: the zones' mass-weighted mean temperature from Figure 2, 1030.4 K, and the measured pressure from Figure 6, 159.3 bar:
+The charge is the paper's natural gas in air at equivalence ratio 0.259, with the n-butane lumped into propane by carbon atoms because the bundled `gri30.yaml` mechanism has no butane. The paper's Step 7 adjusts the temperature and pressure at IVC, because neither can be measured there. `calibrate()` adjusts them until the one-zone compression reaches two values from the paper at 5° before TDC: the zones' mass-weighted mean temperature from the paper's Figure 2, 1030.4 K, and the measured pressure from Figure 6, 159.3 bar:
 
 ```python
 T_ivc, P_ivc = 400.0, 3.0e5
@@ -166,9 +168,11 @@ The script also saves the plot to `hcci_engine.png`, with the single zone dotted
 
 ![Pressure from -30 to 30 degrees for the Volvo TD100 at 2 bar boost. The compression curve passes through the measured points up to 159 bar at -5 degrees. The 10-zone curve rises sharply from 1 degree and peaks near 276 bar at 3.5 degrees, above the measured peak of 254 bar. The single-zone curve stays near 170 bar until 5 degrees, then jumps to 270 bar. Both models follow the measured expansion from 10 degrees on.](img/hcci-engine.png)
 
+**Figure 2.** Cylinder pressure of the single zone and the 10 zones against the experiment in the paper's Figure 6.
+
 ## Limits
 
-This tutorial is for teaching and demonstration only. It shows how to set up the paper's multi-zone method in Pantera: the slider-crank volume, the calibrated compression, the zone split, the shared pressure, and the wall heat loss. The differences from Table 2 and Figure 6 are not findings about the paper's model or the mechanism. The differences below are starting points for anyone who wants to analyze the disagreement:
+This tutorial is for teaching and demonstration only. It shows how to set up the paper's multi-zone method in Pantera: the slider-crank volume, the calibrated compression, the zone split, the shared pressure, and the wall heat loss. The differences from the paper's Table 2 and Figure 6 are not findings about the paper's model or the mechanism. The differences below are starting points for anyone who wants to analyze the disagreement:
 
 - **Mechanism:** the script runs GRI-Mech 3.0, 53 species, with n-butane lumped into propane. The paper runs a 179-species natural gas mechanism with species through C4.
 - **Temperature history:** the paper's zones follow the KIVA temperature histories until 5% of the heat is released, 3° before TDC, and switch to Woschni after that point. The script has no KIVA run: one zone compresses with Woschni heat transfer, and the zones form at 5° before TDC with the temperatures of Figure 2.

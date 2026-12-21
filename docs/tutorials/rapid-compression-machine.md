@@ -46,6 +46,8 @@ flowchart LR
     veff -->|"volume="| pc
 ```
 
+**Figure 1.** Pantera model of the rapid compression machine: one `CompressionPC` in a `PanteraReactorNet`, with the piston wall and the heat-loss wall.
+
 - **`pc`, the reactor:** a `CompressionPC`, one of the [piston-cylinder reactors](../reactors.md#piston-cylinder-reactors). The reactor holds the gas as one uniform core, the paper's adiabatic core, and the network integrates its mass, volume, energy, and species.
 - **`pc.w`, the piston:** a Cantera `Wall` between the reactor and the environment reservoir `pc.env`. `CompressionPC` sets the wall's velocity from the volume function, so the piston follows \(V_{\mathrm{eff}}(t)\) and the environment's pressure never moves the piston. The reservoir only gives the piston a second side.
 - **`pc.heat_loss_wall`, the heat-loss wall:** the `heat_loss=` argument adds a second `Wall`, with heat transfer coefficient \(h\) and area `wall_area`, to a reservoir at the wall temperature, as on the [Heat loss](../reactors.md#heat-loss) section of the Reactors page. Only the heat-transfer wall runs carry this wall.
@@ -74,6 +76,8 @@ classDiagram
         volume_function(t)
     }
 ```
+
+**Figure 2.** Class chain of `CompressionPC`, from Cantera's `Reactor`.
 
 ## Adiabatic core
 
@@ -198,6 +202,8 @@ With the paper's effective-volume model, Pantera's San Diego mechanism ignites t
 The script also saves the plot to `rapid_compression_machine.png`. Solid curves use the effective volume, dashed curves the heat-transfer wall, the gray curve is the non-reactive run, circles mark the pressures read off Figure 18, and dotted lines mark the measured ignition times:
 
 ![Pressure against time after top dead center from -15 to 23 ms. The compression curve rises from 2 bar to 29.8 bar at TDC through the circles read off Figure 18, then the gray non-reactive curve falls slowly to 26 bar at 22 ms through more circles. The run at 640 Torr ignites at 3.9 ms with the effective volume and 4.7 ms with the heat-transfer wall, on either side of the measured 4.3 ms. The run at 705.8 Torr ignites at 8.9 ms with the effective volume and 16.3 ms with the heat-transfer wall, on either side of the measured 13.8 ms.](img/rapid-compression-machine.png)
+
+**Figure 3.** Pressure against time for both runs, with the effective volume and with the heat-transfer wall, against readings of the paper's Figure 18.
 
 ## Limits
 

@@ -50,6 +50,8 @@ flowchart LR
     end
 ```
 
+**Figure 1.** Pantera model of the perfectly stirred reactor: the inlet reservoir, mass flow controller, reactor, pressure controller, and exhaust reservoir of a `StirredReactorNet`.
+
 The network integrates `net.reactor` and holds both reservoirs fixed. The [StirredReactorNet](../reactor-networks.md#stirredreactornet) section of the Reactor Networks page describes the class.
 
 ## Inlet and starting state
@@ -139,6 +141,8 @@ The full script below runs 17 residence times and the bisection in about 6 s, pr
 The bisection puts blowout at a residence time of 80 µs, where the last lit reactor holds 1718 K, about 500 K below the adiabatic flame temperature.
 
 ![Steady reactor temperature against residence time for stoichiometric methane-air at 1 atm with a 298 K inlet. The temperature falls from 2207 K at 0.1 s to 1718 K at the 80 µs blowout point, and the reactor at 56 µs sits at the 298 K inlet temperature.](img/stirred-reactor-blowout.png)
+
+**Figure 2.** Steady reactor temperature against residence time for stoichiometric methane-air at 1 atm, down to blowout.
 
 The `plot()` function in the script draws the burning branch on a log residence-time axis, marks the blowout residence time with a dashed line, and shows the blown-out reactor as an open circle:
 

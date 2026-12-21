@@ -30,6 +30,8 @@ flowchart LR
     skeletal -->|"contents"| reactor
 ```
 
+**Figure 1.** Pantera model of the ignition runs: the San Diego hydrogen slice and its skeletal subset in an `AutoignitionReactor`.
+
 - **Mechanism:** `pt.subset_mechanism()` cuts the hydrogen-oxygen species and their reactions out of the bundled San Diego mechanism, as on the [Species subsets](../mechanisms.md#species-subsets) section of the Mechanisms page. The skeletal mechanism is a second `Solution` built from 12 of those reactions.
 - **Reactor:** [`AutoignitionReactor`](../reactors.md#autoignitionreactor) is a `PanteraReactor` built on Cantera's `ConstPressureReactor`, which holds the pressure fixed with no piston, wall, or reservoir. No heat leaves the reactor.
 - **Network:** `autoignition_time()` builds a [`PanteraReactorNet`](../reactor-networks.md#panterareactornet) around the reactor, steps the network until \(dT/dt\) peaks, and returns the time of the peak.
@@ -177,6 +179,8 @@ The paper values come from reading the curves of Figure 3 pixel by pixel from th
 The script also saves the sweep to `hydrogen_ignition_delay.png`. Solid curves use the detailed mechanism, dashed curves the skeletal mechanism, and open circles mark the values read off Figure 3:
 
 ![Ignition delay against 1000/T from 0.5 to 1.2 for stoichiometric hydrogen-air at 1, 10, and 50 atm. Each curve has a steep step at its crossover temperature, near 1000/T of 1.06, 0.84, and 0.70. The skeletal curves lie on the detailed curves except at 1 atm and the highest temperatures. The values read off the paper's figure lie on the curves except at 1000/T of 1.0 for 10 and 50 atm.](img/hydrogen-ignition-delay.png)
+
+**Figure 2.** Ignition delay against 1000/T at 1, 10, and 50 atm with the detailed and skeletal mechanisms, against readings of the paper's Figure 3.
 
 ## Limits
 
