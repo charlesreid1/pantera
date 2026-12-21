@@ -137,6 +137,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: HCCI Engine](tutorials/hcci-engine.md)
 
+-   :material-flask-outline:{ .lg .middle } **Oxidative Coupling of Methane**
+
+    ---
+
+    Ten lumped catalytic rate laws over La2O3/CaO as Cantera custom rates, in an isothermal plug flow reactor, after Stansch, Mleczko, and Baerns (1997).
+
+    [:octicons-arrow-right-24: Oxidative Coupling of Methane](tutorials/oxidative-coupling-of-methane.md)
+
 </div>
 
 ## API Reference

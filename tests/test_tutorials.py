@@ -10,6 +10,8 @@ def load_tutorial(name):
     path = os.path.join(TUTORIALS, name + ".py")
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
+    # Cantera finds @ct.extension rate classes by module name
+    sys.modules[name] = module
     # Keep __pycache__ out of docs/tutorials, which the docs build copies to the site
     dont_write, sys.dont_write_bytecode = sys.dont_write_bytecode, True
     try:
@@ -80,3 +82,13 @@ def test_hcci_engine():
     _, net = tutorial.run(tutorial.zones_at_split(gas), shares, -5.0, -2.0, woschni)
     P = [z.P for z in net.zones]
     assert max(P) / min(P) - 1.0 < 1e-4
+
+
+def test_oxidative_coupling_of_methane():
+    """At 830 C and 50 kg s/m^3 the 10-step model converts 15-21% of the methane with a C2 yield of 9-13%."""
+    tutorial = load_tutorial("oxidative_coupling_of_methane")
+    gas = tutorial.mechanism()
+    taus, moles = tutorial.plug_flow(gas, 1103.15)
+    perf = tutorial.performance(gas, taus, moles, at=[50.0])
+    assert 15.0 < perf["X_CH4"][0] < 21.0
+    assert 9.0 < perf["C2H6"][0] + perf["C2H4"][0] < 13.0
