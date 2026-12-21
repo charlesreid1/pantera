@@ -24,29 +24,45 @@ Both runs reach about 30 bar at TDC. For each run the figure shows the measured 
 
 ## Pantera model
 
-The paper ran its simulations in SENKIN, a Sandia program for a uniform gas whose volume follows a given function of time. In Pantera the same model is one reactor in one network:
+The paper ran its simulations in SENKIN, a Sandia program for a uniform gas whose volume follows a given function of time. In Pantera the same model is one reactor in one network. Cantera holds the chemistry and integrates the reactor in time, with CVODES, the stiff ODE solver from the SUNDIALS library. Pantera trims the mechanism and supplies the piston-cylinder reactor whose volume follows a function of time. The tutorial script, in plain Python, turns the paper's Fig. 18 readings into that volume function, fits the heat-transfer coefficient, and reads the ignition delay off the pressure trace.
 
 ```mermaid
-flowchart LR
-    readings["Fig. 18 pressure readings"] -->|"effective_volume()"| veff["V_eff(t), volume against time"]
-    gas["gas (Solution from pt.subset_mechanism)"]
-    subgraph net["PanteraReactorNet"]
-        direction LR
-        subgraph integrated["integrated by the network"]
-            pc["pc (CompressionPC)"]
-        end
-        subgraph fixed["held fixed"]
-            env["pc.env (Reservoir, air)"]
-            bath["pc.heat_loss_env (Reservoir at T_wall)"]
-        end
-        pc <-->|"pc.w (Wall, the piston)"| env
-        pc <-->|"pc.heat_loss_wall (Wall, U = h), heat-transfer wall runs only"| bath
+flowchart TB
+    subgraph setup["tutorial script, setup: Python"]
+        direction TB
+        veff["effective_volume(): V_eff(t) from the Fig. 18 readings"]
+        trace["pressure_trace(): builds the reactor and the network"]
     end
-    gas -->|"contents"| pc
-    veff -->|"volume="| pc
+    subgraph pantera["Pantera"]
+        direction TB
+        subset["subset_mechanism(): San Diego mechanism, H2-O2 species, N2, Ar"]
+        pc["CompressionPC: piston wall driven by V_eff(t), optional heat-loss wall"]
+        net["PanteraReactorNet.advance_until(): steps and records"]
+    end
+    subgraph cantera["Cantera"]
+        direction TB
+        gas["Solution: thermodynamics and kinetics"]
+        objects["Reactor, Wall, and Reservoir objects"]
+        cvodes["ReactorNet: CVODES integrates the reactor"]
+    end
+    subgraph analysis["tutorial script, analysis: Python"]
+        direction TB
+        delay["ignition_delay(): time of the peak dP/dt"]
+        fit["fit_heat_transfer(): bisection on h against the non-reactive trace"]
+    end
+    veff --> pc
+    trace --> pc
+    trace --> net
+    subset --> gas
+    gas --> objects
+    pc --> objects
+    objects --> cvodes
+    net --> cvodes
+    cvodes -->|"pressure trace"| delay
+    cvodes -->|"pressure trace"| fit
 ```
 
-**Figure 1.** Pantera model of the rapid compression machine: one `CompressionPC` in a `PanteraReactorNet`, with the piston wall and the heat-loss wall.
+**Figure 1.** Division of labor in the rapid compression machine model: the tutorial script writes the volume function and analyzes the pressure trace, Pantera supplies the trimmed mechanism, the piston-cylinder reactor, and the stepping, and Cantera supplies the chemistry and the time integration. The heat-transfer fit runs one non-reactive trace per guess of h.
 
 - **`pc`, the reactor:** a `CompressionPC`, one of the [piston-cylinder reactors](../reactors.md#piston-cylinder-reactors). The reactor holds the gas as one uniform core, the paper's adiabatic core, and the network integrates its mass, volume, energy, and species.
 - **`pc.w`, the piston:** a Cantera `Wall` between the reactor and the environment reservoir `pc.env`. `CompressionPC` sets the wall's velocity from the volume function, so the piston follows \(V_{\mathrm{eff}}(t)\) and the environment's pressure never moves the piston. The reservoir only gives the piston a second side.
@@ -57,7 +73,7 @@ flowchart LR
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
     Reactor <|-- PanteraReactor
     PanteraReactor <|-- PistonCylinder
     PistonCylinder <|-- CompressionPC
