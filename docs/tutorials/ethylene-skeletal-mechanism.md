@@ -86,15 +86,25 @@ where \(\nu_{A,i}\) is the net stoichiometric coefficient of \(A\) in reaction \
 The Wang lab publishes the Qin et al. mechanism at [https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/](https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/) as three Chemkin files: the reactions in `Mech.txt`, the thermodynamic data in `thermo.txt`, and the transport data in `trandat.txt`. The script downloads the Wayback Machine snapshots of the three files, listed with their checksums in Patching the published files, once into a working directory:
 
 ```python
-B = "https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/"
 ARCHIVE = {
-    "Mech.txt": "https://web.archive.org/web/20261220233725id_/" + B + "Mech.txt",
-    "thermo.txt": "https://web.archive.org/web/20261220233732id_/" + B + "thermo.txt",
-    "trandat.txt": "https://web.archive.org/web/20261220233821id_/" + B + "trandat.txt",
+    "Mech.txt": "https://web.archive.org/web/20261220233725id_/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/Mech.txt",
+    "thermo.txt": "https://web.archive.org/web/20261220233732id_/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/thermo.txt",
+    "trandat.txt": "https://web.archive.org/web/20261220233821id_/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/trandat.txt",
 }
 
-for name, url in ARCHIVE.items():
-    urllib.request.urlretrieve(url, original / name)
+
+def download(work_dir):
+    """Download the three Chemkin files into work_dir/original, once, and check their checksums."""
+    original = Path(work_dir) / "original"
+    original.mkdir(parents=True, exist_ok=True)
+    for name in FILES.values():
+        if not (original / name).exists():
+            urllib.request.urlretrieve(ARCHIVE[name], original / name)
+        digest = hashlib.sha256((original / name).read_bytes()).hexdigest()
+        assert digest == SHA256[name], (
+            f"{name} differs from the version the patches were written for"
+        )
+    return original
 ```
 
 The `id_` after each timestamp asks the Wayback Machine for the file's original bytes, without its page banner.
@@ -123,11 +133,18 @@ The script patches copies of the files and leaves the downloads untouched. Each 
 
 ```python
 def replace(text, old, new, count=1):
-    assert text.count(old) == count, f"expected {count} of {old!r} in the published file"
+    """Replace old with new, and fail loudly if the published file has changed."""
+    assert text.count(old) == count, (
+        f"expected {count} of {old!r} in the published file"
+    )
     return text.replace(old, new)
 
+
 thermo = replace(thermo, b"\xef\xbb\xbfTHERMO", b"THERMO")
+# The section ends with ENDOFDATA, which Cantera's ck2yaml does not recognize
 thermo = replace(thermo, b"ENDOFDATA", b"END")
+# CH2CHO's fourth low-temperature coefficient lost its minus sign (GRI 3.0 has
+# -7.15858310E-09); the unused copy of the entry under the name C2H3O has the same typo
 thermo = replace(
     thermo,
     b" 0.71585831E-08 0.28673851E-11",
@@ -141,14 +158,18 @@ thermo = replace(
 `pt.import_chemkin()` runs `ck2yaml` on the patched files and writes the YAML mechanism, here into the working directory. The patched files convert to 70 species and 463 reactions, the counts the paper gives, and pass Cantera's validation with no warnings:
 
 ```python
-path = pt.import_chemkin(
-    patched / "Mech.txt",
-    thermo=patched / "thermo.txt",
-    transport=patched / "trandat.txt",
-    name="qin2000",
-    directory=work_dir,
-)
-detailed = pt.Solution(str(path))   # 70 species, 463 reactions
+def convert(patched, work_dir):
+    """Convert the patched files to Cantera YAML with pt.import_chemkin()."""
+    return pt.import_chemkin(
+        patched / FILES["mech"],
+        thermo=patched / FILES["thermo"],
+        transport=patched / FILES["transport"],
+        name="qin2000",
+        directory=work_dir,
+    )
+
+
+detailed = pt.Solution(str(path))
 ```
 
 ## Sampling states
@@ -199,7 +220,7 @@ Taking the largest \(r_{AB}\) over all states first and searching once gives a d
 At \(\varepsilon = 0.16\) the reduction keeps 58 species and 354 reactions. `pt.subset_mechanism()` builds the skeletal mechanism from the kept species and every reaction among them:
 
 ```python
-species = skeletal_species(detailed, relations, 0.16)
+species = skeletal_species(detailed, relations, EPS)
 skeletal = pt.subset_mechanism(str(path), species)
 ```
 
