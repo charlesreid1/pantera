@@ -60,3 +60,12 @@ def test_ethylene_skeletal_mechanism(tmp_path):
     relations = [tutorial.relation_matrix(gas, s) for s in states]
     species = tutorial.skeletal_species(gas, relations, 0.16)
     assert "C2H4" in species and len(species) < 70
+
+
+def test_rapid_compression_machine():
+    """Core temperature within 5 K of the paper's Tc, and the 640 Torr run ignites 3 to 5 ms after TDC."""
+    tutorial = load_tutorial("rapid_compression_machine")
+    gas = tutorial.mechanism()
+    assert abs(tutorial.core_temperature(gas, 640.0, 29.8) - 1010.5) < 5.0
+    times, pressures = tutorial.pressure_trace(gas, 640.0)
+    assert 3.0e-3 < tutorial.ignition_delay(times, pressures) < 5.0e-3

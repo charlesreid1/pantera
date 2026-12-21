@@ -121,6 +121,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Skeletal Mechanism by Directed Relation Graph](tutorials/ethylene-skeletal-mechanism.md)
 
+-   :material-piston:{ .lg .middle } **Rapid Compression Machine**
+
+    ---
+
+    Hydrogen compressed to 30 bar in a rapid compression machine, with heat loss through an effective volume and through a heat-transfer wall, after Mittal and Sung (2007).
+
+    [:octicons-arrow-right-24: Rapid Compression Machine](tutorials/rapid-compression-machine.md)
+
 </div>
 
 ## API Reference
