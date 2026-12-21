@@ -84,18 +84,6 @@ def test_hcci_engine():
     assert max(P) / min(P) - 1.0 < 1e-4
 
 
-def test_oxidative_coupling_of_methane():
-    """A 50 kg s/m^3 bed with an 830 C hot spot sits 120-170 K above its bath and converts 14-20% of the methane."""
-    tutorial = load_tutorial("oxidative_coupling_of_methane")
-    gas = tutorial.mechanism()
-    T_bath = tutorial.bath_for_hot_spot(gas, 1103.15, 50.0)
-    W, F, T = tutorial.packed_bed(gas, T_bath, 50.0)
-    assert abs(T.max() - 1103.15) < 1.0
-    assert 120.0 < T.max() - T_bath < 170.0
-    perf = tutorial.performance(F)
-    assert 14.0 < perf["X_CH4"] < 20.0 and perf["X_O2"] > 90.0
-
-
 def test_oxidative_coupling_detailed():
     """Karakaya's mechanisms load with 24 gas species, 39 gas reactions, and 26 surface steps, and a one-after-another bed at 700 C uses up the oxygen."""
     tutorial = load_tutorial("oxidative_coupling_detailed")
@@ -109,9 +97,9 @@ def test_oxidative_coupling_detailed():
     assert 15.0 < perf["CH4 conversion"] < 35.0
 
 
-def test_oxidative_coupling_pellets():
+def test_oxidative_coupling_of_methane():
     """The thesis gas phase loads with 23 species and 39 reactions, and a coarse pellet-model bed at the thesis's example condition converts 7-9.5% of the methane."""
-    tutorial = load_tutorial("oxidative_coupling_pellets")
+    tutorial = load_tutorial("oxidative_coupling_of_methane")
     gas = tutorial.gas_phase()
     assert (gas.n_species, gas.n_reactions) == (23, 39)
     kinetics = tutorial.Kinetics(gas)

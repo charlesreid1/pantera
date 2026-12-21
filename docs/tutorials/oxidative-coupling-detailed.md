@@ -2,8 +2,6 @@
 
 This tutorial rebuilds the packed-bed model of Karakaya, Zhu, Loebick, Weissman, and Kee (2018) for oxidative coupling of methane over a Mn/Na2WO4/SiO2 catalyst: 39 elementary gas-phase reactions with radicals, 26 elementary surface steps on catalyst sites, and a 16 cm packed bed in a furnace. It writes both mechanisms into Cantera from the paper's tables, solves the bed two ways, one cell after another and with heat conduction along the bed by a split solve, and compares the results with the paper's Figures 4c and 5. A last section swaps the gas phase for GRI-Mech 3.0 to show which half of the model does the chemistry.
 
-The [Oxidative Coupling of Methane](oxidative-coupling-of-methane.md) tutorial covers the same reaction with 10 lumped rate laws fitted by Stansch et al. (1997). This tutorial goes to the elementary level.
-
 ## Prerequisites
 
 - Python 3.9 or newer.
@@ -211,7 +209,7 @@ Isothermal beds at 700 °C, every cell held at the furnace temperature, show whi
 
     Over the bed's 2.5 s residence time, neither rate in the GRI-Mech bed makes a visible change in oxygen. In Karakaya's bed the gas phase makes the methyl radicals as well, which matches the paper's own conclusion in its Section 6.4: "the primary CH3• radical formation path is via O2 reactions in the gas-phase." The paper's Section 5.2 adds that oxygen adsorption and desorption control the surface's contribution, which shrinks at high temperature.
 
-Karakaya's 39 gas reactions are not literature rates: the paper refit them together with the surface steps against its reactor. At 800 °C, CH3 + O2 <=> CH2O + OH runs about 180 times faster than in the C1-C4 mechanism of Dooley et al. (2010, Int. J. Chem. Kinet. 42:527), and CH4 + OH <=> CH3 + H2O about 50 times faster (own comparison of the two mechanisms' rate constants). The fitted gas phase carries the catalyst's activity, the same way the Stansch rate laws on the [Oxidative Coupling of Methane](oxidative-coupling-of-methane.md) page carry the gas-phase chemistry inside catalytic rates. A surface mechanism and the gas phase it was fitted with work as a pair.
+Karakaya's 39 gas reactions are not literature rates: the paper refit them together with the surface steps against its reactor. At 800 °C, CH3 + O2 <=> CH2O + OH runs about 180 times faster than in the C1-C4 mechanism of Dooley et al. (2010, Int. J. Chem. Kinet. 42:527), and CH4 + OH <=> CH3 + H2O about 50 times faster (own comparison of the two mechanisms' rate constants). The fitted gas phase carries the catalyst's activity. A surface mechanism and the gas phase it was fitted with work as a pair.
 
 ## Limits
 

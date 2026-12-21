@@ -1,183 +1,207 @@
 # Oxidative Coupling of Methane
 
-This tutorial rebuilds Figure 2 of Stansch, Mleczko, and Baerns (1997): methane and oxygen over a La2O3/CaO catalyst in a fixed bed, with conversions and product yields against contact time at hot-spot temperatures of 700 °C and 830 °C. The paper's kinetics are 10 lumped rate laws, six of them Hougen-Watson laws with an adsorption term in the denominator. Cantera has no built-in reaction type for those laws, so the tutorial writes each law as a Python custom rate and loads all 10 into an ordinary Cantera `Solution`. The bed is a packed-bed model marched in catalyst mass, with an energy balance and heat transfer to the sand bath, because the reaction heats the bed by up to 150 °C.
+This tutorial rebuilds the kinetic model of Couwenberg, Chen, and Marin for oxidative coupling of methane over a tin-promoted lithium on magnesium oxide catalyst (Sn/Li/MgO). The catalyst turns methane into methyl radicals, and the radicals couple to ethane in the gas, both in the pores of the catalyst pellets and in the gas between the pellets. The tutorial writes the model's 39 gas-phase reactions into Cantera, checks them against the thesis's own rates, adds the thesis's catalytic rate law, and solves a fixed bed of pellets two ways: with concentration gradients across each pellet, as the thesis does, and without them. Both are compared against the thesis's measurements.
 
 ## Prerequisites
 
 - Python 3.9 or newer.
-- Cantera 3.0 or newer, for custom Python rates (`ct.ExtensibleRate`).
+- Cantera 3.0 or newer.
 - Pantera; see [Installation](../installation.md).
-- Matplotlib, for the plot at the end: `pip install matplotlib`.
+- Matplotlib, for the plots: `pip install matplotlib`.
 
-## Paper and figure
+## Sources
 
-Z. Stansch, L. Mleczko, and M. Baerns, "[Comprehensive Kinetics of Oxidative Coupling of Methane over the La2O3/CaO Catalyst](https://doi.org/10.1021/ie960562k)," Industrial & Engineering Chemistry Research 36:2568-2579, 1997.
+The model and the data come from one PhD thesis and three papers from the same group at Eindhoven University of Technology:
 
-Oxidative coupling of methane (OCM) turns methane and oxygen into ethane and ethylene over a basic oxide catalyst at 700-950 °C. The same catalyst also burns methane and the C2 products to CO and CO2, so the useful yield is a race between coupling and combustion, and the combustion releases most of the heat. The paper measured 135 runs in a quartz tube 6 mm across, holding 0.25-0.355 mm catalyst particles diluted with one to six volumes of quartz particles of the same size, in a fluidized sand bath. Even so, the paper reports temperature gradients in the bed of up to 150 °C, so it reports every run at its hot-spot temperature and fitted its kinetics with the measured temperature profiles. The 10 steps:
+- **Thesis:** P. M. Couwenberg, "[Gas-phase chain reactions catalyzed by solids: the oxidative coupling of methane](https://doi.org/10.6100/IR428844)," PhD thesis, Eindhoven University of Technology, 1995. The thesis is the source of record here: the gas-phase mechanism (Table 3.II and Appendix 3.I), the reactor and pellet properties (Tables 2.II and 5.III), the reactor model (Chapter 4), the catalytic rate law (Chapter 6), and the measurements (Chapter 5).
+- **Reactor model:** P. M. Couwenberg, Q. Chen, and G. B. Marin, "[Irreducible mass-transport limitations during a heterogeneously catalyzed gas-phase chain reaction: oxidative coupling of methane](https://doi.org/10.1021/ie9502852)," Industrial & Engineering Chemistry Research 35:415-421, 1996.
+- **Kinetics:** P. M. Couwenberg, Q. Chen, and G. B. Marin, "[Kinetics of a gas-phase chain reaction catalyzed by a solid: the oxidative coupling of methane over Li/MgO-based catalysts](https://doi.org/10.1021/ie9504617)," Industrial & Engineering Chemistry Research 35:3999-4011, 1996.
+- **Gas phase without catalyst:** Q. Chen, P. M. Couwenberg, and G. B. Marin, "[Effect of pressure on the oxidative coupling of methane in the absence of catalyst](https://doi.org/10.1002/aic.690400313)," AIChE Journal 40:521-535, 1994. The thesis's Table 3.II is the later version of this paper's 38-reaction set, with a 39th reaction added.
 
-- **Primary steps:** methane to CO2 (step 1), to ethane (step 2), and to CO (step 3).
-- **Consecutive steps:** CO to CO2 (step 4), ethane to ethylene with oxygen (step 5) or by itself in the gas phase (step 7), ethylene to CO with oxygen (step 6) or with steam (step 8), and the water-gas shift in both directions (steps 9 and 10).
+The experiments ran in a sintered alumina tube 8 mm across with a 4 mm thermocouple well along its axis, heated by a fluidized sand bath. The catalyst pellets, 0.21-0.30 mm across, were diluted with inert alumina pellets of the same size: 9 volumes of alumina to 1 of catalyst in the thesis's Table 2.II, and 7 to 1 in the 1996 kinetics paper. The measured temperature along the bed varied by too little to matter and the radial gradient was under 2 K, so the thesis models the bed as isothermal. The feed is methane and oxygen without a diluent gas.
 
-The paper's Figure 2 plots the conversions of methane and oxygen and the carbon yields of ethane, ethylene, CO, and CO2 against the contact time \(m_\text{cat}/\dot V_\text{STP}\), the catalyst mass over the feed flow at standard conditions, from 0 to 50 kg s/m³. The feed is 70% CH4, 10% O2, and 20% N2, and the two temperatures, 700 °C and 830 °C, are hot-spot temperatures.
+## Gas-phase mechanism
 
-## Rate laws
+Thesis Table 3.II lists 39 reversible elementary reactions among 23 species: 13 molecules and 10 radicals (H, O, OH, HO2, HCO, CH3O, CH3, C2H3, C2H5, and C3H7). The thesis writes the formyl radical as CHO, which GRI-Mech 3.0 calls HCO. Every rate has the form \(k = A\, e^{-E/RT}\) with \(A\) in m, mol, and s, and the reverse rates come from thermodynamics. Chen et al. (1994) started from combustion databases and adjusted the important rates against experiments without catalyst; the text of the thesis's Section 3.3 says the adjusted rates stay within a factor of 5 of their starting values, except three that moved by a factor of 10.
 
-The paper's Table 3 gives the parameters, with rates in mol per gram of catalyst per second and partial pressures \(p\) in Pa. The ethane-forming step 2 is inhibited by both oxygen and CO2 (the paper's eq. 12):
+Thermodynamics come from Cantera's `gri30.yaml` for 21 species and from the NASA Glenn database, `nasa_gas.yaml`, for propene (C3H6) and n-propyl (C3H7). The thesis took its thermodynamics from the CHEMKIN database of Sandia National Laboratories, so the reverse rates here differ slightly from the thesis's reverse rates.
 
-$$
-r_2 = \frac{k_{0,2}\, e^{-E_{a,2}/RT} \left(K_{O_2} e^{-\Delta H_{O_2}/RT} p_{O_2}\right)^{n_2} p_{CH_4}}
-{\left[1 + \left(K_{O_2} e^{-\Delta H_{O_2}/RT} p_{O_2}\right)^{n_2} + K_{CO_2} e^{-\Delta H_{CO_2}/RT} p_{CO_2}\right]^2}
-$$
+Seven reactions have a third body M, a collision partner that carries energy in or out:
 
-Steps 1 and 3-6 are inhibited by CO2 only (eq. 13), where \(p_C\) is the partial pressure of the carbon reactant:
+- **Low-pressure reactions 10, 14, 36, and 38:** the rate is \(k\,[\mathrm{M}]\), with \([\mathrm{M}]\) the concentration of all molecules weighted by collision efficiencies relative to H2: 6.5 for H2O, 0.4 for O2, 0.75 for CO, 1.5 for CO2, and 1 for every other species.
+- **Fall-off reactions 9, 21, and 28:** methyl recombination, ethyl decomposition, and vinyl decomposition sit between the low- and high-pressure limits at these conditions. Appendix 3.I of the thesis gives \(k/k_\infty = a[\mathrm{M}]/(1 + a[\mathrm{M}])\), with \(a(T)\) a polynomial in temperature. That form is the Lindemann fall-off form with \(k_0/k_\infty = a(T)\). The script fits \(a(T)\) with an Arrhenius expression over 900-1200 K, within 4.1% for reaction 21 and closer for the other two, and passes Cantera a Lindemann reaction. Table 3.II gives \(k_\infty\) for reactions 9 and 21 and \(k_0\) for reaction 28.
 
-$$
-r_j = \frac{k_{0,j}\, e^{-E_{a,j}/RT}\, p_C^{m_j}\, p_{O_2}^{n_j}}{\left(1 + K_{j,CO_2} e^{-\Delta H_{j,CO_2}/RT} p_{CO_2}\right)^2}
-$$
-
-Steps 7-10 are power laws (eqs. 14-17). Step 7, ethane dehydrogenation in the gas between the particles, has its rate per m³ of gas, where every other step has its rate per gram of catalyst.
-
-The printed paper leaves two details open. Eq. 12 prints \(p_{O_2}\) in the CO2 term of its denominator, where Table 3 gives that term a CO2 adsorption constant, so the script reads the term as \(p_{CO_2}\). Eq. 13 prints the denominator's power as a bare \(n\), and the script uses 2, the power of eq. 12.
-
-## Custom rates in Cantera
-
-A Cantera reaction's rate of progress is its rate constant times the reactant concentrations raised to their orders. Setting every order to zero leaves the rate constant alone, so a custom rate class that returns the whole rate law becomes the whole rate of progress. `ct.ExtensibleRateData` collects what the rate law needs from the gas state, and `ct.ExtensibleRate` evaluates the law:
+`gas_phase()` builds one Cantera input document in the units of the table and loads the document as a Pantera `Solution`:
 
 ```python
-class PartialPressures(ct.ExtensibleRateData):
-    __slots__ = ("T", "p")
-
-    def update(self, gas):
-        self.T = gas.T
-        self.p = dict(zip(gas.species_names, gas.P * np.maximum(gas.X, 0.0)))
-        return True
-
-
-@ct.extension(name="stansch-hougen-watson", data=PartialPressures)
-class HougenWatsonRate(ct.ExtensibleRate):
-    __slots__ = ("step",)
-    ...
-    def eval(self, data):
-        ...
-        return k * p[carbon] ** m * p["O2"] ** n / (1 + co2) ** 2
+document = {
+    "units": {"length": "m", "quantity": "mol", "activation-energy": "kJ/mol"},
+    "phases": [{"name": "gas", "thermo": "ideal-gas", "elements": ["O", "H", "C"],
+                "species": [s["name"] for s in species], "kinetics": "gas", "reactions": "all",
+                "transport": "mixture-averaged", "state": {"T": 973.0, "P": 1e5}}],
+    "species": species,
+    "reactions": reactions,
+}
+return pt.Solution(yaml=json.dumps(document, default=dict))
 ```
 
-The `@ct.extension` decorator registers the class under a name, and `ct.ReactionRate.from_dict()` builds a rate of that type. `mechanism()` builds the 10 reactions with species thermodynamics from GRI-Mech 3.0, sets their orders to zero, and makes a `Solution`:
+## Gas-phase check against Table 3.II
+
+Table 3.II also lists, for every reaction, the forward rate and the affinity over \(RT\) at one point of one experiment without catalyst: 1078 K, 400 kPa, CH4/O2 = 4, at 12% methane and 41% oxygen conversion. The affinity is \(\ln(r_f / r_b)\), the log of the forward rate over the backward rate, so the affinity column checks the thermodynamics and the rate column checks the rate constants and the radical concentrations together.
+
+`rate_check()` runs the gas phase at 1078 K and 400 kPa in a constant-pressure Pantera network until 41% of the oxygen is converted:
 
 ```python
-rate = ct.ReactionRate.from_dict(dict(type="stansch-hougen-watson", step=1))
-rxn = ct.Reaction(equation="CH4 + 2 O2 => CO2 + 2 H2O", rate=rate)
-rxn.orders = {s: 0.0 for s in rxn.reactants}
-gas = pt.Solution(thermo="ideal-gas", kinetics="gas", species=species, reactions=reactions)
+reactor = ct.IdealGasConstPressureReactor(gas, energy="off", clone=False)
+net = pt.PanteraReactorNet([reactor])
+net.advance_until(lambda r: 1 - moles()[i_O2] / N0[i_O2] > 0.41, t_max=10.0)
 ```
 
-A rate of 1 mol per gram per second is the same number as 1 kmol per kg per second, so the catalytic rates go into Cantera unchanged, and step 7 is multiplied by the gas volume per kg of catalyst. Every rate in the `Solution` is then per kg of catalyst, and `gas.net_production_rates` is the change of each species' molar flow along the bed, \(dF_k/dW\) in kmol per kg of catalyst per second.
+At that point the methane conversion is 11.5%, against the table's 12%.
 
-## Packed bed model
+![Two panels. Forward rates: Cantera's forward rate against Table 3.II's on log axes from 0.001 to 300 mol/m3/s; the 39 points lie between the line of equality and the line of twice the table, with one point at 6.8 times. Affinities: Cantera's affinity over RT against the table's, from -6 to 44; the points lie along the line of equality.](img/oxidative-coupling-of-methane-rate-check.png)
 
-The bed is a steady, one-dimensional packed bed marched in catalyst mass \(W\) from inlet to outlet, at constant pressure, with the gas and the catalyst at one local temperature \(T\):
+**Figure 1.** Cantera's forward rates and affinities against thesis Table 3.II, at 41% oxygen conversion, 1078 K, and 400 kPa.
+
+- **Affinities:** the points follow the line of equality. The two thermodynamic databases agree on every reaction.
+- **Forward rates:** the median is 1.9 times the table, and 35 of 39 reactions fall within a factor of 3. The thesis's experiment had a measured temperature profile with its maximum, 1078 K, at the point the table describes. This run holds 1078 K from the start, so the radicals build up at the highest temperature the whole way and the radical pool runs about twice the table's. The four reactions beyond a factor of 3 are CH2O + OH (4.3 times), CH2O + HO2 (3.7 times), HO2 + HO2 (4.1 times), and C3H7 <=> C3H6 + H (6.8 times), the last near equilibrium in both calculations.
+
+## Catalytic rate law
+
+The thesis's Table 6.I lists 10 catalytic steps on one kind of active site, written \*. Oxygen adsorbs as O\*, O\* pulls a hydrogen atom off methane, ethane, or ethylene and releases the radical into the gas, and water desorbs to free the site:
+
+- **O2 adsorption:** O2 + 2\* <=> 2 O\*, in quasi-equilibrium.
+- **Hydrogen abstraction:** CH4 + O\* -> CH3 + OH\*, and the same for C2H6 and C2H4.
+- **Site regeneration:** 2 OH\* -> H2O + O\* + \*.
+- **Methyl oxidation:** CH3 + O\* -> CH3O\*, then CH3O\* goes on to CO2 so fast that its own rate drops out.
+- **CO oxidation:** CO + O\* -> CO2 + \*.
+- **CO2 adsorption:** CO2 + \* <=> CO2\*, in quasi-equilibrium, a carbonate that blocks sites.
+- **HO2 termination:** 4 HO2 -> 3 O2 + 2 H2O on the surface, at a rate proportional to the HO2 concentration and the catalyst's surface area.
+
+With the two adsorptions in quasi-equilibrium and OH\* at steady state, the thesis solves for the fraction of free sites in closed form (eqs. 6.4-6.7), and `Kinetics.coverages()` follows the closed form:
 
 $$
-\frac{dF_k}{dW} = \sum_j \nu_{kj} r_j, \qquad
-\Big(\sum_k F_k c_{p,k}\Big) \frac{dT}{dW} = -\sum_k h_k \frac{dF_k}{dW} + U a_W \left(T_\text{bath} - T\right)
+\theta_{O^*} = \sqrt{K_1 C_{O_2}}\,\theta_*, \qquad
+\sqrt{\theta_*} = \frac{-\sqrt{g\,a} + \sqrt{g\,a + 4(1 + a + c)}}{2(1 + a + c)},
 $$
 
-Here \(F_k\) is the molar flow of species \(k\), \(c_{p,k}\) and \(h_k\) its molar heat capacity and enthalpy, \(U\) the bed-to-bath heat transfer coefficient, and \(a_W\) the tube wall area per kg of catalyst. The first term of the energy balance is the heat of all 10 steps, taken from Cantera's species enthalpies, so no heat of reaction has to be typed in. `bed_derivatives()` evaluates both equations with one call to Cantera:
+with \(a = \sqrt{K_1 C_{O_2}}\), \(c = K_9 C_{CO_2}\), and \(g = (k_2 C_{CH_4} + k_3 C_{C_2H_6} + k_4 C_{C_2H_4})/(2 k_5)\). The thesis prints the ethylene term of \(g\) with C2H6 a second time; the script uses C2H4, the species of step 4. Each step's rate is its rate coefficient times a gas concentration times \(\theta_{O^*}\), in mol per m³ of pellet per second, and `Kinetics.catalytic()` turns the steps into net production rates through the five global paths of the 1996 kinetics paper's Table 2. The parameters are those of Table 6.IV. The text of the thesis's Section 6.2.4 gives the pre-exponential factors of the hydrogen abstractions and of CO oxidation to three digits, as the collision rate of each molecule with the surface, and the script uses those values where the table rounds them.
 
-```python
-gas.TPX = T, P, F / F.sum()
-dF = gas.net_production_rates
-cp_flow = np.dot(F, gas.partial_molar_cp)
-heat = -np.dot(gas.partial_molar_enthalpies, dF) + U * WALL_PER_CATALYST * (T_bath - T)
-return dF, heat / cp_flow
-```
+## Reactor and pellet model
 
-`packed_bed()` integrates the equations with an adaptive Runge-Kutta method (Dormand-Prince 5(4)), written out in the script so the tutorial needs only Cantera and NumPy. The feed enters at the bath temperature, as it does after the paper's preheating section of quartz particles.
-
-The bed geometry comes from the paper: a 6 mm tube and a particle density of 3600 kg/m³. The script assumes a bed voidage of 0.4, three volumes of quartz per volume of catalyst, a feed of 1e-5 m³/s at standard conditions (inside the paper's 4e-6 to 13e-6 m³/s), and a total pressure of 1 bar. The bed then holds 540 kg of catalyst per m³, with 0.74 L of gas and 1.23 m² of tube wall per kg of catalyst. The paper's contact times span a factor of 330 while its flows span a factor of 3, so the paper set most of its contact times with the catalyst mass, and the script does the same: each contact time in the paper's Figure 2 is a separate bed of \(\tau \dot V_\text{STP}\) kg of catalyst.
-
-## Hot-spot temperature
-
-The temperatures in the paper's Figure 2 are the hottest points of the beds, and the paper does not report the bath temperatures. For each contact time, `bath_for_hot_spot()` finds the bath temperature whose bed peaks at the temperature of the paper's Figure 2, by secant iteration on `packed_bed()`. At 830 °C the bath comes out at 683 °C for every bed of 7.5 kg s/m³ or more, and 735 °C for the shortest bed, which ends before its hot spot forms. At 700 °C the bath comes out at 649-663 °C.
-
-## Cooling
-
-The paper gives no heat transfer coefficient between the bed and the bath. Cooling per kg of catalyst scales with \(U(1 + D)\), where \(D\) is the quartz dilution, because quartz spreads the catalyst over more tube wall. Scanning that product against the mean deviation from the paper's Figure 2 and the largest hot-spot rise above the bath:
-
-| \(U(1+D)\) [W/m²/K] | Mean deviation [points] | Largest rise at 830 °C [K] | Largest rise at 700 °C [K] |
-|---:|---:|---:|---:|
-| 1000 | 3.10 | 191 | 101 |
-| 2000 | 2.55 | 192 | 75 |
-| 4000 | 1.75 | 147 | 51 |
-| 8000 | 1.68 | 103 | 32 |
-| 14000 | 1.63 | 72 | 21 |
-
-The script uses \(U = 1000\) W/m²/K with \(D = 3\), \(U(1+D) = 4000\) W/m²/K, the weakest cooling that keeps the largest rise inside the paper's 150 °C. Stronger cooling fits the paper's Figure 2 slightly better and gives smaller hot spots than the paper reports.
-
-## Pantera model
+The radicals that the catalyst releases live for microseconds, so they react within a few micrometers of the surface that made them. Couwenberg et al. (1996) showed that methyl radicals build up inside the pellets even where methane and oxygen show no concentration gradient, and that the gradients change the selectivity. The model therefore follows the concentration of every species across the gas between the pellets and across a pellet, at every position along the bed.
 
 ```mermaid
-flowchart LR
-    feed["feed (CH4/O2/N2 at the bath temperature)"]
-    subgraph bed["packed bed, marched in catalyst mass W"]
-        direction LR
-        inlet["slice at W = 0"] -->|"dF/dW, dT/dW"| slice["slice at W"]
-        slice -->|"dF/dW, dT/dW"| outlet["slice at W = tau V_STP"]
+flowchart TB
+    feed["feed: CH4 and O2 at T and p"]
+    subgraph bed["solve_bed(): the fixed bed, marched in W/F from inlet to outlet"]
+        direction TB
+        subgraph position["Pellet: one position along the bed"]
+            direction TB
+            gas_cells["interstitial gas: 8 finite volumes across a cylinder of radius d_v/2"]
+            pellet_cells["Sn/Li/MgO pellet: 12 finite volumes across a sphere of radius d_p/2"]
+            gas_cells <-->|"diffusion through the pellet surface"| pellet_cells
+        end
     end
-    subgraph fixed["held fixed"]
-        bath["sand bath (T_bath)"]
-    end
-    gas["gas (pt.Solution, 10 custom rates)"] -.->|"rates, h_k, cp_k at each slice"| bed
-    feed --> inlet
-    bed <-->|"tube wall, U a_W (T_bath - T)"| bath
-    outlet --> out["conversions and yields"]
+    kinetics["Kinetics: gas_rates() from the Cantera Solution, catalytic() from the thesis rate law"]
+    feed --> gas_cells
+    kinetics -.->|"gas-phase rates in every cell"| gas_cells
+    kinetics -.->|"gas-phase and catalytic rates in every pellet cell"| pellet_cells
+    gas_cells --> outlet["gas leaving the bed: the interstitial gas averaged over its cylinder"]
 ```
 
-**Figure 1.** Pantera model of the packed bed: slices marched in catalyst mass, cooled by the sand bath through the tube wall.
+**Figure 2.** The model: at every position along the bed, a `Pellet` holds the interstitial gas around one catalyst pellet, and a `Kinetics` object supplies the rates from Cantera and from the thesis's catalytic rate law.
 
-- **Gas:** `gas` is a [`pt.Solution`](../gases.md) holding the 10 reactions with their custom rates, every rate per kg of catalyst. At each slice of the bed, `bed_derivatives()` sets the slice's temperature and composition on `gas` and reads `net_production_rates`, `partial_molar_enthalpies`, and `partial_molar_cp`.
-- **Bed:** a steady packed bed with no Cantera reactor object. `packed_bed()` marches the slices from inlet to outlet in catalyst mass with an adaptive Runge-Kutta method, carrying the molar flows and the temperature.
-- **Sand bath:** held at one temperature for the whole bed. The tube wall carries heat between the bed and the bath at \(U a_W (T_\text{bath} - T)\) per kg of catalyst, and `bath_for_hot_spot()` picks the bath temperature that puts the bed's hottest slice at the temperature of the paper's Figure 2.
-- **Cantera's plug flow reactor:** Cantera 3.2's `FlowReactor` integrates a plug flow reactor along its length and ignores heat transfer through walls. A test run for this page sent nitrogen at 1000 K 0.5 m past a wall to a 300 K reservoir, and the gas left at 1000.000 K for every heat transfer coefficient from 0 to 1e6 W/m²/K. The bed sheds its reaction heat to the sand bath through the tube wall, so the script integrates the bed in its own Runge-Kutta loop.
+The thesis's equations 4.11-4.17, with \(w = W/F_{t,0}\), the catalyst mass over the molar feed rate, as the coordinate along the bed:
 
-## Results
+- **Interstitial gas:** a cylinder of radius \(d_v/2 = (d_p/3)\,\varepsilon_b/(1-\varepsilon_b)\), the average half-distance between pellets (eq. 4.18). Flow along the bed balances diffusion across the cylinder and the gas-phase reactions:
 
-The full script below runs both temperatures with the packed bed, and again with the whole bed held at the hot-spot temperature, in about 6 s. Over the 67 readings of the paper's Figure 2, the packed bed sits a mean of 1.75 percentage points from the paper, and the isothermal bed 2.23. At the longest contact time, 50 kg s/m³:
+$$
+\frac{p}{RT}\,\frac{\varepsilon_b}{(1-\varepsilon_b)(1-b)\rho_p}\left[\frac{D_i}{r}\frac{\partial}{\partial r}\left(r\frac{\partial C_{i,g}}{\partial r}\right) + R_{i,g}\right] = \frac{\partial C_{i,g}}{\partial w}
+$$
 
-| Quantity [%] | 830 °C, paper | 830 °C, packed bed | 830 °C, isothermal | 700 °C, paper | 700 °C, packed bed | 700 °C, isothermal |
-|:---|---:|---:|---:|---:|---:|---:|
-| CH4 conversion | 18.7 | 16.7 | 18.0 | 7.7 | 7.0 | 10.8 |
-| O2 conversion | 96.3 | 97.5 | 100.0 | 53.1 | 53.7 | 80.0 |
-| C2H6 yield | 6.59 | 6.44 | 7.46 | 2.10 | 1.64 | 2.89 |
-| C2H4 yield | 5.85 | 3.10 | 3.67 | 0.28 | 0.21 | 0.74 |
-| CO2 yield | 4.72 | 4.95 | 5.38 | 2.75 | 2.59 | 4.37 |
-| CO yield | 1.43 | 2.19 | 1.53 | 2.10 | 2.53 | 2.82 |
+- **Pellet:** a sphere of radius \(d_p/2\), at steady state at every bed position. Diffusion through the pores balances the catalytic rates and the gas-phase rates in the pore volume:
 
-The figure readings come from reading the paper's Figure 2 pixel by pixel from the published PDF. At each contact time the methane conversion read off panel a matches the sum of the four carbon yields read off panels b and c to within 0.2 percentage points at 830 °C.
+$$
+\frac{D_{e,i}}{\xi^2}\frac{\partial}{\partial \xi}\left(\xi^2\frac{\partial C_{i,c}}{\partial \xi}\right) + R_{i,c} + \varepsilon_c R_{i,g} = 0
+$$
 
-The isothermal bed holds every particle at the hot-spot temperature, so it over-predicts every rate: at 700 °C it converts 80% of the oxygen where the experiment converts 53%. The packed bed puts the hot spot 11-14% of the way along the longest beds, 147 K above the bath at 830 °C and 50 K above it at 700 °C, and the rest of the bed runs near the bath temperature. With that profile the oxygen conversion lands within 1.3 percentage points of the paper at 50 kg s/m³ at both temperatures, and the CO2 yield within 0.25.
+- **Pellet surface:** the concentrations match, and the diffusive flux leaving the gas through all the pellet surface, \(a_g\), enters the catalyst pellets, whose surface is only \(a_c = (1-b)\,a_g\) because the inert pellets take up the rest.
+- **Diffusion:** Fick's law for every species in methane, which is in large excess, with Cantera's binary diffusion coefficients. Inside the pellet, \(D_e = (\varepsilon_c/\tau) D\). Cantera's effective coefficients at the thesis's example condition, 8.0e-6 m²/s for O2 and 8.4e-6 m²/s for CH3, match the thesis's Table 4.III.
 
-Two gaps remain. The model makes half the measured ethylene at 830 °C: after the oxygen is gone, only the slow gas-phase step 7 turns ethane into ethylene, and the bed after the hot spot runs 150 K colder than the hot spot. The short beds at 830 °C convert too little: a bed of 1.5 or 3.5 kg s/m³ ends while its temperature is still rising, so its hottest point is its outlet and the rest of the bed runs colder.
+The parameters, from the thesis's Tables 2.II and 5.III for the lined-out Sn/Li/MgO catalyst:
 
-The script also saves the plot to `oxidative_coupling_of_methane.png`. Lines are Pantera, open symbols the paper's Figure 2, red 830 °C, and blue 700 °C. The top row compares the packed bed with all six quantities of the paper's Figure 2. The bottom left and middle panels compare the packed bed (solid) with the isothermal bed (dotted) for the oxygen conversion and the total C2 yield. The bottom right panel shows the temperature along the shortest and longest beds.
+- **Bed:** porosity \(\varepsilon_b\) = 0.45; dilution \(b\) = 0.90, the volume of inert pellets over the volume of all pellets.
+- **Pellet:** diameter \(d_p\) = 0.25 mm, porosity \(\varepsilon_c\) = 0.27, tortuosity \(\tau\) = 5 (assumed in the thesis, a typical value for commercial catalysts), density 2300 kg/m³, specific surface area 2800 m²/kg.
 
-![Six panels. Top row, the packed bed against the paper's Figure 2 for contact times from 0 to 50 kg s per cubic meter: oxygen conversion at 830 C climbs to 97% close to the measured points from 7.5 on, and at 700 C meets the measured points from 15 on, up to 53%; ethane at 830 C levels at 6.4% near the measured 6.6-7.1% and ethylene at 3.1% below the measured 5.9%; CO2 runs within 0.8 points of the measured points from 15 on. Bottom left, oxygen conversion: the dotted isothermal lines reach 100% by 7.5 at 830 C and 80% at 700 C, above the measured points, while the solid packed-bed lines follow the measured points. Bottom middle, total C2 yield: the isothermal bed runs higher than the packed bed at both temperatures, and both run below the measured 12.4% at 830 C. Bottom right, bed temperature against position: the 50 kg s per cubic meter beds peak at 830 C at 14% of the bed over a 683 C bath and at 700 C over a 650 C bath, while the 3.5 kg s per cubic meter beds rise all the way to the outlet.](img/oxidative-coupling-of-methane.png)
+## Solver
 
-**Figure 2.** Packed bed against the paper's Figure 2 (top row), packed bed against isothermal bed (bottom left and middle), and temperature along the bed (bottom right).
+`Pellet` splits the cylinder into 8 finite volumes and the sphere into 12, each shrinking geometrically toward the pellet surface so that the thinnest cells, 1 µm, resolve the radical profiles there. With 23 species, every bed position has 460 unknowns: 184 gas concentrations that change along the bed and 276 pellet concentrations that obey the steady pellet balance.
+
+`bdf2()` marches the unknowns from the inlet to the outlet in 120 steps growing geometrically from \(w\) = 1e-7 kg s/mol, with the second-order backward differentiation formula, a standard implicit method for stiff equations. Each step is one nonlinear system for all 460 unknowns, which Newton's method solves. The Jacobian combines the diffusion terms, which are linear and computed once, with the chemistry of each cell, which Cantera's rates give by finite differences. A step that Newton's method cannot take in one piece is split into backward Euler half steps. Doubling the steps or the finite volumes changes the conversions by less than 0.1 percentage points.
+
+The bed without pellet gradients drops the cylinder and the sphere: one concentration vector holds in the gas and in the pellets at every bed position, and the same marcher solves 23 unknowns. The two beds have the same chemistry and the same catalyst, and differ only in where the radicals are.
+
+## Thesis example condition
+
+The thesis's Table 4.II gives one measured experiment as its example: 973 K, 117 kPa, CH4/O2 = 3.7, and \(W/F_{t,0}\) = 3.8 kg s/mol, with 8.1% methane conversion and 29.6% oxygen conversion. Table 4.III lists the thesis model's concentrations at the center of a pellet at the bed outlet.
+
+- **Pellet model:** 8.2% methane conversion and 31.8% oxygen conversion, at 52.6% C2+ selectivity.
+- **No pellet gradients:** 10.1% methane conversion and 27.9% oxygen conversion, at 68.9% C2+ selectivity.
+
+![Six panels of concentration against distance from the pellet center, 0 to 195 micrometers, with the pellet surface at 125 micrometers marked by a vertical line: pellet in red, interstitial gas in blue, and a black star at the pellet center for the thesis's Table 4.III value. O2 dips from 2.098 to 2.090 mol/m3 toward the pellet center, star at 2.1. C2H6 rises slightly toward the center, 0.178 to 0.180, star at 0.19. CH2O falls toward the center, 0.0019 to 0.0018, star at 0.001. CH3 rises from 0.00008 at the surface to 0.0006 at the center, star at 0.00059. HO2 falls from 0.00007 in the gas to 0.00002 in the pellet, star at 0.000008. H rises from 0.00000014 at the surface to 0.00000076 at the center, star at 0.00000083.](img/oxidative-coupling-of-methane-profiles.png)
+
+**Figure 3.** Concentrations across the interstitial gas and a pellet at the bed outlet, at the thesis's example condition, with the thesis's Table 4.III values at the pellet center.
+
+The methyl radical concentration at the pellet center, 5.9e-4 mol/m³, matches Table 4.III, as do O2, C2H6, and the H atom within 10%. Methyl radicals made inside the pellet reach 8 times their concentration in the gas between the pellets, and the gradient sits within about 30 µm of the surface, a few times the 7.5 µm diffusion length that the thesis's Table 4.III lists for methyl. HO2 runs the other way: the catalyst destroys HO2, so its concentration drops inside the pellet. HO2 at the pellet center is 2.6 times the thesis's value, and CH2O 1.7 times, in line with the radical pool in Figure 1.
+
+## Space time
+
+The thesis's Figure 5.7 varies the catalyst mass over the molar feed rate at 973 K, 200 kPa, and CH4/O2 = 4.
+
+![Two panels against W/F from 0 to 8.5 kg s/mol. Conversions: CH4 and O2 conversion from the pellet model (solid) and without pellet gradients (dashed), with measured points at W/F 2, 4, 6, and 8; the models reach 17% CH4 and about 70% O2 conversion at W/F 8, against 11.8% and 53.3% measured. Selectivities: C2H6, C2H4, CO, and CO2 selectivity, model curves and measured points; measured CO2 selectivity stays at 48%, the pellet model's at 35-42%.](img/oxidative-coupling-of-methane-space-time.png)
+
+**Figure 4.** Conversions and carbon selectivities against space time at 973 K, 200 kPa, and CH4/O2 = 4: the pellet model, the bed without pellet gradients, and the thesis's Figure 5.7 measurements.
+
+- **Short space time:** at 2 kg s/mol the pellet model converts 6.4% of the methane and 24.5% of the oxygen, against 6.5% and 27.7% measured.
+- **Long space time:** the model converts more than the experiment: 16.7% of the methane and 72.9% of the oxygen at 8 kg s/mol, against 11.8% and 53.3%. These experiments ran at 200 kPa, above the 110-150 kPa range the thesis fitted its catalytic parameters to; the 1996 kinetics paper's abstract says the model describes the measurements "adequately" up to 200 kPa.
+- **Selectivities:** the measured CO2 selectivity holds at 48% at every space time, a sign that CO2 forms directly on the catalyst. The model makes CO2 at 35-42% and puts the difference into ethylene.
+
+## Temperature and feed ratio
+
+The thesis's Figures 5.8 and 5.9 vary the temperature at CH4/O2 = 6 and the feed ratio at 998 K, both at \(W/F_{t,0}\) = 2 kg s/mol and pressures inside the 110-150 kPa range that the thesis fitted its catalytic parameters to.
+
+![Four panels. Top row against temperature, 948 to 1023 K, at 132 kPa, CH4/O2 = 6, W/F = 2: conversions of CH4 and O2, and selectivities to C2+ and COx, each from the pellet model (solid), without pellet gradients (dashed), and measured (points). Bottom row against feed CH4/O2 from 2 to 12 at 998 K, 127 kPa, W/F = 2, the same four quantities. The pellet model follows the measured conversions within about 2 points; without pellet gradients, C2+ selectivity sits near 80% at every temperature and reaches 86% at high CH4/O2, far above the measured 46-70%.](img/oxidative-coupling-of-methane-conditions.png)
+
+**Figure 5.** Conversions and carbon selectivities against temperature (thesis Figure 5.8) and feed CH4/O2 (thesis Figure 5.9): the pellet model, the bed without pellet gradients, and the measurements.
+
+- **Pellet model:** across the nine experiments, methane conversion within 0.9 percentage points of the measurements and oxygen conversion within 2.8. C2+ selectivity lands within 5.4 points, except at 948 K, where the model gives 55.5% against 47.5% measured.
+- **No pellet gradients:** C2+ selectivity of 76-86%, 7 to 32 points above the measurements, with less oxygen converted.
+
+The two beds hold the same chemistry and the same catalyst. Without gradients, the methyl radicals from the catalyst spread through all the gas in the bed, most of the gas sits between the pellets, and few radicals meet the O\* sites that oxidize them to CO2. With gradients, the methyl radicals stay concentrated inside the pellets, next to those sites, and more of them burn on the surface. The 1996 kinetics paper reaches the same conclusion for Sn/Li/MgO: "the catalytic oxidation of methyl radicals, rather than gas-phase reactions, limits the selectivity toward C2 products." A model of this catalyst that ignores the pellet scale overstates the selectivity by up to 32 points.
+
+## Pellet size
+
+Couwenberg et al. (1996) computed the C2+ selectivity against pellet diameter at the thesis's example condition (their Figure 6) and listed HO2 at the center of the interstitial gas (their Table 4). The script repeats both at the bed outlet; the 1996 paper does not say which bed position its Table 4 describes.
+
+- **C2+ selectivity:** falls from 57.6% for 0.1 mm pellets to 51.2% for 0.4 mm pellets, the direction of the paper's Figure 6.
+- **HO2 between the pellets:** falls from 8.7e-5 to 6.6e-5 mol/m³ as the pellets grow, where the paper's Table 4 rises from 2.5e-5 to 4.7e-5. The paper explains its rise by less HO2 termination on the catalyst as the pellet surface per volume of interstitial gas shrinks. This model's HO2 runs 1.4 to 3.5 times the paper's values and trends the other way, in line with the high HO2 at the pellet center in Figure 3.
 
 ## Limits
 
-This tutorial is for teaching and demonstration only. It shows how to carry a published set of lumped catalytic rate laws into Cantera with custom rates and run them in a non-isothermal packed bed. The differences from the paper's Figure 2 are not findings about the paper's kinetics. The differences below are starting points for anyone who wants to analyze the disagreement:
+This tutorial is for teaching. It rebuilds a published model from the thesis's tables and equations and fits nothing to the data.
 
-- **Temperature profiles:** the paper fitted its parameters with the measured temperature profile of each run. The script computes the profile from an assumed bed-to-bath heat transfer coefficient and dilution, and matches only the hot-spot temperature.
-- **One-dimensional bed:** the model has no radial temperature profile, no axial dispersion, and no temperature difference between gas and particle, and it lumps the wall and radial heat transfer into one coefficient.
-- **Bed and flow:** the voidage, the dilution, the feed flow, the 1 bar total pressure, and standard conditions of 273.15 K and 1 atm are assumptions. The paper's model also counted the gas volume after the catalyst for the gas-phase step.
-- **Printed equations:** the script reads eq. 12's CO2 term with \(p_{CO_2}\) and eq. 13's denominator with power 2.
-- **Lumped products:** the paper's "ethylene+" lumps ethylene, propane, and propene, and the model has only ethylene.
+- **Temperature history:** the gas-phase check in Figure 1 holds 1078 K throughout, where the thesis's experiment had a measured temperature profile, so the radical pool runs about twice the thesis's.
+- **Thermodynamics:** GRI-Mech 3.0 and NASA Glenn data stand in for the Sandia CHEMKIN database the thesis used. The affinities agree; small differences remain in the reverse rates.
+- **Fall-off:** an Arrhenius fit to the thesis's polynomial, within 4.1% over 900-1200 K.
+- **Transport data for C3H6 and C3H7:** `nasa_gas.yaml` has none, and propane's stands in. Propene and the n-propyl radical stay at trace levels.
+- **Grid:** finite volumes in place of the thesis's orthogonal collocation, resolved to 1 µm at the pellet surface.
+- **HO2:** about 2-3 times the thesis's values at the pellet center and between the pellets, with the opposite trend against pellet diameter.
+- **Measurements:** read pixel by pixel from the thesis's Figures 5.7-5.9. The thesis does not list the 24 experiments it fitted the catalytic parameters to.
 
 ## Full script
 
-The script lives at `docs/tutorials/oxidative_coupling_of_methane.py` in the Pantera repository. Run `python oxidative_coupling_of_methane.py` to print the bed properties, the deviations of both models, and the packed-bed comparison with the paper's Figure 2, and to save the plot.
+The script lives at `docs/tutorials/oxidative_coupling_of_methane.py` in the Pantera repository. Run `python oxidative_coupling_of_methane.py` to print every comparison above and save the four plots; the full run takes about three minutes.
 
 ```python
 --8<-- "docs/tutorials/oxidative_coupling_of_methane.py"
