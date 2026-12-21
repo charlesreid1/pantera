@@ -23,23 +23,43 @@ The paper samples its reduction states from perfectly stirred reactors and from 
 
 ## Pantera model
 
-The tutorial has two parts: a pipeline that turns the published Chemkin files into a detailed and a skeletal mechanism, and the ignition reactor that samples states for the reduction and compares the two mechanisms:
+The tutorial has two parts: a pipeline that turns the published Chemkin files into a detailed and a skeletal mechanism, and the ignition reactor that samples states for the reduction and compares the two mechanisms. Cantera converts the files, holds both mechanisms, and integrates the ignition in time with CVODES, the stiff ODE solver from the SUNDIALS library. Pantera wraps the conversion, the cut to the kept species, and the ignition reactor. The tutorial script, in Python and NumPy, fixes the published files and writes the reduction itself: the sampling, the relation matrix, and the graph search. The script's numbered steps run in order.
 
 ```mermaid
 flowchart TB
-    subgraph pipeline["mechanism pipeline"]
-        direction LR
-        files["Qin et al. 2000<br/>Chemkin files"] -->|"download(), patch(),<br/>pt.import_chemkin()"| detailed["detailed<br/>(Solution, 70 species)"]
-        detailed -->|"sample_states(),<br/>relation_matrix(),<br/>skeletal_species()"| kept["kept species"]
-        kept -->|"pt.subset_mechanism()"| skeletal["skeletal<br/>(Solution)"]
+    subgraph script["tutorial script: Python and NumPy"]
+        direction TB
+        s1["1. download(), patch(): fetch and fix the Qin et al. 2000 Chemkin files"]
+        s2["2. sample_states(): autoignition states at 0.1-30 atm"]
+        s3["3. relation_matrix(): the paper's r_AB from rates of progress"]
+        s4["4. skeletal_species(): graph search from C2H4, N2, and Ar"]
+        s5["5. ignition_delay(): detailed and skeletal mechanisms against temperature"]
+        s1 --> s2 --> s3 --> s4 --> s5
     end
-    subgraph net["PanteraReactorNet"]
-        reactor["AutoignitionReactor"]
+    subgraph pantera["Pantera"]
+        direction TB
+        imp["import_chemkin(): Chemkin files to Cantera YAML"]
+        auto["AutoignitionReactor, PanteraReactorNet, autoignition_time()"]
+        sub["subset_mechanism(): kept species and every reaction among them"]
     end
-    pipeline -->|"detailed or skeletal Solution as contents"| net
+    subgraph cantera["Cantera"]
+        direction TB
+        ck["ck2yaml converter"]
+        sol["Solution: the 70-species detailed mechanism and the skeletal mechanism"]
+        net["ConstPressureReactor and ReactorNet: CVODES integrates the ignition"]
+    end
+    s1 --> imp
+    s2 --> auto
+    s5 --> auto
+    s4 --> sub
+    imp --> ck
+    auto --> net
+    sub --> sol
+    ck --> sol
+    s3 -.-> sol
 ```
 
-**Figure 1.** Pantera model of the reduction: the mechanism pipeline from the Qin et al. Chemkin files to the skeletal mechanism, and the autoignition reactor that runs both mechanisms.
+**Figure 1.** Division of labor in the reduction: the tutorial script fixes the files and writes the reduction steps, Pantera supplies the conversion, the cut to the kept species, and the ignition reactor, and Cantera supplies the converter, the mechanisms, and the time integration. The dotted arrow marks the relation matrix reading the stoichiometric coefficients and net rates of progress from the detailed mechanism.
 
 - **Mechanism pipeline:** `pt.import_chemkin()` converts the patched files to Cantera YAML, and `pt.subset_mechanism()` keeps the species the directed relation graph picks, with every reaction among them. The [Mechanisms](../mechanisms.md#importing-a-chemkin-mechanism) page covers both functions.
 - **Reactor:** [`AutoignitionReactor`](../reactors.md#autoignitionreactor), a constant-pressure adiabatic reactor built on Cantera's `ConstPressureReactor`, with no wall or reservoir.
