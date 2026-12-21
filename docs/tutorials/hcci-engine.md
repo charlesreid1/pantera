@@ -25,30 +25,43 @@ Figure 6 compares measured cylinder pressure with the single-zone and 10-zone mo
 
 ## Pantera model
 
+Cantera holds the chemistry and integrates the zones in time, with CVODES, the stiff ODE solver from the SUNDIALS library. Pantera wraps each zone as a piston-cylinder reactor and steps the network. The tutorial script, in plain Python, supplies the engine: the slider-crank geometry, Woschni's heat transfer, the zone temperatures, and the calibration of the intake state.
+
 ```mermaid
-flowchart LR
-    charge["charge at IVC (Solution, gri30.yaml)"] --> compress
-    subgraph compress["MultiZoneEngine, one zone"]
-        z["zone (CompressionPC)"]
+flowchart TB
+    subgraph script["tutorial script: Python"]
+        direction TB
+        geometry["cylinder_volume(), wall_area(): slider-crank geometry"]
+        woschni["Woschni: heat transfer coefficient from crank angle, P, and T"]
+        split["zones_at_split(): 10 zone temperatures from Fig. 2"]
+        calibrate["calibrate(): intake temperature and pressure matched to Fig. 2 and Fig. 6"]
+        engine["MultiZoneEngine: zones, tie walls, update_heat_loss() after every step"]
     end
-    compress -->|"state at 5° before TDC, split by Fig. 2 temperatures"| zones
-    subgraph zones["MultiZoneEngine, 10 zones"]
-        direction LR
-        z10["zone 10, hottest (CompressionPC)"]
-        z1["zone 1 (CompressionPC)"]
-        z9["zone 9 (CompressionPC)"]
-        z10 <-->|"tie Wall, K"| z1
-        z10 <-->|"tie Wall, K"| z9
+    subgraph pantera["Pantera"]
+        direction TB
+        pc["CompressionPC, one per zone: piston wall driven by volume(t), heat-loss wall to 454 K"]
+        net["PanteraReactorNet.advance_until(): steps the network and records each step"]
     end
-    subgraph fixed["held fixed"]
-        env["each zone's env (Reservoir)"]
-        wall["each zone's heat_loss_env (Reservoir at 454 K)"]
+    subgraph cantera["Cantera"]
+        direction TB
+        gas["Solution: GRI-Mech 3.0 thermodynamics and kinetics"]
+        objects["Reactor, Wall, and Reservoir objects"]
+        cvodes["ReactorNet: CVODES integrates all zones together"]
     end
-    zones <-->|"zone.w, piston share of the slider-crank volume"| env
-    zones <-->|"zone.heat_loss_wall, share of Woschni's h A"| wall
+    geometry --> pc
+    woschni --> engine
+    split --> engine
+    calibrate --> engine
+    engine --> pc
+    engine --> net
+    pc --> objects
+    gas --> objects
+    objects --> cvodes
+    net --> cvodes
+    cvodes --> results["pressure, temperature, and heat release against crank angle"]
 ```
 
-**Figure 1.** Pantera model of the HCCI cycle: a one-zone compression to 5° before TDC, then 10 `CompressionPC` zones at one shared pressure.
+**Figure 1.** Division of labor in the HCCI model: the tutorial script writes the engine, Pantera supplies the piston-cylinder zones and the stepping, and Cantera supplies the chemistry and the time integration.
 
 - **Zones:** each zone is a [`CompressionPC`](../reactors.md#piston-cylinder-reactors), so each zone has its own piston wall `zone.w`, environment reservoir `zone.env`, and, through `heat_loss=`, a [heat-loss wall](../reactors.md#heat-loss) `zone.heat_loss_wall` to a reservoir at the wall temperature.
 - **Shared pressure:** Cantera `Wall` objects with expansion coefficient `K` tie every zone to zone 10. A tie wall moves at \(K A (P_{10} - P_i)\), so a zone that ignites and raises its pressure takes volume from the others until the pressures match again.
