@@ -136,7 +136,7 @@ flowchart LR
 - **Gas:** `gas` is a [`pt.Solution`](../gases.md) holding the 10 reactions with their custom rates, every rate per kg of catalyst. At each slice of the bed, `bed_derivatives()` sets the slice's temperature and composition on `gas` and reads `net_production_rates`, `partial_molar_enthalpies`, and `partial_molar_cp`.
 - **Bed:** a steady packed bed with no Cantera reactor object. `packed_bed()` marches the slices from inlet to outlet in catalyst mass with an adaptive Runge-Kutta method, carrying the molar flows and the temperature.
 - **Sand bath:** held at one temperature for the whole bed. The tube wall carries heat between the bed and the bath at \(U a_W (T_\text{bath} - T)\) per kg of catalyst, and `bath_for_hot_spot()` picks the bath temperature that puts the bed's hottest slice at Figure 2's temperature.
-- **Cantera's plug flow reactor:** `FlowReactor` marches in distance, but in Cantera 3.2 it accepts a `Wall` and transfers no heat through it. Nitrogen at 1000 K flowing 0.5 m past a wall to a 300 K reservoir stays at 1000.000 K for every heat transfer coefficient from 0 to 1e6 W/m²/K. The sand bath needs that heat transfer, so the script marches the bed itself.
+- **Cantera's plug flow reactor:** Cantera 3.2's `FlowReactor` integrates a plug flow reactor along its length and ignores heat transfer through walls. A test run for this page sent nitrogen at 1000 K 0.5 m past a wall to a 300 K reservoir, and the gas left at 1000.000 K for every heat transfer coefficient from 0 to 1e6 W/m²/K. The bed sheds its reaction heat to the sand bath through the tube wall, so the script integrates the bed in its own Runge-Kutta loop.
 
 ## Results
 
