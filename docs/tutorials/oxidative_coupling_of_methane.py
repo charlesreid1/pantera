@@ -247,36 +247,61 @@ def deviation(runs, paper):
 def plot(models, filename):
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(2, 2, figsize=(11, 8))
+    fig, axes = plt.subplots(2, 3, figsize=(15, 8.5))
     colors = {1103.15: "#d62728", 973.15: "#257de0"}
-    panels = [(axes[0, 0], ("X_CH4", "X_O2"), "Conversion [%]"), (axes[0, 1], ("C2H6", "C2H4"), "C2 yield [%]"),
-              (axes[1, 0], ("CO2", "CO"), "COx yield [%]")]
-    for ax, keys, ylabel in panels:
+    names = {1103.15: "830 C", 973.15: "700 C"}
+    bed, iso = models["packed bed"], models["isothermal"]
+    tau = lambda runs: [r["tau"] for r in runs]
+
+    # Top row: the packed bed against the paper's Fig. 2
+    top = [(axes[0, 0], ("X_CH4", "X_O2"), "Conversion [%]", 0.72), (axes[0, 1], ("C2H6", "C2H4"), "C2 yield [%]", 0.62),
+           (axes[0, 2], ("CO2", "CO"), "COx yield [%]", 0.70)]
+    for ax, keys, ylabel, legend_y in top:
         for T_hot, color in colors.items():
             for key, marker, ls in zip(keys, ("o", "s"), ("-", "--")):
-                bed = models["packed bed"][T_hot]
-                ax.plot([r["tau"] for r in bed], [r["perf"][key] for r in bed], color=color, ls=ls, marker=".")
-                iso = models["isothermal"][T_hot]
-                ax.plot([r["tau"] for r in iso], [r["perf"][key] for r in iso], color=color, ls=ls, lw=0.8, alpha=0.4)
+                ax.plot(tau(bed[T_hot]), [r["perf"][key] for r in bed[T_hot]], color=color, ls=ls, lw=2)
                 pts = [(t, v) for t, v in zip(TAU, FIGURE_2[T_hot][key]) if v is not None]
                 ax.plot(*zip(*pts), ls="none", marker=marker, mfc="none", mec=color, ms=7)
-        for key, ls in zip(keys, ("-", "--")):
-            ax.plot([], [], color="0.3", ls=ls, label=key.replace("_", " "))
-        ax.set(xlabel="m_cat / V_STP [kg s/m^3]", ylabel=ylabel, xlim=(0, 52))
-        ax.legend(frameon=False, fontsize=9, loc="center right")
-    ax = axes[1, 1]
+        for key, marker, ls in zip(keys, ("o", "s"), ("-", "--")):
+            ax.plot([], [], color="0.3", ls=ls, marker=marker, mfc="none", label=key.replace("_", " "))
+        ax.set(xlabel="m_cat / V_STP [kg s/m^3]", ylabel=ylabel, xlim=(0, 52), title=f"Packed bed: {ylabel[:-4]}")
+        ax.legend(frameon=False, fontsize=9, loc="center right", bbox_to_anchor=(1.0, legend_y))
+
+    # Bottom left and middle: packed bed against isothermal bed
+    for ax, key, ylabel, where in [(axes[1, 0], "X_O2", "O2 conversion [%]", dict(loc="lower right")),
+                                   (axes[1, 1], "C2", "C2 yield [%]", dict(loc="center right", bbox_to_anchor=(1.0, 0.5)))]:
+        value = (lambda r: r["perf"]["C2H6"] + r["perf"]["C2H4"]) if key == "C2" else (lambda r: r["perf"][key])
+        for T_hot, color in colors.items():
+            ax.plot(tau(bed[T_hot]), [value(r) for r in bed[T_hot]], color=color, ls="-", lw=2,
+                    label=f"packed bed, {names[T_hot]}")
+            ax.plot(tau(iso[T_hot]), [value(r) for r in iso[T_hot]], color=color, ls=":", lw=2,
+                    label=f"isothermal, {names[T_hot]}")
+            paper = FIGURE_2[T_hot]
+            measured = ([a + (b or 0.0) for a, b in zip(paper["C2H6"], paper["C2H4"])] if key == "C2"
+                        else paper[key])
+            pts = [(t, v) for t, v in zip(TAU, measured) if v is not None]
+            ax.plot(*zip(*pts), ls="none", marker="o", mfc="none", mec=color, ms=7)
+        ax.plot([], [], ls="none", marker="o", mfc="none", mec="0.3", label="paper, Fig. 2")
+        ax.set(xlabel="m_cat / V_STP [kg s/m^3]", ylabel=ylabel, xlim=(0, 52),
+               title=f"Packed bed against isothermal bed: {ylabel[:-4]}")
+        ax.legend(frameon=False, fontsize=7, **where)
+
+    # Bottom right: temperature along the shortest and longest beds
+    ax = axes[1, 2]
     for T_hot, color in colors.items():
-        for run in models["packed bed"][T_hot]:
+        for run in bed[T_hot]:
             if run["tau"] in (3.5, 50):
-                z = run["W"] / CATALYST_PER_BED / (np.pi * TUBE_DIAMETER**2 / 4) * 100  # cm of bed
-                ax.plot(z / z[-1], run["T"] - 273.15, color=color, ls="-" if run["tau"] == 50 else ":",
-                        label=f"hot spot {T_hot - 273.15:.0f} C, tau = {run['tau']}")
-    ax.set(xlabel="Position along the bed [fraction of bed length]", ylabel="Bed temperature [C]")
+                ax.plot(run["W"] / run["W"][-1], run["T"] - 273.15, color=color, lw=2,
+                        ls="-" if run["tau"] == 50 else "--",
+                        label=f"hot spot {names[T_hot]}, tau = {run['tau']}")
+    ax.set(xlabel="Position along the bed [fraction of catalyst mass]", ylabel="Bed temperature [C]",
+           title="Packed bed: temperature along the bed")
     ax.legend(frameon=False, fontsize=8)
     for ax in axes.flat:
         ax.grid(color="0.9")
         ax.spines[["top", "right"]].set_visible(False)
-    fig.suptitle("CH4/O2/N2 = 70/10/20 over La2O3/CaO: packed bed (dots), isothermal bed (faint), Fig. 2 (symbols)")
+    fig.suptitle("CH4/O2/N2 = 70/10/20 over La2O3/CaO: Pantera (lines) against Stansch et al. Fig. 2 (symbols), "
+                 "red 830 C, blue 700 C")
     fig.tight_layout()
     fig.savefig(filename, dpi=150)
 
