@@ -91,26 +91,31 @@ with \(a = \sqrt{K_1 C_{O_2}}\), \(c = K_9 C_{CO_2}\), and \(g = (k_2 C_{CH_4} +
 
 The radicals that the catalyst releases live for microseconds, so they react within a few micrometers of the surface that made them. Couwenberg et al. (1996) showed that methyl radicals build up inside the pellets even where methane and oxygen show no concentration gradient, and that the gradients change the selectivity. The model therefore follows the concentration of every species across the gas between the pellets and across a pellet, at every position along the bed.
 
+Cantera supplies the gas-phase chemistry and the gas properties. Everything else is Python and NumPy written in the tutorial script, with no other library: the catalytic rate law, the diffusion across the gas and the pellet, and the solver that marches the bed from inlet to outlet.
+
 ```mermaid
 flowchart TB
-    feed["feed: CH4 and O2 at T and p"]
-    subgraph bed["solve_bed(): the fixed bed, marched in W/F from inlet to outlet"]
-        direction TB
-        subgraph position["Pellet: one position along the bed"]
-            direction TB
-            gas_cells["interstitial gas: 8 finite volumes across a cylinder of radius d_v/2"]
-            pellet_cells["Sn/Li/MgO pellet: 12 finite volumes across a sphere of radius d_p/2"]
-            gas_cells <-->|"diffusion through the pellet surface"| pellet_cells
-        end
+    subgraph cantera["Cantera: the pt.Solution from gas_phase()"]
+        direction LR
+        gas_rates["gas-phase reaction rates"]
+        diffusion["diffusion coefficients in methane"]
     end
-    kinetics["Kinetics: gas_rates() from the Cantera Solution, catalytic() from the thesis rate law"]
-    feed --> gas_cells
-    kinetics -.->|"gas-phase rates in every cell"| gas_cells
-    kinetics -.->|"gas-phase and catalytic rates in every pellet cell"| pellet_cells
-    gas_cells --> outlet["gas leaving the bed: the interstitial gas averaged over its cylinder"]
+    subgraph script["tutorial script: Python and NumPy"]
+        direction TB
+        catalytic["Kinetics.catalytic(): thesis catalytic rate law"]
+        pellet["Pellet: diffusion across 8 gas cells and 12 pellet cells"]
+        equations["460 equations per bed position: 23 species in 20 cells"]
+        solver["bdf2(): steps along the bed, Newton iterations, numpy.linalg.solve"]
+    end
+    gas_rates --> equations
+    catalytic --> equations
+    diffusion --> pellet
+    pellet --> equations
+    equations --> solver
+    solver --> outlet["conversions and selectivities at the bed outlet"]
 ```
 
-**Figure 2.** The model: at every position along the bed, a `Pellet` holds the interstitial gas around one catalyst pellet, and a `Kinetics` object supplies the rates from Cantera and from the thesis's catalytic rate law.
+**Figure 2.** Division of labor: Cantera gives the gas-phase rates and the diffusion coefficients, and the tutorial script writes the catalytic rate law, the pellet-scale diffusion, and the solver.
 
 The thesis's equations 4.11-4.17, with \(w = W/F_{t,0}\), the catalyst mass over the molar feed rate, as the coordinate along the bed:
 
