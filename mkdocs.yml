@@ -38,7 +38,6 @@ nav:
       - Rapid Compression Machine: tutorials/rapid-compression-machine.md
       - HCCI Engine: tutorials/hcci-engine.md
       - Oxidative Coupling of Methane: tutorials/oxidative-coupling-of-methane.md
-      - "Oxidative Coupling of Methane: Detailed Chemistry": tutorials/oxidative-coupling-detailed.md
   - API Reference:
       - api/index.md
       - Gases: api/gases.md
