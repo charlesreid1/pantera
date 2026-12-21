@@ -205,7 +205,11 @@ Isothermal beds at 700 °C, every cell held at the furnace temperature, show whi
 
 - **Karakaya gas with the surface:** 13.8% methane conversion, 4.8% C2+ yield.
 - **Karakaya gas, no catalyst:** 16.1% methane conversion, 5.6% C2+ yield. The gas phase alone burns the oxygen and makes the C2 products; the surface steps quench methyl radicals and slightly slow the bed down.
-- **GRI-Mech 3.0 with the surface:** no conversion at all. GRI-Mech's literature rates leave methane and oxygen nearly inert at 700 °C, and the surface steps alone do not start the chemistry.
+- **GRI-Mech 3.0 with the surface:** oxygen falls only from 0.0640 to 0.0639 over the 16 cm bed, and the outlet holds 0.00005 CO2 and 0.000002 ethane. Two measurements at the feed state, 700 °C, show the cause:
+    - **Surface:** Table 4 step 3, CH4 + O(s) -> CH3 + OH(s), is the surface's only route for activating methane. The paper prints a pre-exponential factor of 2.85 × 10⁴ cm³/mol/s for step 3, and the other Eley-Rideal steps (a gas molecule reacting with an adsorbed species) carry 10¹² to 10¹³. At the steady oxygen coverage of 0.44, step 3 consumes 9.5 × 10⁻¹⁰ kmol/m³/s of methane, counted per unit bed volume. Oxygen adsorption (step 1) and desorption (step 2) balance each other at that coverage, so the catalyst takes up net oxygen only as fast as step 3 removes surface oxygen.
+    - **Gas:** GRI-Mech 3.0 consumes 5.8 × 10⁻⁸ kmol/m³/s of oxygen. Karakaya's fitted gas phase consumes 2.3 × 10⁻⁴ kmol/m³/s, 4,000 times faster.
+
+    Over the bed's 2.5 s residence time, neither rate in the GRI-Mech bed makes a visible change in oxygen. The surface mechanism as printed does almost none of the methane activation, in Karakaya's bed as well.
 
 Karakaya's 39 gas reactions are not literature rates: the paper refit them together with the surface steps against its reactor. At 800 °C, CH3 + O2 <=> CH2O + OH runs about 180 times faster than in the C1-C4 mechanism of Dooley et al. (2010, Int. J. Chem. Kinet. 42:527), and CH4 + OH <=> CH3 + H2O about 50 times faster (own comparison of the two mechanisms' rate constants). The fitted gas phase carries the catalyst's activity, the same way the Stansch rate laws on the [Oxidative Coupling of Methane](oxidative-coupling-of-methane.md) page carry the gas-phase chemistry inside catalytic rates. A surface mechanism and the gas phase it was fitted with work as a pair.
 
