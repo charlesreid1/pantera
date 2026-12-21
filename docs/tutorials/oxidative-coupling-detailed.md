@@ -101,7 +101,10 @@ flowchart LR
 - **BedCell:** a [`PanteraReactorNet`](../reactor-networks.md#custom-network-example-subclassing-panterareactornet) subclass holding one cell. The cell's inlet reservoir holds the state leaving the cell upstream, a mass flow controller feeds the cell at the bed's mass flow, and a pressure controller drains the cell to an outlet reservoir. A `ReactorSurface` puts the catalyst in the cell.
 - **Furnace:** a `Wall` between the cell and a reservoir at the furnace temperature, with heat transfer coefficient \(U\) = 2 W/m²/K over the cell's share of the tube wall. The paper gives no wall coefficient; its model assumes a constant heat flux from the furnace into the bed. The small \(U\) here lets the bed run above the furnace, as the paper's Figure 4c does.
 
-Cantera can solve all the cells together as one network, with walls between neighbors carrying conduction. A 40-cell version of that network did not reach steady state in 10 minutes here: Cantera's sparse solver does not handle coverage-dependent surface rates, so the solver falls back to a dense matrix of about 1,400 unknowns and steps through ignition in time. The two solvers below each solve one cell at a time.
+!!! warning "Solving all cells at once is too slow"
+    Cantera can solve all the cells together as one network, with walls between neighboring cells carrying conduction. A 40-cell version of that network did not reach steady state in 10 minutes here. Cantera's sparse solver does not handle coverage-dependent surface rates, and Table 4 steps 2 and 3 have coverage-dependent rates, so Cantera falls back to a dense matrix of about 1,400 unknowns and steps through ignition in time.
+
+The page solves the bed in two steps. Solver 1 solves the cells one at a time, inlet to outlet, which is fast and leaves out conduction. Solver 2, the split solve, restores conduction by alternating two cheap solves: the chemistry, one cell at a time at fixed temperatures, and the energy balance of the whole bed, one linear system for every cell's temperature. The alternation repeats until the temperatures stop changing, and the final temperatures and compositions satisfy the steady chemistry and the steady energy balance with conduction in every cell, the steady state the all-cells-at-once network was after.
 
 ## Solver 1: cells one after another
 
