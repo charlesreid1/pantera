@@ -15,6 +15,26 @@ A. L. Sánchez and F. A. Williams, "[Recent advances in understanding of flammab
 
 Figure 3 of the review plots the ignition time of a stoichiometric hydrogen-air mixture in an adiabatic, constant-pressure, homogeneous reactor, against \(1000/T\) from 0.5 to 1.2 (2000 K down to 833 K), at 1, 10, and 50 atm. The ignition time is the time of the inflection point of the temperature history, where \(dT/dt\) peaks. Solid curves use the review's detailed San Diego mechanism (Table 1, 20 reversible reactions among 8 reactive species), and dashed curves use its 12-step skeletal mechanism (Table 2). The two sets of curves lie almost on top of each other.
 
+## Pantera model
+
+The review's reactor is adiabatic, homogeneous, and held at constant pressure. In Pantera each ignition run is one `AutoignitionReactor` in its own network:
+
+```mermaid
+flowchart LR
+    file["SanDiego.yaml"] -->|"pt.subset_mechanism()"| detailed["detailed (Solution, 10 species, 21 reactions)"]
+    detailed -->|"12 reactions of Table 2"| skeletal["skeletal (Solution)"]
+    subgraph net["PanteraReactorNet, built by autoignition_time()"]
+        reactor["AutoignitionReactor"]
+    end
+    detailed -->|"contents"| reactor
+    skeletal -->|"contents"| reactor
+```
+
+- **Mechanism:** `pt.subset_mechanism()` cuts the hydrogen-oxygen species and their reactions out of the bundled San Diego mechanism, as on the [Species subsets](../mechanisms.md#species-subsets) section of the Mechanisms page. The skeletal mechanism is a second `Solution` built from 12 of those reactions.
+- **Reactor:** [`AutoignitionReactor`](../reactors.md#autoignitionreactor) is a `PanteraReactor` built on Cantera's `ConstPressureReactor`, which holds the pressure fixed with no piston, wall, or reservoir. No heat leaves the reactor.
+- **Network:** `autoignition_time()` builds a [`PanteraReactorNet`](../reactor-networks.md#panterareactornet) around the reactor, steps the network until \(dT/dt\) peaks, and returns the time of the peak.
+- **Sensitivity runs:** `gas.set_multiplier()` changes one rate constant on the `Solution` before the reactor is built, so every run in the sensitivity loop builds a fresh reactor and network.
+
 ## Chain branching and termination
 
 Two reactions of the H atom with O2 compete. The branching reaction

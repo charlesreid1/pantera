@@ -36,6 +36,22 @@ Here \(\rho\) is the gas density, \(\tau\) the residence time, \(Y_k\) the mass 
 - `net.reactor`, the stirred reactor.
 - `net.outlet_pc`, a pressure controller draining the reactor into `net.exhaust`, a reservoir at the inlet pressure.
 
+```mermaid
+flowchart LR
+    fresh["pt.FuelAir(CH4, phi=1.0) at 298.15 K"] --> inlet
+    lit["same mixture after equilibrate('HP')"] -->|"contents"| reactor
+    subgraph net["StirredReactorNet"]
+        direction LR
+        inlet["net.inlet (Reservoir)"]
+        reactor["net.reactor (PanteraReactor)"]
+        exhaust["net.exhaust (Reservoir)"]
+        inlet -->|"net.inlet_mfc, mass / residence_time"| reactor
+        reactor -->|"net.outlet_pc"| exhaust
+    end
+```
+
+The network integrates `net.reactor` and holds both reservoirs fixed. The [StirredReactorNet](../reactor-networks.md#stirredreactornet) section of the Reactor Networks page describes the class.
+
 ## Inlet and starting state
 
 `pt.FuelAir()` builds the inlet mixture. The `mech` argument names the mechanism file, which sets the species, their thermodynamic data, and the reactions; this tutorial uses GRI 3.0, `gri30.yaml`. The reactor starts from the same mixture equilibrated at constant enthalpy and pressure, so the flame starts lit:

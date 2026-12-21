@@ -25,6 +25,25 @@ Example 3 of the users manual (section 7.2.1, with the output listing in appendi
 
 CEA reports a reactant mixture enthalpy of 317.83 kJ/kg and flame temperatures of 2419.33 K at 100 bar, 2391.60 K at 10 bar, and 2340.16 K at 1 bar, with the mole fraction of every product species.
 
+## Pantera model
+
+Every result here is an equilibrium state of a gas, so the tutorial builds no reactor or network. The objects are `Solution` phases and the functions that set their state:
+
+```mermaid
+flowchart LR
+    humid["pt.HumidAir(rel_humidity)"] -->|"pt.convert_gas_to_composition_string()"| fuelair
+    gri["gri30.yaml"] --> fuelair["pt.FuelAir(fuel, phi, oxidizer)"]
+    fuelair --> unburned["unburned gas (Solution)"]
+    unburned -->|"adiabatic_flame_temperature()"| Tad["flame temperature, gas unchanged"]
+    unburned -->|"equilibrate('HP')"| burned["burned gas (Solution)"]
+    nasa["nasa_gas.yaml, nasa_condensed.yaml"] -->|"product_gas(), reactants()"| cea["CEA example 3 gas (Solution, 147 species)"]
+    cea -->|"equilibrate('HP')"| burned
+```
+
+- **Gases:** [`pt.FuelAir()`](../gases.md#fuel-air-mixtures) builds a fuel-air mixture at a given equivalence ratio, and [`pt.HumidAir()`](../gases.md#humid-air) builds moist air, which [`pt.convert_gas_to_composition_string()`](../gases.md#gas-to-composition) turns into the oxidizer string for `pt.FuelAir()`.
+- **CEA example 3:** the script builds its own ideal-gas `Solution` from the NASA species files that Cantera ships, and computes the reactant enthalpy from the NASA liquid fuels.
+- **Equilibrium:** `gas.adiabatic_flame_temperature()` equilibrates a copy of the gas at constant enthalpy and pressure and returns the copy's temperature. `gas.equilibrate("HP")` changes the gas itself.
+
 ## The constant enthalpy and pressure problem
 
 The burned gas of an adiabatic flame at constant pressure has the enthalpy of the unburned reactants. Each reactant \(i\) enters at its own temperature \(T_i\) with mass fraction \(w_i\):

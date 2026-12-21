@@ -21,6 +21,28 @@ The paper reduces the ethylene-air mechanism of Z. Qin, V. V. Lissianski, H. Yan
 
 The paper samples its reduction states from perfectly stirred reactors and from autoignition, at 0.1 to 30 atm, equivalence ratios 0.7 to 1.3, and initial temperatures 1000 to 1800 K for autoignition.
 
+## Pantera model
+
+The tutorial has two parts: a pipeline that turns the published Chemkin files into a detailed and a skeletal mechanism, and the ignition reactor that samples states for the reduction and compares the two mechanisms:
+
+```mermaid
+flowchart TB
+    subgraph pipeline["mechanism pipeline"]
+        direction LR
+        files["Qin et al. 2000<br/>Chemkin files"] -->|"download(), patch(),<br/>pt.import_chemkin()"| detailed["detailed<br/>(Solution, 70 species)"]
+        detailed -->|"sample_states(),<br/>relation_matrix(),<br/>skeletal_species()"| kept["kept species"]
+        kept -->|"pt.subset_mechanism()"| skeletal["skeletal<br/>(Solution)"]
+    end
+    subgraph net["PanteraReactorNet"]
+        reactor["AutoignitionReactor"]
+    end
+    pipeline -->|"detailed or skeletal Solution as contents"| net
+```
+
+- **Mechanism pipeline:** `pt.import_chemkin()` converts the patched files to Cantera YAML, and `pt.subset_mechanism()` keeps the species the directed relation graph picks, with every reaction among them. The [Mechanisms](../mechanisms.md#importing-a-chemkin-mechanism) page covers both functions.
+- **Reactor:** [`AutoignitionReactor`](../reactors.md#autoignitionreactor), a constant-pressure adiabatic reactor built on Cantera's `ConstPressureReactor`, with no wall or reservoir.
+- **Network:** `autoignition_time()` builds its own [`PanteraReactorNet`](../reactor-networks.md#panterareactornet) for each ignition delay. `sample_states()` builds the network by hand, steps the network through ignition with `net.advance()` and `net.step()`, and copies the gas state at each sample point.
+
 ## Directed relation graph
 
 Each species is a node. Species \(A\) depends on species \(B\) when removing \(B\) would change the production rate of \(A\). The paper measures that dependence by the share of \(A\)'s production that runs through reactions involving \(B\), its Eqs. (4) and (5):

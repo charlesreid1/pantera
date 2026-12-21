@@ -22,6 +22,59 @@ Figure 18 of the paper plots pressure against time for a stoichiometric hydrogen
 
 Both runs reach about 30 bar at TDC. For each run the figure shows the measured pressure, the measured pressure of a non-reactive mixture with the same heat capacity, and predictions from three hydrogen mechanisms: Li et al. (2004), O'Conaire et al. (2004), and Davis et al. (2005).
 
+## Pantera model
+
+The paper ran its simulations in SENKIN, a Sandia program for a uniform gas whose volume follows a given function of time. In Pantera the same model is one reactor in one network:
+
+```mermaid
+flowchart LR
+    readings["Fig. 18 pressure readings"] -->|"effective_volume()"| veff["V_eff(t), volume against time"]
+    gas["gas (Solution from pt.subset_mechanism)"]
+    subgraph net["PanteraReactorNet"]
+        direction LR
+        subgraph integrated["integrated by the network"]
+            pc["pc (CompressionPC)"]
+        end
+        subgraph fixed["held fixed"]
+            env["pc.env (Reservoir, air)"]
+            bath["pc.heat_loss_env (Reservoir at T_wall)"]
+        end
+        pc <-->|"pc.w (Wall, the piston)"| env
+        pc <-->|"pc.heat_loss_wall (Wall, U = h), heat-transfer wall runs only"| bath
+    end
+    gas -->|"contents"| pc
+    veff -->|"volume="| pc
+```
+
+- **`pc`, the reactor:** a `CompressionPC`, one of the [piston-cylinder reactors](../reactors.md#piston-cylinder-reactors). The reactor holds the gas as one uniform core, the paper's adiabatic core, and the network integrates its mass, volume, energy, and species.
+- **`pc.w`, the piston:** a Cantera `Wall` between the reactor and the environment reservoir `pc.env`. `CompressionPC` sets the wall's velocity from the volume function, so the piston follows \(V_{\mathrm{eff}}(t)\) and the environment's pressure never moves the piston. The reservoir only gives the piston a second side.
+- **`pc.heat_loss_wall`, the heat-loss wall:** the `heat_loss=` argument adds a second `Wall`, with heat transfer coefficient \(h\) and area `wall_area`, to a reservoir at the wall temperature, as on the [Heat loss](../reactors.md#heat-loss) section of the Reactors page. Only the heat-transfer wall runs carry this wall.
+- **`net`, the network:** a [`PanteraReactorNet`](../reactor-networks.md#panterareactornet) holding the one reactor. The reservoirs keep their state for the whole run, and `net.advance_until()` steps the network and records the trace.
+
+`CompressionPC` inherits from the reactor classes on the Reactors page:
+
+```mermaid
+classDiagram
+    direction LR
+    Reactor <|-- PanteraReactor
+    PanteraReactor <|-- PistonCylinder
+    PistonCylinder <|-- CompressionPC
+    class Reactor {
+        <<cantera>>
+    }
+    class PanteraReactor {
+        P, X
+        add_heat_loss(h, area, T_wall)
+    }
+    class PistonCylinder {
+        w : Wall
+        env : Reservoir
+    }
+    class CompressionPC {
+        volume_function(t)
+    }
+```
+
 ## Adiabatic core
 
 Heat flows from the hot gas into the cold cylinder wall during and after compression, so the gas is not compressed adiabatically. The paper follows the adiabatic core hypothesis: a thin layer of gas next to the wall cools, and the core of the charge stays isentropic, so its temperature follows from the measured pressure alone. The core temperature at TDC, \(T_c\), solves
