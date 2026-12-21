@@ -76,10 +76,10 @@ Table 4 has four printing errors, and step 27 does not fit a surface phase:
 ## Pantera model
 
 ```mermaid
-flowchart LR
+flowchart TB
     upstream["state leaving cell i-1"]
     subgraph bedcell["BedCell (PanteraReactorNet subclass), cell i"]
-        direction LR
+        direction TB
         res_in["inlet (Reservoir)"]
         reactor["cell (IdealGasReactor)"]
         res_out["outlet (Reservoir)"]
