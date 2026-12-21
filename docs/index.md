@@ -145,6 +145,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Oxidative Coupling of Methane](tutorials/oxidative-coupling-of-methane.md)
 
+-   :material-molecule:{ .lg .middle } **Oxidative Coupling of Methane: Detailed Chemistry**
+
+    ---
+
+    Elementary gas-phase radical chemistry and surface steps on Mn/Na2WO4/SiO2 from the paper's tables, a packed bed solved one cell after another and with conduction by a split solve, after Karakaya et al. (2018).
+
+    [:octicons-arrow-right-24: Oxidative Coupling of Methane: Detailed Chemistry](tutorials/oxidative-coupling-detailed.md)
+
 </div>
 
 ## API Reference

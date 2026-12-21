@@ -94,3 +94,16 @@ def test_oxidative_coupling_of_methane():
     assert 120.0 < T.max() - T_bath < 170.0
     perf = tutorial.performance(F)
     assert 14.0 < perf["X_CH4"] < 20.0 and perf["X_O2"] > 90.0
+
+
+def test_oxidative_coupling_detailed():
+    """Karakaya's mechanisms load with 24 gas species, 39 gas reactions, and 26 surface steps, and a one-after-another bed at 700 C uses up the oxygen."""
+    tutorial = load_tutorial("oxidative_coupling_detailed")
+    gas = tutorial.gas_phase()
+    surf = tutorial.surface_phase(gas)
+    assert (gas.n_species, gas.n_reactions, surf.n_reactions) == (24, 39, 26)
+    dz = tutorial.cell_lengths(n_inlet=10, n_rest=10)
+    states, heat, mdot = tutorial.march(gas, surf, 973.15, dz)
+    assert tutorial.profile(gas, states, "O2")[-1] < 1e-3
+    perf = tutorial.performance(gas, states)
+    assert 15.0 < perf["CH4 conversion"] < 35.0
