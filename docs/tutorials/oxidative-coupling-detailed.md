@@ -215,15 +215,26 @@ Karakaya's 39 gas reactions are not literature rates: the paper refit them toget
 
 ## Limits
 
-This tutorial is for teaching and demonstration only. It shows how to write a published gas-phase and surface mechanism into Cantera from the paper's tables and how to solve a packed bed with and without conduction. The differences from the paper's Figures 4c and 5 are not findings about the paper's mechanism. The differences below are starting points for anyone who wants to analyze the disagreement:
+This tutorial is for teaching. It shows how to write a published gas-phase and surface mechanism into Cantera from a paper's tables and how to solve a packed bed with and without conduction. The tutorial builds no detailed heat-transfer model of the reactor and fits no parameters to the paper's data, and the differences from the paper's Figures 4c and 5 are not findings about the paper's mechanism. With the missing data below, or with more work to fit the furnace heat transfer against the measured temperature profile, the model could be tuned closer to the paper's results.
 
-- **One temperature:** the model holds the gas and the catalyst at one temperature in each cell. The paper solves separate gas and solid temperatures with heat exchange between them.
-- **Conduction:** the split solve uses the solid fraction times the catalyst conductivity, 0.74 W/m/K, and leaves out radiation through the bed, which the paper adds as an effective conductivity.
-- **Furnace:** the paper's model takes a constant heat flux from the furnace into the bed. The script uses a wall coefficient of 2 W/m²/K to a furnace at the set temperature, an assumption, and the paper's measured furnace profile (its Figure 2) is not uniform.
-- **Radiation loss:** the paper's Eq. 26 removes heat from the bed by radiation to the furnace, σεA(Ts⁴ - T∞⁴), and applies the same radiation condition at the bed inlet and outlet. The paper gives neither the emissivity ε nor the area A, and the script has no radiation loss.
-- **Specific heat:** Table 5 lists the catalyst specific heat as 1.0 J/kg·K, about 1,000 times below silica's. The value matters only for transients, and the script solves steady states.
-- **Transport:** the model has no diffusion between the gas and the catalyst pores, where the paper uses the Dusty-Gas model.
-- **Mechanism errata:** the script balances two reactions in Table 3 and fixes three entries and the footnote of Table 4, and leaves out step 27. Each fix is a reading of the printed table.
+!!! warning "The paper leaves out data needed to rebuild its reactor model"
+    The paper publishes its chemistry in full, but its reactor model only as equations, without the values that set the bed temperature. The bed temperature sets the selectivity, so these gaps limit how closely any rebuild can match the paper's results:
+
+    - **Furnace heat flux:** the paper's model takes "a constant heat flux into the catalytic zone, from the furnace" (Section 6.1) and never gives the flux. The script stands in a wall coefficient of 2 W/m²/K to a furnace at the set temperature, an assumption, and the paper's measured furnace profile (its Figure 2) is not uniform.
+    - **Radiation loss:** the paper's Eq. 26 removes heat from the bed by radiation to the furnace, σεA(Ts⁴ - T∞⁴), and applies the same radiation condition at the bed inlet and outlet. The paper gives neither the emissivity ε nor the area A, and the script has no radiation loss.
+    - **Radiation conductivity:** the paper adds radiation through the bed to the solid conductivity (its Eq. 22), which needs the same unknown emissivity. The split solve uses the solid fraction times the catalyst conductivity, 0.74 W/m/K.
+    - **Input files:** the paper publishes no CHEMKIN input files for its mechanism or its reactor model.
+
+## Printing errors in the paper
+
+- **Table 3:** two gas-phase reactions printed unbalanced, listed under [Gas-phase mechanism](#gas-phase-mechanism).
+- **Table 4:** four printing errors in the steps and the footnote, listed under [Surface mechanism](#surface-mechanism).
+- **Table 5:** the catalyst specific heat is printed as 1.0 J/kg·K, about 1,000 times below silica's, likely meant as J/g·K. The value matters only for transients, and the script solves steady states.
+
+## Model simplifications
+
+- **One temperature:** the script holds the gas and the catalyst at one temperature in each cell. The paper solves separate gas and solid temperatures with heat exchange between them.
+- **Transport:** the script has no diffusion along the bed or into the catalyst pores, where the paper uses the Dusty-Gas model, a diffusion model for gas in porous media.
 - **Figure readings:** the experimental points and the model curve come from reading the paper's Figures 4c and 5 pixel by pixel from the accepted manuscript.
 
 ## Full script
