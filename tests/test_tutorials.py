@@ -107,3 +107,16 @@ def test_oxidative_coupling_detailed():
     assert tutorial.profile(gas, states, "O2")[-1] < 1e-3
     perf = tutorial.performance(gas, states)
     assert 15.0 < perf["CH4 conversion"] < 35.0
+
+
+def test_oxidative_coupling_pellets():
+    """The thesis gas phase loads with 23 species and 39 reactions, and a coarse pellet-model bed at the thesis's example condition converts 7-9.5% of the methane."""
+    tutorial = load_tutorial("oxidative_coupling_pellets")
+    gas = tutorial.gas_phase()
+    assert (gas.n_species, gas.n_reactions) == (23, 39)
+    kinetics = tutorial.Kinetics(gas)
+    c = tutorial.TABLE_4_II
+    result = tutorial.solve_bed(kinetics, c["T"], c["P"], c["CH4/O2"], c["W/F"], n_steps=40, n_gas=5, n_pellet=8)
+    perf = tutorial.performance(kinetics, result["C0"], result["outlet"][-1])
+    assert 7.0 < perf["X_CH4"] < 9.5
+    assert 25.0 < perf["X_O2"] < 38.0

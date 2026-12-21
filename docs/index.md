@@ -145,6 +145,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Oxidative Coupling of Methane](tutorials/oxidative-coupling-of-methane.md)
 
+-   :material-molecule:{ .lg .middle } **Oxidative Coupling of Methane: Catalyst Pellets**
+
+    ---
+
+    A 39-reaction radical gas phase checked against the thesis's own rates, a catalytic rate law for Sn/Li/MgO, and a fixed bed solved across every pellet, after Couwenberg (1995).
+
+    [:octicons-arrow-right-24: Oxidative Coupling of Methane: Catalyst Pellets](tutorials/oxidative-coupling-pellets.md)
+
 </div>
 
 ## API Reference
