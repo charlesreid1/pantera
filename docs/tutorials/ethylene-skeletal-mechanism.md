@@ -23,7 +23,7 @@ The paper samples its reduction states from perfectly stirred reactors and from 
 
 ## Pantera model
 
-The tutorial has two parts: a pipeline that turns the published Chemkin files into a detailed and a skeletal mechanism, and the ignition reactor that samples states for the reduction and compares the two mechanisms. Cantera converts the files, holds both mechanisms, and integrates the ignition in time with CVODES, the stiff ODE solver from the SUNDIALS library. Pantera wraps the conversion, the cut to the kept species, and the ignition reactor. The tutorial script, in Python and NumPy, fixes the published files and writes the reduction itself: the sampling, the relation matrix, and the graph search. The script's numbered steps run in order.
+The tutorial has two parts: a pipeline that turns the published Chemkin files into a detailed and a skeletal mechanism, and the ignition reactor that samples states for the reduction and compares the two mechanisms. Cantera converts the files, holds both mechanisms, and integrates the ignition in time with CVODES, the stiff ODE solver from the SUNDIALS library. Pantera wraps the conversion, the cut to the kept species, and the ignition reactor, and its `pt.graphs` module builds the directed relation graph and runs the graph search. The tutorial script, in Python and NumPy, fixes the published files, samples the states, and calls `pt.graphs` at each state. The script's numbered steps run in order.
 
 ```mermaid
 flowchart TB
@@ -31,8 +31,8 @@ flowchart TB
         direction TB
         s1["1. download(), patch(): fetch and fix the Qin et al. 2000 Chemkin files"]
         s2["2. sample_states(): autoignition states at 0.1-30 atm"]
-        s3["3. relation_matrix(): the paper's r_AB from rates of progress"]
-        s4["4. skeletal_species(): graph search from C2H4, N2, and Ar"]
+        s3["3. relation_graphs(): a directed relation graph at each sampled state"]
+        s4["4. skeletal_species(): union of the species reached from C2H4, N2, and Ar"]
         s5["5. ignition_delay(): detailed and skeletal mechanisms against temperature"]
         s1 --> s2 --> s3 --> s4 --> s5
     end
@@ -41,6 +41,7 @@ flowchart TB
         imp["import_chemkin(): Chemkin files to Cantera YAML"]
         auto["AutoignitionReactor, PanteraReactorNet, autoignition_time()"]
         sub["subset_mechanism(): kept species and every reaction among them"]
+        graphs["pt.graphs: drg_graph() for the paper's r_AB, reachable() for the search"]
     end
     subgraph cantera["Cantera"]
         direction TB
@@ -52,14 +53,16 @@ flowchart TB
     s2 --> auto
     s5 --> auto
     s4 --> sub
+    s3 --> graphs
+    s4 --> graphs
     imp --> ck
     auto --> net
     sub --> sol
     ck --> sol
-    s3 -.-> sol
+    graphs -.-> sol
 ```
 
-**Figure 1.** Division of labor in the reduction: the tutorial script fixes the files and writes the reduction steps, Pantera supplies the conversion, the cut to the kept species, and the ignition reactor, and Cantera supplies the converter, the mechanisms, and the time integration. The dotted arrow marks the relation matrix reading the stoichiometric coefficients and net rates of progress from the detailed mechanism.
+**Figure 1.** Division of labor in the reduction: the tutorial script fixes the files and writes the reduction steps, Pantera supplies the conversion, the cut to the kept species, the ignition reactor, and the graphs, and Cantera supplies the converter, the mechanisms, and the time integration. The dotted arrow marks `drg_graph()` reading the stoichiometric coefficients and net rates of progress from the detailed mechanism.
 
 - **Mechanism pipeline:** `pt.import_chemkin()` converts the patched files to Cantera YAML, and `pt.subset_mechanism()` keeps the species the directed relation graph picks, with every reaction among them. The [Mechanisms](../mechanisms.md#importing-a-chemkin-mechanism) page covers both functions.
 - **Reactor:** [`AutoignitionReactor`](../reactors.md#autoignitionreactor), a constant-pressure adiabatic reactor built on Cantera's `ConstPressureReactor`, with no wall or reservoir.
@@ -158,18 +161,16 @@ thermo = replace(
 `pt.import_chemkin()` runs `ck2yaml` on the patched files and writes the YAML mechanism, here into the working directory. The patched files convert to 70 species and 463 reactions, the counts the paper gives, and pass Cantera's validation with no warnings:
 
 ```python
-def convert(patched, work_dir):
-    """Convert the patched files to Cantera YAML with pt.import_chemkin()."""
-    return pt.import_chemkin(
-        patched / FILES["mech"],
-        thermo=patched / FILES["thermo"],
-        transport=patched / FILES["transport"],
-        name="qin2000",
-        directory=work_dir,
-    )
-
-
-detailed = pt.Solution(str(path))
+def convert(work_dir):
+    """Convert to Cantera YAML, without transport data, marking third-body duplicates."""
+    work_dir = Path(work_dir)
+    path = pt.import_chemkin(work_dir / FILES["mech"], thermo=work_dir / FILES["thermo"],
+                             name="llnl_ic8_v2", directory=work_dir, permissive=True)
+    text = path.read_text()
+    assert text.count("  kinetics: gas\n") == 1
+    path.write_text(text.replace("  kinetics: gas\n",
+                                 "  kinetics: gas\n  explicit-third-body-duplicates: mark-duplicate\n"))
+    return path
 ```
 
 ## Sampling states
@@ -184,33 +185,43 @@ for t in tau * np.logspace(-4, -0.05, n):
 
 That gives 1800 states. Sampling only by temperature would skip the induction period, where the ignition delay is set.
 
-## Relation matrix
+## Relation graph
 
-Eq. (4) for every pair of species at one state is a few array operations on Cantera's stoichiometric coefficients and net rates of progress:
+`pt.graphs.drg_graph()` evaluates Eq. (4) for every pair of species at the gas's current state, with a few array operations on Cantera's stoichiometric coefficients and net rates of progress, and returns a `pt.graphs.Graph` whose edge weights are the \(r_{AB}\):
 
 ```python
-def relation_matrix(gas, state):
-    gas.state = state
+def drg_graph(gas):
+    """Directed Relation Graph (DRG) coefficients r[A, B] at the current state (Lu and Law 2005, Eq. 4)."""
     nu = gas.product_stoich_coeffs - gas.reactant_stoich_coeffs
-    delta = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
+    # involved[B, i] is True when reaction i has B as a reactant or product
+    involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
     contrib = np.abs(nu * gas.net_rates_of_progress)
     total = contrib.sum(axis=1)[:, None]
     with np.errstate(divide="ignore", invalid="ignore"):
-        return np.where(total > 0, (contrib @ delta.T) / total, 0.0)
+        r = np.where(total > 0, (contrib @ involved.T) / total, 0.0)
+    np.fill_diagonal(r, 0.0)
+    return Graph(gas.species_names, r)
 ```
 
-The search runs from the starting set at each state, and the skeletal species are the union over all states:
+`relation_graphs()` builds one graph at each sampled state:
 
 ```python
-for r in relations:
-    reached = set()
-    stack = [gas.species_index(s) for s in start]
-    while stack:
-        a = stack.pop()
-        if a not in reached:
-            reached.add(a)
-            stack.extend(np.flatnonzero(r[a] >= eps))
-    keep |= reached
+def relation_graphs(gas, states):
+    """The paper's r_AB, Eq. (4), at each sampled state, as pt.graphs directed relation graphs."""
+    graphs = []
+    for state in states:
+        gas.state = state
+        graphs.append(pt.graphs.drg_graph(gas))
+    return graphs
+```
+
+`pt.graphs.reachable()` runs the search from the starting set along edges with \(r_{AB} \geq \varepsilon\). The skeletal species are the union over all states:
+
+```python
+def skeletal_species(gas, graphs, eps, start=START):
+    """Union over sample points of every species reachable from the starting set along edges r >= eps."""
+    keep = set().union(*(pt.graphs.reachable(g, start, eps) for g in graphs))
+    return [name for name in gas.species_names if name in keep]
 ```
 
 Taking the largest \(r_{AB}\) over all states first and searching once gives a different, much larger mechanism: one path can then string together edges from different states, and at \(\varepsilon = 0.16\) all 70 species survive.
@@ -220,7 +231,7 @@ Taking the largest \(r_{AB}\) over all states first and searching once gives a d
 At \(\varepsilon = 0.16\) the reduction keeps 58 species and 354 reactions. `pt.subset_mechanism()` builds the skeletal mechanism from the kept species and every reaction among them:
 
 ```python
-species = skeletal_species(detailed, relations, EPS)
+species = skeletal_species(detailed, graphs, EPS)
 skeletal = pt.subset_mechanism(str(path), species)
 ```
 

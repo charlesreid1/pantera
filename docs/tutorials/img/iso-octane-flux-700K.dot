@@ -1,0 +1,15 @@
+digraph reactions {
+  "iC8H18" -> "xC8H17" [label="100", penwidth=6.00];
+  "xC8H17" -> "xC8H17O2" [label="96", penwidth=5.80];
+  "xC8H17" -> "xC8H17O2H and xC8H17O" [label="2.95", penwidth=1.15];
+  "xC8H17" -> "C7 and smaller" [label="1.09", penwidth=1.05];
+  "xC8H17O2" -> "xC8H16OOH-y" [label="36.3", penwidth=2.82];
+  "xC8H17O2" -> "xC8H17O2H and xC8H17O" [label="55.7", penwidth=3.79];
+  "xC8H16OOH-y" -> "xC8H16OOH-yO2" [label="17.7", penwidth=1.88];
+  "xC8H16OOH-y" -> "iC8H16" [label="2.93", penwidth=1.15];
+  "xC8H16OOH-y" -> "cyclic ethers" [label="13", penwidth=1.65];
+  "xC8H16OOH-y" -> "C7 and smaller" [label="2.77", penwidth=1.14];
+  "xC8H16OOH-yO2" -> "iC8ket" [label="14.6", penwidth=1.73];
+  "iC8ket" -> "C7 and smaller" [label="12.9", penwidth=1.64];
+  "xC8H17O2H and xC8H17O" -> "C7 and smaller" [label="55.6", penwidth=3.78];
+}

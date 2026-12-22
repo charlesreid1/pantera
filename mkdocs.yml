@@ -29,6 +29,7 @@ nav:
       - Reactors: reactors.md
       - Reactor Networks: reactor-networks.md
       - Mechanisms: mechanisms.md
+      - Graphs: graphs.md
       - Cantera Extensions: cantera-extensions.md
   - Tutorials:
       - Stirred Reactor Blowout Curve: tutorials/stirred-reactor-blowout.md
@@ -39,12 +40,18 @@ nav:
       - HCCI Engine: tutorials/hcci-engine.md
       - Oxidative Coupling of Methane: tutorials/oxidative-coupling-of-methane.md
       - Catalytic Ignition on Platinum: tutorials/platinum-catalytic-combustion.md
+      - Mechanism Reduction with Error Propagation: tutorials/drgep-iso-octane.md
+      - Low- and High-Temperature Iso-Octane Oxidation: tutorials/iso-octane-low-temperature.md
+      - Routes to the First Aromatic Ring: tutorials/aromatic-ring-formation.md
+      - Methane Steam Reforming Kinetics: tutorials/steam-reforming-mechanism.md
   - API Reference:
       - api/index.md
       - Gases: api/gases.md
       - Reactors: api/reactors.md
       - Reactor Networks: api/reactor-networks.md
       - Mechanisms: api/mechanisms.md
+      - Graphs: api/graphs.md
+      - Rates: api/rates.md
       - Cantera Extensions: api/cantera-extensions.md
       - Exceptions: api/exceptions.md
   - Changelog: changelog.md
@@ -82,6 +89,9 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+        - name: dot
+          class: graphviz
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.snippets:
       base_path: [.]
       check_paths: true
@@ -96,4 +106,5 @@ markdown_extensions:
 
 extra_javascript:
   - javascripts/mathjax.js
+  - javascripts/graphviz.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js

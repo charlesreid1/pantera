@@ -73,6 +73,14 @@ print(net.reactor.T, net.reactor.P)
 
     [:octicons-arrow-right-24: Mechanisms](mechanisms.md)
 
+-   :material-graph:{ .lg .middle } **Graphs**
+
+    ---
+
+    Reaction networks as graphs: species graphs from a mechanism, element-flux and Directed Relation Graph (DRG) graphs from a gas state, path searches, centrality, the complex graphs and deficiency of chemical reaction network theory, and Graphviz export, on NumPy alone.
+
+    [:octicons-arrow-right-24: Graphs](graphs.md)
+
 -   :material-wrench:{ .lg .middle } **Cantera Extensions**
 
     ---
@@ -152,6 +160,38 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
     Methane-oxygen in a stagnation flow onto a heated platinum foil, with Cantera's 1D flow and Deutschmann's surface mechanism, against the ignition temperatures of Deutschmann et al. (1996).
 
     [:octicons-arrow-right-24: Catalytic Ignition on Platinum](tutorials/platinum-catalytic-combustion.md)
+
+-   :material-graph:{ .lg .middle } **Mechanism Reduction with Error Propagation**
+
+    ---
+
+    The 857-species LLNL iso-octane mechanism as a directed relation graph: each species' error-propagation coefficient against the error from removing it, after Pepiot-Desjardins and Pitsch (2008).
+
+    [:octicons-arrow-right-24: Mechanism Reduction with Error Propagation](tutorials/drgep-iso-octane.md)
+
+-   :material-graph-outline:{ .lg .middle } **Low- and High-Temperature Iso-Octane Oxidation**
+
+    ---
+
+    Ignition delays of iso-octane-air at 40 bar across the negative-temperature-coefficient region, and carbon flux graphs at 700 K and 1100 K lumped onto the reaction scheme of Curran et al. (2002).
+
+    [:octicons-arrow-right-24: Low- and High-Temperature Iso-Octane Oxidation](tutorials/iso-octane-low-temperature.md)
+
+-   :material-hexagon-outline:{ .lg .middle } **Routes to the First Aromatic Ring**
+
+    ---
+
+    The sooting acetylene flame of Bastin et al. (1989) with USC Mech II: benzene and C4 radical profiles against the measurements, and the carbon routes from acetylene to the first ring, after Miller and Melius (1992).
+
+    [:octicons-arrow-right-24: Routes to the First Aromatic Ring](tutorials/aromatic-ring-formation.md)
+
+-   :material-pipe:{ .lg .middle } **Methane Steam Reforming Kinetics**
+
+    ---
+
+    The Hougen-Watson rate equations of Xu and Froment (1989) as a Cantera mechanism file with Pantera's rate type, in an isothermal packed bed against the paper's steam reforming and methanation measurements.
+
+    [:octicons-arrow-right-24: Methane Steam Reforming Kinetics](tutorials/steam-reforming-mechanism.md)
 
 </div>
 

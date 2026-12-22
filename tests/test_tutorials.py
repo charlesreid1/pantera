@@ -59,8 +59,8 @@ def test_ethylene_skeletal_mechanism(tmp_path):
     gas = tutorial.pt.Solution(str(path))
     assert (gas.n_species, gas.n_reactions) == (70, 463)
     states = tutorial.sample_states(gas, 1400.0, 1.0, 1.0, n=10)
-    relations = [tutorial.relation_matrix(gas, s) for s in states]
-    species = tutorial.skeletal_species(gas, relations, 0.16)
+    graphs = tutorial.relation_graphs(gas, states)
+    species = tutorial.skeletal_species(gas, graphs, 0.16)
     assert "C2H4" in species and len(species) < 70
 
 
@@ -105,3 +105,77 @@ def test_platinum_catalytic_combustion():
     for alpha in (0.5, 0.9):
         T, held = tutorial.ignition_temperature(gas, surf, alpha)
         assert abs(T - tutorial.FIGURE_1_DATA[alpha]) < 25.0
+
+
+def test_drgep_iso_octane(tmp_path):
+    """The LLNL iso-octane mechanism converts to 857 species, and removing a species with a larger R costs more fuel error."""
+    import pytest
+
+    tutorial = load_tutorial("drgep_iso_octane")
+    try:
+        tutorial.download(tmp_path)
+    except OSError as err:
+        pytest.skip(f"mechanism download failed: {err}")
+    path = tutorial.convert(tmp_path)
+    tutorial.pt.suppress_thermo_warnings()
+    gas = tutorial.pt.Solution(str(path))
+    assert (gas.n_species, gas.n_reactions) == (857, 6480)
+    reference = tutorial.ignite(gas, sample_every=400)
+    R_with, R_without = tutorial.coefficients(gas, reference[3])
+    assert R_with[tutorial.FUEL] == 1.0
+    assert all(R_with[s] <= R_without[s] + 1e-12 for s in gas.species_names)
+    errors = tutorial.removal_errors(path, reference[:3] + ([],), ["ch2o", "c5h10-1"], processes=1)
+    assert errors["ch2o"] > 0.1 and errors["c5h10-1"] < 1e-2
+
+
+def test_iso_octane_low_temperature(tmp_path):
+    """Stoichiometric iso-octane-air at 40 bar and 1100 K ignites within 0.1-1 ms, and at that state
+    beta-scission carries more of the iso-octyl radicals' carbon than O2 addition."""
+    import pytest
+
+    tutorial = load_tutorial("iso_octane_low_temperature")
+    try:
+        tutorial.download(tmp_path)
+    except OSError as err:
+        pytest.skip(f"mechanism download failed: {err}")
+    tutorial.pt.suppress_thermo_warnings()
+    gas = tutorial.pt.Solution(str(tutorial.convert(tmp_path)))
+    groups = tutorial.figure_2_groups(gas)
+    assert len(groups["xC8H17"]) == 4 and len(groups["iC8ket"]) == 11
+    assert 1e-4 < tutorial.ignition_delay(gas, 1100.0, 1.0) < 1e-3
+    _, net = tutorial.reactor(gas, 1100.0, 1.0)
+    net.advance(5e-5)
+    lumped = tutorial.pt.graphs.lump(tutorial.pt.graphs.flux_graph(gas, "C"), groups)
+    W = lumped.weights[lumped.index("xC8H17")]
+    assert W[lumped.index("C7 and smaller")] > W[lumped.index("xC8H17O2")]
+
+
+def test_aromatic_ring_formation(tmp_path):
+    """The patched USC Mech II files convert to 111 species and 784 reactions, the flame holds the imposed
+    temperature profile, and propargyl recombination forms more than 90% of the first rings."""
+    import pytest
+
+    tutorial = load_tutorial("aromatic_ring_formation")
+    try:
+        tutorial.download(tmp_path)
+    except OSError as err:
+        pytest.skip(f"mechanism download failed: {err}")
+    tutorial.pt.suppress_thermo_warnings()
+    gas = tutorial.pt.Solution(str(tutorial.convert(tmp_path)))
+    assert (gas.n_species, gas.n_reactions) == (111, 784)
+    f = tutorial.flame(gas)
+    assert abs(f.T.max() - 1860.0) < 1.0
+    rings = tutorial.ring_formation(gas, f)
+    formed = sum(v for v in rings.values() if v > 0)
+    propargyl = sum(v for eq, v in rings.items() if eq.startswith("2 C3H3"))
+    assert propargyl > 0.9 * formed
+
+
+def test_steam_reforming_mechanism():
+    """The Xu and Froment rate equations in a packed bed follow the paper's Figs. 2-4 at 848 K and 673 K."""
+    tutorial = load_tutorial("steam_reforming_mechanism")
+    gas = tutorial.pt.Solution(tutorial.MECHANISM)
+    assert 0.14 < tutorial.conversion(gas, 848.0, "Fig. 2", [0.4])[0] < 0.15
+    assert 0.11 < tutorial.conversion(gas, 848.0, "Fig. 3", [0.4])[0] < 0.125
+    wf, x = tutorial.np.array(tutorial.FIGURE_4[673]).T
+    assert tutorial.np.all(abs(tutorial.conversion(gas, 673.0, "Fig. 4", wf) / x - 1.0) < 0.1)

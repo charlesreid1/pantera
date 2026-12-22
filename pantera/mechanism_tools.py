@@ -48,13 +48,15 @@ def mechanism_catalog_markdown():
     return "\n".join(lines) + "\n"
 
 
-def import_chemkin(inp, thermo=None, transport=None, name=None, directory=None):
+def import_chemkin(inp, thermo=None, transport=None, name=None, directory=None, permissive=False):
     """
     Convert a Chemkin mechanism to Cantera YAML with ``ck2yaml``, write it
     to the per-user mechanism directory (``~/.pantera/mechanisms``, or
     ``$PANTERA_MECHANISM_DIR``), and add that directory to Cantera's search
     path. Pantera adds the directory on every import, so the mechanism
     loads by name, ``ct.Solution(name + '.yaml')``, in later sessions.
+    With ``permissive=True``, ck2yaml keeps the first of repeated thermo or
+    transport entries, as Chemkin does, in place of raising an error.
     Return the path of the YAML file.
     """
     directory = Path(directory or USER_MECHANISM_DIR)
@@ -63,7 +65,7 @@ def import_chemkin(inp, thermo=None, transport=None, name=None, directory=None):
     out = directory / f"{name}.yaml"
     ck2yaml.convert(input_file=str(inp), thermo_file=thermo and str(thermo),
                     transport_file=transport and str(transport), out_name=str(out),
-                    quiet=True)
+                    quiet=True, permissive=permissive)
     ct.add_directory(str(directory))
     return out
 

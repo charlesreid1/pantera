@@ -5,3 +5,5 @@
     - phase `incomplete`: 7 species, 0 reactions, elements C, H, O
     - phase `overconstrained-1`: 2 species, 0 reactions, elements C, H, O
     - phase `overconstrained-2`: 3 species, 0 reactions, elements C, H, O, N, Ar
+- `xu_froment_1989.yaml`
+    - phase `gas`: 6 species, 3 reactions, elements O, H, C, N

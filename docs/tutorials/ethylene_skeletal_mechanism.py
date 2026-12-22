@@ -137,31 +137,19 @@ def sample_states(gas, T, P_atm, phi, n=20):
     return states
 
 
-def relation_matrix(gas, state):
-    """r[A, B], the paper's Eq. (4): the share of A's production that involves B."""
-    gas.state = state
-    nu = gas.product_stoich_coeffs - gas.reactant_stoich_coeffs
-    # delta[B, i] = 1 if reaction i involves B as a reactant or product (third bodies excluded)
-    delta = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
-    contrib = np.abs(nu * gas.net_rates_of_progress)
-    total = contrib.sum(axis=1)[:, None]
-    with np.errstate(divide="ignore", invalid="ignore"):
-        return np.where(total > 0, (contrib @ delta.T) / total, 0.0)
+def relation_graphs(gas, states):
+    """The paper's r_AB, Eq. (4), at each sampled state, as pt.graphs directed relation graphs."""
+    graphs = []
+    for state in states:
+        gas.state = state
+        graphs.append(pt.graphs.drg_graph(gas))
+    return graphs
 
 
-def skeletal_species(gas, relations, eps, start=START):
+def skeletal_species(gas, graphs, eps, start=START):
     """Union over sample points of every species reachable from the starting set along edges r >= eps."""
-    keep = set()
-    for r in relations:
-        reached = set()
-        stack = [gas.species_index(s) for s in start]
-        while stack:
-            a = stack.pop()
-            if a not in reached:
-                reached.add(a)
-                stack.extend(np.flatnonzero(r[a] >= eps))
-        keep |= reached
-    return [gas.species_name(k) for k in sorted(keep)]
+    keep = set().union(*(pt.graphs.reachable(g, start, eps) for g in graphs))
+    return [name for name in gas.species_names if name in keep]
 
 
 def plot(eps_values, counts, delays, filename):
@@ -205,15 +193,15 @@ def main(work_dir="qin2000", n_T=9, plot_file=None):
         for T in REDUCE_T
         for s in sample_states(detailed, T, P, phi)
     ]
-    relations = [relation_matrix(detailed, s) for s in states]
+    graphs = relation_graphs(detailed, states)
     print(f"Sampled {len(states)} states")
 
     eps_values = np.logspace(-2, 0, 61)
-    counts = [len(skeletal_species(detailed, relations, e)) for e in eps_values]
+    counts = [len(skeletal_species(detailed, graphs, e)) for e in eps_values]
     for e, c in zip(eps_values[::6], counts[::6]):
         print(f"eps = {e:5.3f}: {c} species")
 
-    species = skeletal_species(detailed, relations, EPS)
+    species = skeletal_species(detailed, graphs, EPS)
     skeletal = pt.subset_mechanism(str(path), species)
     print(
         f"Skeletal at eps = {EPS}: {skeletal.n_species} species, {skeletal.n_reactions} reactions"
