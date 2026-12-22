@@ -44,7 +44,7 @@ pt.graphs.shortest_path(g, "O2", "H2O2")     # ['O2', 'OH', 'H2O2']
 
 ![The hydrogen-oxygen species graph drawn on a circle: H2, O2, H2O, H, HO2, OH, O, and H2O2 connected by gray lines whose width grows with the number of reactions linking each pair, the thickest between O2 and HO2, H2 and H, and OH and H2O. OH and HO2 are the largest nodes. N2 is gray and has no lines.](img/graphs-species.png)
 
-**Figure 1.** Species graph of the hydrogen-oxygen reactions of the San Diego mechanism. Line width counts the reactions linking each pair of species in either direction, and node size is betweenness centrality. N2 appears only as a third body, so it has no edges.
+**Figure 1.** Species graph of the hydrogen-oxygen reactions of the San Diego mechanism. Line width counts the reactions linking each pair of species in either direction, and node size is betweenness centrality. N2 appears only as a third body, so it has no edges. `scripts/draw_graph_figures.py` in the Pantera repository draws Figures 1 to 3 with matplotlib, from the same states as the examples.
 
 ## Flux graph
 
@@ -163,6 +163,17 @@ digraph reactions {
 }
 ```
 
-## Figures
+Graphviz draws the DOT text above as Figure 4. On this site, a code block marked `dot` holds DOT text, and the page draws the block in the browser with Graphviz compiled to WebAssembly, so building the docs needs no local Graphviz.
 
-`scripts/draw_graph_figures.py` in the Pantera repository draws the three figures on this page with matplotlib, from the same states as the examples.
+```dot
+digraph reactions {
+  "CH4" -> "CH3" [label="1.5"];
+  "CH3" -> "CH2O" [label="0.115"];
+  "CH3" -> "CO" [label="0.0358"];
+  "CH2O" -> "HCO" [label="0.716"];
+  "CH2O" -> "CO" [label="0.000399"];
+  "HCO" -> "CO" [label="0.736"];
+}
+```
+
+**Figure 4.** Graphviz drawing of the carbon flux among five species of the methane oxidation path, from `to_dot()`. Edge labels are the carbon flux in kmol/m^3/s.
