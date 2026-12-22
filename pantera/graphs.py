@@ -12,6 +12,8 @@ __all__ = [
     "Graph", "species_graph", "flux_graph", "drg_graph", "drgep_graph",
     "reachable", "strongest_paths", "widest_paths", "shortest_path",
     "degree", "pagerank", "betweenness",
+    "ComplexGraph", "complex_graph", "linkage_classes", "strong_classes", "terminal_classes",
+    "weakly_reversible", "deficiency",
 ]
 
 
@@ -212,3 +214,148 @@ def betweenness(graph):
     if n > 2:
         score /= (n - 1) * (n - 2)
     return dict(zip(graph.names, score.tolist()))
+
+
+class ComplexGraph(Graph):
+    """Graph over complexes (reaction sides); ``vectors[i]`` is complex i's stoichiometry over ``species``."""
+
+    def __init__(self, names, weights, species, vectors):
+        super().__init__(names, weights)
+        self.species = list(species)
+        self.vectors = np.asarray(vectors, dtype=float)
+
+    def __repr__(self):
+        return (f"<ComplexGraph: {len(self.names)} complexes, {int(self.weights.sum())} reactions, "
+                f"{len(self.species)} species>")
+
+
+def _side(text):
+    """``{species: coefficient}`` for one side of an equation such as ``"2 A1 + A2"``; ``"0"`` is empty."""
+    side = {}
+    for term in text.split("+"):
+        term = term.strip()
+        if term == "0":
+            continue
+        coeff, _, name = term.rpartition(" ")
+        side[name] = side.get(name, 0.0) + float(coeff or 1)
+    return side
+
+
+def complex_graph(network):
+    """
+    Complex graph (Feinberg 1987) of a Solution, or of equations such as ``"A1 + A2 <=> A3"``
+    with ``=>`` or ``<=>`` and ``"0"`` for the zero complex. Third bodies are not species here.
+    """
+    if isinstance(network, ct.Kinetics):
+        species = network.species_names
+        reactions = [(r.reactants, r.products, r.reversible) for r in network.reactions()]
+    else:
+        reactions = []
+        for eq in network:
+            left, arrow, right = eq.partition("<=>") if "<=>" in eq else eq.partition("=>")
+            reactions.append((_side(left), _side(right), arrow == "<=>"))
+        species = sorted({s for r, p, _ in reactions for s in (*r, *p)})
+    k = {s: i for i, s in enumerate(species)}
+    names, vectors, edges = [], [], []
+
+    def node(side):
+        v = np.zeros(len(species))
+        for s, c in side.items():
+            v[k[s]] = c
+        name = " + ".join((f"{c:g} " if c != 1 else "") + s for s, c in sorted(side.items(), key=lambda x: k[x[0]])) or "0"
+        if name not in names:
+            names.append(name)
+            vectors.append(v)
+        return names.index(name)
+
+    for reactants, products, reversible in reactions:
+        i, j = node(reactants), node(products)
+        edges += [(i, j), (j, i)] if reversible else [(i, j)]
+    # shortcut: dense weights, fine up to a few thousand complexes
+    W = np.zeros((len(names), len(names)))
+    for i, j in edges:
+        W[i, j] += 1
+    return ComplexGraph(names, W, species, vectors)
+
+
+def linkage_classes(graph):
+    """Connected pieces of the graph with edge directions ignored, as lists of names."""
+    linked = (graph.weights + graph.weights.T) > 0
+    unseen, classes = set(range(len(graph.names))), []
+    while unseen:
+        stack, piece = [min(unseen)], set()
+        while stack:
+            a = stack.pop()
+            if a not in piece:
+                piece.add(a)
+                stack.extend(np.flatnonzero(linked[a]))
+        unseen -= piece
+        classes.append([graph.names[a] for a in sorted(piece)])
+    return classes
+
+
+def strong_classes(graph):
+    """Strongly connected components (Kosaraju), as lists of names."""
+    adjacent = graph.weights > 0
+    n, order, seen = len(graph.names), [], set()
+    for start in range(n):
+        if start in seen:
+            continue
+        seen.add(start)
+        stack = [(start, iter(np.flatnonzero(adjacent[start])))]
+        while stack:
+            a, children = stack[-1]
+            b = next((b for b in children if b not in seen), None)
+            if b is None:
+                order.append(a)
+                stack.pop()
+            else:
+                seen.add(b)
+                stack.append((b, iter(np.flatnonzero(adjacent[b]))))
+    assigned, classes = set(), []
+    for start in reversed(order):
+        if start in assigned:
+            continue
+        stack, piece = [start], set()
+        while stack:
+            a = stack.pop()
+            if a not in assigned:
+                assigned.add(a)
+                piece.add(a)
+                stack.extend(np.flatnonzero(adjacent[:, a]))
+        classes.append([graph.names[a] for a in sorted(piece)])
+    return classes
+
+
+def terminal_classes(graph):
+    """Strong classes with no edge leaving the class."""
+    terminal = []
+    for c in strong_classes(graph):
+        idx = [graph.index(n) for n in c]
+        outside = np.delete(graph.weights[idx], idx, axis=1)
+        if not outside.any():
+            terminal.append(c)
+    return terminal
+
+
+def weakly_reversible(graph):
+    """True when every linkage class is a strong class (Feinberg 1987, Section 2.8)."""
+    return len(strong_classes(graph)) == len(linkage_classes(graph))
+
+
+def deficiency(graph):
+    """
+    Deficiency n - l - s of a ComplexGraph, and the deficiency of each linkage class
+    (Feinberg 1987, Eqs. 2.12 and 2.16), in the order of linkage_classes().
+    """
+
+    def rank(idx):
+        idx = set(idx)
+        rows = [graph.vectors[j] - graph.vectors[i] for i, j in np.argwhere(graph.weights > 0)
+                if i in idx and j in idx]
+        return int(np.linalg.matrix_rank(np.array(rows))) if rows else 0
+
+    classes = [[graph.index(n) for n in c] for c in linkage_classes(graph)]
+    total = len(graph.names) - len(classes) - rank(range(len(graph.names)))
+    return total, [len(c) - 1 - rank(c) for c in classes]
+

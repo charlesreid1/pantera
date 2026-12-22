@@ -81,3 +81,53 @@ def test_interaction_coefficients():
     a, b = gas.species_index("A"), gas.species_index("B")
     assert drg.weights[a, b] == pytest.approx(w2 / (w1 + w2))
     assert drgep.weights[a, b] == pytest.approx(w2 / max(w1, w2))
+
+
+# Feinberg (1987) Section 2 and 6 networks: (equations, n, l, s, deficiency, linkage-class deficiencies, weakly reversible, t)
+FEINBERG = {
+    "2.1": (["A1 + A2 <=> A3", "A3 => A4 + A5", "A4 + A5 <=> A6", "2 A1 => A2 + A7", "A2 + A7 <=> A8", "A8 => 2 A1"],
+            7, 2, 5, 0, [0, 0], False, None),
+    "2.6": (["A1 <=> 2 A2", "2 A2 <=> A3", "2 A3 <=> A4", "A1 + A2 <=> A5"], 7, 3, 4, 0, None, True, None),
+    "2.7": (["A1 <=> A2 + A3", "A4 => A1", "A4 => A2 + A3"], 3, 1, 2, 0, None, False, None),
+    "2.8": (["A1 <=> 2 A2", "2 A2 => A4", "A4 <=> A5 + A6", "2 A2 <=> A3", "2 A1 => A7"], 7, 2, 5, 0, None, False, None),
+    "2.13": (["A1 <=> A2", "A2 <=> A3", "A1 + A2 <=> 2 A3"], 5, 2, 2, 1, [0, 0], True, None),
+    "2.14": (["2 A1 <=> A3", "A3 <=> 2 A2", "A3 <=> A1 + A2"], 4, 1, 2, 1, None, True, None),
+    "2.15": (["3 A1 => A1 + 2 A2", "A1 + 2 A2 => 3 A2", "3 A2 => 2 A1 + A2", "2 A1 + A2 => 3 A1"], 4, 1, 1, 2, None, True, None),
+    "2.17": (["A3 + A4 <=> A1", "A1 => A2", "A3 + A4 => A2", "A1 + A2 => A5"], None, None, None, None, None, False, None),
+    "2.18": (["A3 + A4 <=> A1", "A2 => A1", "A3 + A4 => A2", "A1 + A2 <=> A5"], None, None, None, None, None, True, None),
+    "2.19": (["A1 <=> A2 + A3", "A2 + A3 => A4", "A4 => A5", "A5 <=> 2 A6", "2 A6 => A4", "A4 + A5 => A7"],
+             None, 2, None, None, None, False, 2),
+    "2.21": (["A1 => A3 + A4", "A3 + A4 <=> A5", "A1 <=> 2 A2", "2 A2 => A6", "A6 <=> 2 A7", "A6 => A8", "A8 => 2 A7"],
+             None, 1, None, None, None, False, 2),
+    "6.15": (["0 <=> A1", "A1 <=> 2 A1", "A1 + A2 <=> 2 A3", "2 A3 <=> A4", "A4 <=> 2 A5", "A4 <=> A3 + A5",
+              "A2 + A3 <=> A6", "A2 + A3 <=> A7", "A6 <=> A7"], 11, 3, 6, 2, [1, 1, 0], True, 3),
+    "6.17": (["A1 + A2 => 2 A1", "A1 + A2 => 2 A2"], 3, 1, 1, 1, [1], False, 2),
+}
+
+
+@pytest.mark.parametrize("label", FEINBERG)
+def test_feinberg_networks(label):
+    equations, n, l, s, delta, deltas, wr, t = FEINBERG[label]
+    g = pt.graphs.complex_graph(equations)
+    classes = pt.graphs.linkage_classes(g)
+    total, per_class = pt.graphs.deficiency(g)
+    rank = len(g.names) - len(classes) - total
+    for expected, got in [(n, len(g.names)), (l, len(classes)), (s, rank), (delta, total), (deltas, per_class),
+                          (t, len(pt.graphs.terminal_classes(g)))]:
+        assert expected is None or got == expected
+    assert pt.graphs.weakly_reversible(g) == wr
+
+
+def test_strong_classes_2_19():
+    g = pt.graphs.complex_graph(FEINBERG["2.19"][0])
+    classes = sorted(sorted(c) for c in pt.graphs.strong_classes(g))
+    assert classes == sorted(sorted(c) for c in [["A1", "A2 + A3"], ["A4", "A5", "2 A6"], ["A4 + A5"], ["A7"]])
+    assert sorted(sorted(c) for c in pt.graphs.terminal_classes(g)) == [["2 A6", "A4", "A5"], ["A7"]]
+
+
+def test_complex_graph_from_solution():
+    gas = pt.subset_mechanism("SanDiego.yaml", H2_O2)
+    g = pt.graphs.complex_graph(gas)
+    assert "2 OH" in g.names and "O2 + H" in g.names and "M" not in g.species
+    assert len(g.names) == 31 and len(pt.graphs.linkage_classes(g)) == 12
+    assert pt.graphs.deficiency(g) == (13, [0] * 12) and pt.graphs.weakly_reversible(g)

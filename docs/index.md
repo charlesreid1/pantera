@@ -77,7 +77,7 @@ print(net.reactor.T, net.reactor.P)
 
     ---
 
-    Reaction networks as graphs: species graphs from a mechanism, element-flux and Directed Relation Graph (DRG) graphs from a gas state, path searches, centrality, and Graphviz export, on NumPy alone.
+    Reaction networks as graphs: species graphs from a mechanism, element-flux and Directed Relation Graph (DRG) graphs from a gas state, path searches, centrality, the complex graphs and deficiency of chemical reaction network theory, and Graphviz export, on NumPy alone.
 
     [:octicons-arrow-right-24: Graphs](graphs.md)
 

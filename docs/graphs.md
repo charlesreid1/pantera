@@ -102,6 +102,33 @@ DRGEP keeps fewer species at the same threshold, because a weak edge anywhere on
 
 **Figure 3.** DRGEP coefficients \(R\) from CH4 and O2 at the 1600 K state. The DRGEP selection keeps the 16 species above the dashed line at a threshold of 0.1. The DRG search at the same threshold keeps 20 species: the 19 orange bars, among them C2H3, CH2CHO, and CH2CO with \(R\) below the threshold, plus C2H2, whose coefficient falls outside the 24 species shown.
 
+## Complex graphs and deficiency
+
+Chemical reaction network theory, developed by Horn, Jackson, and Feinberg in chemical engineering, reads a mechanism's structure alone, with no rate constants, and proves what steady states the mechanism can have. Its graph has a node for each complex, the species on one side of a reaction, such as `A1 + A2`, and an edge for each reaction. The terms below follow Section 2 of M. Feinberg, "Chemical reaction network structure and the stability of complex isothermal reactors - I. The deficiency zero and deficiency one theorems," *Chemical Engineering Science* 42:2229-2268, 1987:
+
+- **Linkage classes:** the connected pieces of the graph, with arrow directions ignored; \(l\) counts the linkage classes.
+- **Rank:** \(s\), the number of linearly independent reaction vectors, each reaction vector being the product complex minus the reactant complex.
+- **Deficiency:** \(\delta = n - l - s\), with \(n\) the number of complexes, never negative. Each linkage class has its own deficiency, computed the same way within the class.
+- **Weak reversibility:** whenever arrows lead from one complex to another, arrows also lead back.
+- **Strong and terminal strong linkage classes:** a strong linkage class is a set of complexes that can all reach one another along the arrows, and a terminal one has no arrow leading out; \(t\) counts the terminal ones.
+
+`pt.graphs.complex_graph()` builds the graph from a Cantera `Solution` or from equations written with `=>` or `<=>`, with `"0"` for the zero complex of a feed or outflow. Third bodies are not species in this graph. Feinberg's network (2.1):
+
+```python
+g = pt.graphs.complex_graph(["A1 + A2 <=> A3", "A3 => A4 + A5", "A4 + A5 <=> A6",
+                             "2 A1 => A2 + A7", "A2 + A7 <=> A8", "A8 => 2 A1"])
+g                                   # <ComplexGraph: 7 complexes, 9 reactions, 8 species>
+pt.graphs.linkage_classes(g)        # [['A1 + A2', 'A3', 'A4 + A5', 'A6'], ['2 A1', 'A2 + A7', 'A8']]
+pt.graphs.deficiency(g)             # (0, [0, 0])
+pt.graphs.weakly_reversible(g)      # False
+pt.graphs.terminal_classes(g)       # [['2 A1', 'A2 + A7', 'A8'], ['A4 + A5', 'A6']]
+```
+
+`deficiency()` returns the network's deficiency and the deficiency of each linkage class, in the order `linkage_classes()` lists them. These counts are the hypotheses of Feinberg's two theorems:
+
+- **Deficiency Zero Theorem:** for a network of deficiency zero that is not weakly reversible, no kinetics at all admits a steady state with every species present. For network (2.1) above, the theorem rules out such a steady state for any rate constants. For a weakly reversible network of deficiency zero with mass action kinetics, each set of compositions reachable from one another under the stoichiometry holds exactly one such steady state, and that steady state is asymptotically stable.
+- **Deficiency One Theorem:** when each linkage class has deficiency at most one, the linkage class deficiencies add up to the network's deficiency, and each linkage class holds a single terminal strong linkage class (\(t = l\)), mass action kinetics admits at most one steady state with every species present in each such set of compositions, and exactly one when the network is weakly reversible.
+
 ## Centrality
 
 Centrality measures rank species by their place in the network:
