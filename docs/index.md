@@ -169,6 +169,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Mechanism Reduction with Error Propagation](tutorials/drgep-iso-octane.md)
 
+-   :material-graph-outline:{ .lg .middle } **Low- and High-Temperature Iso-Octane Oxidation**
+
+    ---
+
+    Ignition delays of iso-octane-air at 40 bar across the negative-temperature-coefficient region, and carbon flux graphs at 700 K and 1100 K lumped onto the reaction scheme of Curran et al. (2002).
+
+    [:octicons-arrow-right-24: Low- and High-Temperature Iso-Octane Oxidation](tutorials/iso-octane-low-temperature.md)
+
 </div>
 
 ## API Reference

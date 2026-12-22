@@ -126,3 +126,25 @@ def test_drgep_iso_octane(tmp_path):
     assert all(R_with[s] <= R_without[s] + 1e-12 for s in gas.species_names)
     errors = tutorial.removal_errors(path, reference[:3] + ([],), ["ch2o", "c5h10-1"], processes=1)
     assert errors["ch2o"] > 0.1 and errors["c5h10-1"] < 1e-2
+
+
+def test_iso_octane_low_temperature(tmp_path):
+    """Stoichiometric iso-octane-air at 40 bar and 1100 K ignites within 0.1-1 ms, and at that state
+    beta-scission carries more of the iso-octyl radicals' carbon than O2 addition."""
+    import pytest
+
+    tutorial = load_tutorial("iso_octane_low_temperature")
+    try:
+        tutorial.download(tmp_path)
+    except OSError as err:
+        pytest.skip(f"mechanism download failed: {err}")
+    tutorial.pt.suppress_thermo_warnings()
+    gas = tutorial.pt.Solution(str(tutorial.convert(tmp_path)))
+    groups = tutorial.figure_2_groups(gas)
+    assert len(groups["xC8H17"]) == 4 and len(groups["iC8ket"]) == 11
+    assert 1e-4 < tutorial.ignition_delay(gas, 1100.0, 1.0) < 1e-3
+    _, net = tutorial.reactor(gas, 1100.0, 1.0)
+    net.advance(5e-5)
+    lumped = tutorial.pt.graphs.lump(tutorial.pt.graphs.flux_graph(gas, "C"), groups)
+    W = lumped.weights[lumped.index("xC8H17")]
+    assert W[lumped.index("C7 and smaller")] > W[lumped.index("xC8H17O2")]
