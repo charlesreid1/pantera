@@ -169,3 +169,13 @@ def test_aromatic_ring_formation(tmp_path):
     formed = sum(v for v in rings.values() if v > 0)
     propargyl = sum(v for eq, v in rings.items() if eq.startswith("2 C3H3"))
     assert propargyl > 0.9 * formed
+
+
+def test_steam_reforming_mechanism():
+    """The Xu and Froment rate equations in a packed bed follow the paper's Figs. 2-4 at 848 K and 673 K."""
+    tutorial = load_tutorial("steam_reforming_mechanism")
+    gas = tutorial.pt.Solution(tutorial.MECHANISM)
+    assert 0.14 < tutorial.conversion(gas, 848.0, "Fig. 2", [0.4])[0] < 0.15
+    assert 0.11 < tutorial.conversion(gas, 848.0, "Fig. 3", [0.4])[0] < 0.125
+    wf, x = tutorial.np.array(tutorial.FIGURE_4[673]).T
+    assert tutorial.np.all(abs(tutorial.conversion(gas, 673.0, "Fig. 4", wf) / x - 1.0) < 0.1)

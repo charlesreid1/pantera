@@ -185,6 +185,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Routes to the First Aromatic Ring](tutorials/aromatic-ring-formation.md)
 
+-   :material-pipe:{ .lg .middle } **Methane Steam Reforming Kinetics**
+
+    ---
+
+    The Hougen-Watson rate equations of Xu and Froment (1989) as a Cantera mechanism file with Pantera's rate type, in an isothermal packed bed against the paper's steam reforming and methanation measurements.
+
+    [:octicons-arrow-right-24: Methane Steam Reforming Kinetics](tutorials/steam-reforming-mechanism.md)
+
 </div>
 
 ## API Reference

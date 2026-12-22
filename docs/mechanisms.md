@@ -22,6 +22,18 @@ import pantera as pt
 g = pt.Solution('equilibrium.yaml', 'incomplete')
 ```
 
+### `xu_froment_1989.yaml`
+
+The intrinsic kinetics of methane steam reforming, water-gas shift, and methanation over a Ni/MgAl2O4 catalyst, from J. Xu and G. F. Froment, "Methane steam reforming, methanation and water-gas shift: I. Intrinsic kinetics," *AIChE Journal* 35:88-96, 1989. The three reactions use Pantera's `Hougen-Watson` rate type from `pantera.rates`, which the file loads through its `extensions` section. Rates are per kg of catalyst; the [Methane Steam Reforming Kinetics](tutorials/steam-reforming-mechanism.md) tutorial builds the file and runs it in a packed bed:
+
+```python
+import pantera as pt
+
+g = pt.Solution('xu_froment_1989.yaml')
+g.TPX = 823.0, 10e5, 'CH4:1, H2O:3, H2:1.25'
+print(g.net_rates_of_progress)   # kmol per kg of catalyst per second
+```
+
 ## Importing a Chemkin mechanism
 
 Chemkin is the older text format that most published combustion mechanisms still ship in: a mechanism file with the reactions, plus thermodynamic and transport data files. `pt.import_chemkin()` converts the three files with Cantera's `ck2yaml` converter and writes the YAML file to the per-user mechanism directory, `~/.pantera/mechanisms`:
