@@ -1,0 +1,55 @@
+description: |-
+  Methane steam reforming, water-gas shift, and methanation over Ni/MgAl2O4,
+  after J. Xu and G. F. Froment, "Methane steam reforming, methanation and
+  water-gas shift: I. Intrinsic kinetics," AIChE Journal 35:88-96, 1989.
+  Rate equations: the paper's Eqs. 3. Pre-exponential factors: Table 6, divided
+  by 3600 s/h. Activation energies and adsorption enthalpies: Table 5.
+
+  Rates are per kg of catalyst, kmol/(kg_cat s), with partial pressures in bar.
+  Cantera reads them as kmol/(m^3 s), so 1 m^3 of reactor volume holds 1 kg of
+  catalyst. The rates are for the paper's reference catalyst activity; fresh
+  catalyst is 2.246 times as active. Every rate grows without bound as the
+  hydrogen partial pressure goes to 0, so feeds need some hydrogen.
+
+  Species and thermo: GRI-Mech 3.0, from the gri30.yaml file shipped with Cantera.
+
+extensions:
+- type: python
+  name: pantera.rates
+
+phases:
+- name: gas
+  thermo: ideal-gas
+  elements: [O, H, C, N]
+  species: [{gri30.yaml/species: [CH4, H2O, CO, CO2, H2, N2]}]
+  kinetics: gas
+  state: {T: 823.0, P: 10 bar, X: {CH4: 1.0, H2O: 3.0, H2: 1.25}}
+
+adsorption: &adsorption
+- {species: {CO: 1}, A: 8.23e-05, dH: -70.65 kJ/mol}
+- {species: {H2: 1}, A: 6.12e-09, dH: -82.90 kJ/mol}
+- {species: {CH4: 1}, A: 6.65e-04, dH: -38.28 kJ/mol}
+- {species: {H2O: 1, H2: -1}, A: 1.77e+05, dH: 88.68 kJ/mol}
+
+reactions:
+- equation: CH4 + H2O => CO + 3 H2  # Reaction I
+  type: Hougen-Watson
+  rate-constant: {A: 1.1736e+12, Ea: 240.1 kJ/mol}
+  kinetic-orders: {CH4: 1, H2O: 1, H2: -2.5}
+  adsorption: *adsorption
+  denominator-power: 2
+  orders: {CH4: 0, H2O: 0}
+- equation: CO + H2O => CO2 + H2  # Reaction II
+  type: Hougen-Watson
+  rate-constant: {A: 543.06, Ea: 67.13 kJ/mol}
+  kinetic-orders: {CO: 1, H2O: 1, H2: -1}
+  adsorption: *adsorption
+  denominator-power: 2
+  orders: {CO: 0, H2O: 0}
+- equation: CH4 + 2 H2O => CO2 + 4 H2  # Reaction III
+  type: Hougen-Watson
+  rate-constant: {A: 2.8333e+11, Ea: 243.9 kJ/mol}
+  kinetic-orders: {CH4: 1, H2O: 2, H2: -3.5}
+  adsorption: *adsorption
+  denominator-power: 2
+  orders: {CH4: 0, H2O: 0}

@@ -50,6 +50,7 @@ nav:
       - Reactor Networks: api/reactor-networks.md
       - Mechanisms: api/mechanisms.md
       - Graphs: api/graphs.md
+      - Rates: api/rates.md
       - Cantera Extensions: api/cantera-extensions.md
       - Exceptions: api/exceptions.md
   - Changelog: changelog.md

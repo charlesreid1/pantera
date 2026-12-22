@@ -1,0 +1,3 @@
+# Rates API
+
+::: pantera.rates
