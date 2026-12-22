@@ -145,6 +145,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Oxidative Coupling of Methane](tutorials/oxidative-coupling-of-methane.md)
 
+-   :material-fire-circle:{ .lg .middle } **Catalytic Ignition on Platinum**
+
+    ---
+
+    Methane-oxygen in a stagnation flow onto a heated platinum foil, with Cantera's 1D flow and Deutschmann's surface mechanism, against the ignition temperatures of Deutschmann et al. (1996).
+
+    [:octicons-arrow-right-24: Catalytic Ignition on Platinum](tutorials/platinum-catalytic-combustion.md)
+
 </div>
 
 ## API Reference

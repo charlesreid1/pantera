@@ -95,3 +95,13 @@ def test_oxidative_coupling_of_methane():
     perf = tutorial.performance(kinetics, result["C0"], result["outlet"][-1])
     assert 7.0 < perf["X_CH4"] < 9.5
     assert 25.0 < perf["X_O2"] < 38.0
+
+
+def test_platinum_catalytic_combustion():
+    """A lean and a rich CH4/O2 feed ignite on the Pt foil within 25 K of the paper's experiments."""
+    tutorial = load_tutorial("platinum_catalytic_combustion")
+    gas, surf = tutorial.phases()
+    assert (surf.n_species, surf.n_reactions) == (11, 24)
+    for alpha in (0.5, 0.9):
+        T, held = tutorial.ignition_temperature(gas, surf, alpha)
+        assert abs(T - tutorial.FIGURE_1_DATA[alpha]) < 25.0
