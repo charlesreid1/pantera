@@ -59,8 +59,8 @@ def test_ethylene_skeletal_mechanism(tmp_path):
     gas = tutorial.pt.Solution(str(path))
     assert (gas.n_species, gas.n_reactions) == (70, 463)
     states = tutorial.sample_states(gas, 1400.0, 1.0, 1.0, n=10)
-    relations = [tutorial.relation_matrix(gas, s) for s in states]
-    species = tutorial.skeletal_species(gas, relations, 0.16)
+    graphs = tutorial.relation_graphs(gas, states)
+    species = tutorial.skeletal_species(gas, graphs, 0.16)
     assert "C2H4" in species and len(species) < 70
 
 
