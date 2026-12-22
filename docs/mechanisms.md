@@ -36,6 +36,8 @@ g = pt.Solution('mymech.yaml')   # works in this session and every later session
 
 Pantera adds the per-user directory to Cantera's search path on import, so a converted mechanism loads by name in every later session. Set the environment variable `PANTERA_MECHANISM_DIR` to use a different directory. `name` defaults to the mechanism file's name without its extension.
 
+Some published files list a species twice in the thermodynamic or transport data. Chemkin keeps the first entry, and `ck2yaml` stops with an error. `permissive=True` makes `ck2yaml` keep the first entry, as Chemkin does.
+
 ## Species subsets
 
 `pt.subset_mechanism(mechanism, species)` returns a `cantera.Solution` holding only the listed species, plus the reactions whose reactants, products, and explicit third body (such as the `N2` in `H + O2 + N2 <=> HO2 + N2`) are all in the list. A hydrogen-oxygen study, for example, runs on a 10-species slice of the 50-species San Diego mechanism:
