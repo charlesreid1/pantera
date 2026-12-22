@@ -6,5 +6,6 @@ These pages are generated from the docstrings in the `pantera` source. Every nam
 - [Reactors](reactors.md): `PanteraReactor`, piston-cylinder reactors including `CompressionPC`, `AutoignitionReactor`.
 - [Reactor Networks](reactor-networks.md): `PanteraReactorNet`, `SingleReactorNet`, `PistonCylinderNet`, and `StirredReactorNet`.
 - [Mechanisms](mechanisms.md): `list_mechanisms()`, `import_chemkin()`, and `subset_mechanism()`.
+- [Graphs](graphs.md): the `pantera.graphs` module, imported as `pt.graphs` rather than at the top level: `Graph`, `species_graph()`, `flux_graph()`, `drg_graph()`, path searches, and centrality.
 - [Cantera Extensions](cantera-extensions.md): `adiabatic_flame_temperature()`, `set_state()`, and the species fraction helpers on `cantera.Solution`.
 - [Exceptions](exceptions.md): `PanteraException`.

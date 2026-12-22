@@ -29,6 +29,7 @@ nav:
       - Reactors: reactors.md
       - Reactor Networks: reactor-networks.md
       - Mechanisms: mechanisms.md
+      - Graphs: graphs.md
       - Cantera Extensions: cantera-extensions.md
   - Tutorials:
       - Stirred Reactor Blowout Curve: tutorials/stirred-reactor-blowout.md
@@ -45,6 +46,7 @@ nav:
       - Reactors: api/reactors.md
       - Reactor Networks: api/reactor-networks.md
       - Mechanisms: api/mechanisms.md
+      - Graphs: api/graphs.md
       - Cantera Extensions: api/cantera-extensions.md
       - Exceptions: api/exceptions.md
   - Changelog: changelog.md

@@ -33,7 +33,7 @@ class Graph:
 
     def edges(self, threshold=0.0):
         """List of ``(source, target, weight)`` for every edge with weight above ``threshold``."""
-        return [(self.names[i], self.names[j], self.weights[i, j])
+        return [(self.names[i], self.names[j], float(self.weights[i, j]))
                 for i, j in np.argwhere(self.weights > threshold)]
 
     def subgraph(self, names):
@@ -126,7 +126,7 @@ def strongest_paths(graph, sources):
             strength = -neg * graph.weights[a, b]
             if strength > best[b]:
                 heapq.heappush(heap, (-strength, b))
-    return dict(zip(graph.names, best))
+    return dict(zip(graph.names, best.tolist()))
 
 
 def shortest_path(graph, source, target):
@@ -164,7 +164,7 @@ def pagerank(graph, damping=0.85, tol=1e-10):
     while True:
         p_next = (1 - damping) / n + damping * (p @ M)
         if np.abs(p_next - p).sum() < tol:
-            return dict(zip(graph.names, p_next))
+            return dict(zip(graph.names, p_next.tolist()))
         p = p_next
 
 
@@ -195,4 +195,4 @@ def betweenness(graph):
                 score[b] += dep[b]
     if n > 2:
         score /= (n - 1) * (n - 2)
-    return dict(zip(graph.names, score))
+    return dict(zip(graph.names, score.tolist()))

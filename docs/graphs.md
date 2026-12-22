@@ -1,0 +1,117 @@
+# Graphs
+
+`pt.graphs` treats a reaction mechanism as a network of species and analyzes it with graph methods: which species connect to which, where an element flows, which species a target depends on, and which species sit at the center of the network. The module needs only NumPy, which Cantera already requires.
+
+## Graph objects
+
+A `pt.graphs.Graph` holds a list of species names and a square NumPy array of edge weights: `weights[i, j]` is the edge from species `i` to species `j`, and 0 means no edge. Every function below that builds a graph returns a `Graph`, and every search takes one:
+
+- `graph.index(name)`: the row of a species.
+- `graph.edges(threshold=0)`: a list of `(source, target, weight)` for every edge above the threshold.
+- `graph.subgraph(names)`: the graph restricted to some species.
+- `graph.to_dot(threshold=0)`: Graphviz DOT text.
+
+A `Graph` can also be built by hand, from any names and any square array:
+
+```python
+import numpy as np
+import pantera as pt
+
+W = np.zeros((3, 3))
+W[0, 1], W[1, 2] = 0.5, 0.8
+g = pt.graphs.Graph(["A", "B", "C"], W)
+g.edges()          # [('A', 'B', 0.5), ('B', 'C', 0.8)]
+```
+
+## Species graph
+
+`pt.graphs.species_graph(gas)` builds the network from the mechanism alone, with no gas state: an edge runs from \(A\) to \(B\) for each reaction with \(A\) as a reactant and \(B\) as a product, and from \(B\) to \(A\) as well when the reaction is reversible. The weight counts the reactions behind the edge. Third bodies are not species in this graph, so a diluent that only appears as a third body has no edges:
+
+```python
+gas = pt.subset_mechanism("SanDiego.yaml", ["H2", "O2", "H2O", "H", "O", "OH", "HO2", "H2O2", "N2"])
+g = pt.graphs.species_graph(gas)
+g                                            # <Graph: 9 species, 42 edges>
+pt.graphs.degree(g)["N2"]                    # (0, 0)
+pt.graphs.shortest_path(g, "O2", "H2O2")     # ['O2', 'OH', 'H2O2']
+```
+
+`degree()` returns the number of edges into and out of each species, and `shortest_path()` finds the path with the fewest edges by breadth-first search.
+
+## Flux graph
+
+`pt.graphs.flux_graph(gas, element)` weights each edge by the net flux of one element between two species at the gas's current state, in kmol of the element per m³ per second. The fluxes come from Cantera's `ReactionPathDiagram`, and only species that contain the element appear. Here methane burns in air at constant pressure from 1500 K, and the graph is taken when the gas reaches 1600 K:
+
+```python
+gas = pt.Solution("gri30.yaml")
+gas.TPX = 1500.0, pt.one_atm, "CH4:1, O2:2, N2:7.52"
+reactor = pt.IdealGasConstPressureReactor(gas, clone=False)
+net = pt.ReactorNet([reactor])
+while reactor.T < 1600.0:
+    net.step()
+
+flux = pt.graphs.flux_graph(gas, "C")
+flux                                                  # <Graph: 34 species, 141 edges>
+sorted(flux.edges(), key=lambda e: -e[2])[:5]
+```
+
+The five largest carbon fluxes trace the main oxidation path, CH4 to CH3 to CH3O to CH2O to HCO to CO:
+
+- **CH4 -> CH3:** 1.5
+- **HCO -> CO:** 0.736
+- **CH2O -> HCO:** 0.716
+- **CH3 -> CH3O:** 0.698
+- **CH3O -> CH2O:** 0.682
+
+## Directed relation graphs
+
+`pt.graphs.drg_graph(gas)` builds the directed relation graph (DRG) of Lu and Law (2005) at the gas's current state. The weight \(r_{AB}\) is the share of species \(A\)'s production and consumption that runs through reactions involving species \(B\), between 0 and 1. A species that \(A\) depends on strongly has a large \(r_{AB}\).
+
+Two searches on a DRG pick the species a set of targets depends on:
+
+- `pt.graphs.reachable(graph, sources, threshold)` keeps every species reachable from the sources along edges with \(r_{AB} \geq\) `threshold`. This search is the DRG reduction method.
+- `pt.graphs.strongest_paths(graph, sources)` gives each species the largest product of edge weights along any path from the sources, by a Dijkstra-style search. With DRG weights this product is the DRG with error propagation (DRGEP) coefficient of Pepiot-Desjardins and Pitsch (2008), and keeping species whose coefficient passes a threshold is the DRGEP reduction method.
+
+At the 1600 K state above, with methane and oxygen as the targets:
+
+```python
+drg = pt.graphs.drg_graph(gas)
+len(pt.graphs.reachable(drg, ["CH4", "O2"], 0.1))     # 20
+coefficients = pt.graphs.strongest_paths(drg, ["CH4", "O2"])
+sum(c >= 0.1 for c in coefficients.values())          # 14
+```
+
+DRGEP keeps fewer species at the same threshold: a weak edge deep in a path lowers the product for every species beyond that edge, while the DRG search only checks each edge on its own. The [Skeletal Mechanism by Directed Relation Graph](tutorials/ethylene-skeletal-mechanism.md) tutorial runs the DRG reduction over many states with these two functions.
+
+## Centrality
+
+Centrality measures rank species by their place in the network:
+
+- `pt.graphs.degree(graph)`: edges in and out of each species.
+- `pt.graphs.pagerank(graph)`: the PageRank of each species along weighted edges, by power iteration. In a flux graph, PageRank is highest where the element collects.
+- `pt.graphs.betweenness(graph)`: the share of fewest-edge paths between other pairs of species that pass through each species (Brandes 2001), unweighted.
+
+In the carbon flux graph, PageRank ranks CO2 first and CO second, the end of the oxidation path. In the hydrogen-oxygen species graph, OH and HO2 tie for the highest betweenness:
+
+```python
+pagerank = pt.graphs.pagerank(flux)
+sorted(pagerank, key=pagerank.get, reverse=True)[:2]   # ['CO2', 'CO']
+```
+
+## Export to Graphviz
+
+`graph.to_dot(threshold)` writes the graph as Graphviz DOT text, with each edge labeled by its weight. Graphviz's `dot` program draws the file: `dot -Tsvg carbon.dot -o carbon.svg`. The carbon flux among five species of the main path:
+
+```python
+print(flux.subgraph(["CH4", "CH3", "CH2O", "HCO", "CO"]).to_dot(threshold=1e-6))
+```
+
+```text
+digraph reactions {
+  "CH4" -> "CH3" [label="1.5"];
+  "CH3" -> "CH2O" [label="0.115"];
+  "CH3" -> "CO" [label="0.0358"];
+  "CH2O" -> "HCO" [label="0.716"];
+  "CH2O" -> "CO" [label="0.000399"];
+  "HCO" -> "CO" [label="0.736"];
+}
+```
