@@ -73,6 +73,14 @@ print(net.reactor.T, net.reactor.P)
 
     [:octicons-arrow-right-24: Mechanisms](mechanisms.md)
 
+-   :material-graph:{ .lg .middle } **Graphs**
+
+    ---
+
+    Reaction networks as graphs: species graphs from a mechanism, element-flux and Directed Relation Graph (DRG) graphs from a gas state, path searches, centrality, and Graphviz export, on NumPy alone.
+
+    [:octicons-arrow-right-24: Graphs](graphs.md)
+
 -   :material-wrench:{ .lg .middle } **Cantera Extensions**
 
     ---
