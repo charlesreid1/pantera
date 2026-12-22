@@ -105,3 +105,24 @@ def test_platinum_catalytic_combustion():
     for alpha in (0.5, 0.9):
         T, held = tutorial.ignition_temperature(gas, surf, alpha)
         assert abs(T - tutorial.FIGURE_1_DATA[alpha]) < 25.0
+
+
+def test_drgep_iso_octane(tmp_path):
+    """The LLNL iso-octane mechanism converts to 857 species, and removing a species with a larger R costs more fuel error."""
+    import pytest
+
+    tutorial = load_tutorial("drgep_iso_octane")
+    try:
+        tutorial.download(tmp_path)
+    except OSError as err:
+        pytest.skip(f"mechanism download failed: {err}")
+    path = tutorial.convert(tmp_path)
+    tutorial.pt.suppress_thermo_warnings()
+    gas = tutorial.pt.Solution(str(path))
+    assert (gas.n_species, gas.n_reactions) == (857, 6480)
+    reference = tutorial.ignite(gas, sample_every=400)
+    R_with, R_without = tutorial.coefficients(gas, reference[3])
+    assert R_with[tutorial.FUEL] == 1.0
+    assert all(R_with[s] <= R_without[s] + 1e-12 for s in gas.species_names)
+    errors = tutorial.removal_errors(path, reference[:3] + ([],), ["ch2o", "c5h10-1"], processes=1)
+    assert errors["ch2o"] > 0.1 and errors["c5h10-1"] < 1e-2

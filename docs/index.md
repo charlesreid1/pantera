@@ -153,6 +153,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Catalytic Ignition on Platinum](tutorials/platinum-catalytic-combustion.md)
 
+-   :material-graph:{ .lg .middle } **Mechanism Reduction with Error Propagation**
+
+    ---
+
+    The 857-species LLNL iso-octane mechanism as a directed relation graph: each species' error-propagation coefficient against the error from removing it, after Pepiot-Desjardins and Pitsch (2008).
+
+    [:octicons-arrow-right-24: Mechanism Reduction with Error Propagation](tutorials/drgep-iso-octane.md)
+
 </div>
 
 ## API Reference
