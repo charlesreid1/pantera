@@ -37,6 +37,10 @@ pt.graphs.shortest_path(g, "O2", "H2O2")     # ['O2', 'OH', 'H2O2']
 
 `degree()` returns the number of edges into and out of each species, and `shortest_path()` finds the path with the fewest edges by breadth-first search.
 
+![The hydrogen-oxygen species graph drawn on a circle: H2, O2, H2O, H, HO2, OH, O, and H2O2 connected by gray lines whose width grows with the number of reactions linking each pair, the thickest between O2 and HO2, H2 and H, and OH and H2O. OH and HO2 are the largest nodes. N2 is gray and has no lines.](img/graphs-species.png)
+
+**Figure 1.** Species graph of the hydrogen-oxygen reactions of the San Diego mechanism. Line width counts the reactions linking each pair of species in either direction, and node size is betweenness centrality. N2 appears only as a third body, so it has no edges.
+
 ## Flux graph
 
 `pt.graphs.flux_graph(gas, element)` weights each edge by the net flux of one element between two species at the gas's current state, in kmol of the element per m³ per second. The fluxes come from Cantera's `ReactionPathDiagram`, and only species that contain the element appear. Here methane burns in air at constant pressure from 1500 K, and the graph is taken when the gas reaches 1600 K:
@@ -62,6 +66,10 @@ The five largest carbon fluxes trace the main oxidation path, CH4 to CH3 to CH3O
 - **CH3 -> CH3O:** 0.698
 - **CH3O -> CH2O:** 0.682
 
+![Carbon flux graph with species placed left to right by their distance from CH4. The thickest arrows run CH4 to CH3, CH3 to CH3O, CH3O to CH2O, CH2O to HCO, and HCO to CO, with thinner arrows on to CO2. A lower branch runs from CH3 through C2H6, C2H5, C2H4, and C2H3 to C2H2, CH2CHO, and CH2CO. CO2 and CO are the largest nodes.](img/graphs-carbon-flux.png)
+
+**Figure 2.** Carbon flux graph at the 1600 K state, with every edge above 1% of the largest flux. Arrow width is the carbon flux, and node size is PageRank. Each species sits in the column of its longest chain of edges from CH4, with one-carbon species above and two-carbon species below.
+
 ## Directed relation graphs
 
 `pt.graphs.drg_graph(gas)` builds the directed relation graph (DRG) of Lu and Law (2005) at the gas's current state. The weight \(r_{AB}\) is the share of species \(A\)'s production and consumption that runs through reactions involving species \(B\), between 0 and 1. A species that \(A\) depends on strongly has a large \(r_{AB}\).
@@ -81,6 +89,10 @@ sum(c >= 0.1 for c in coefficients.values())          # 14
 ```
 
 DRGEP keeps fewer species at the same threshold: a weak edge deep in a path lowers the product for every species beyond that edge, while the DRG search only checks each edge on its own. The [Skeletal Mechanism by Directed Relation Graph](tutorials/ethylene-skeletal-mechanism.md) tutorial runs the DRG reduction over many states with these two functions.
+
+![Bar chart of DRGEP coefficients from CH4 and O2 for the 24 species with the largest coefficients, on a log scale from 0.01 to 1, with a dashed line at the 0.1 threshold. Fourteen bars rise above the line. Orange bars mark the species the DRG search keeps at the same threshold, which include C2H5, C2H4, C2H3, and CH2CHO below the line.](img/graphs-drg-drgep.png)
+
+**Figure 3.** DRGEP coefficients from CH4 and O2 at the 1600 K state. The DRGEP method keeps the 14 species above the dashed line at a threshold of 0.1. The DRG search at the same threshold keeps 20 species: the 18 orange bars, among them C2H5, C2H4, C2H3, and CH2CHO with DRGEP coefficients below the threshold, plus C2H2 and CH2CO, whose coefficients fall outside the 24 species shown.
 
 ## Centrality
 
@@ -115,3 +127,7 @@ digraph reactions {
   "HCO" -> "CO" [label="0.736"];
 }
 ```
+
+## Figures
+
+`scripts/draw_graph_figures.py` in the Pantera repository draws the three figures on this page with matplotlib, from the same states as the examples.
