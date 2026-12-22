@@ -17,20 +17,47 @@ Figure 3 of the review plots the ignition time of a stoichiometric hydrogen-air 
 
 ## Pantera model
 
-The review's reactor is adiabatic, homogeneous, and held at constant pressure. In Pantera each ignition run is one `AutoignitionReactor` in its own network:
+The review's reactor is adiabatic, homogeneous, and held at constant pressure. Cantera holds the chemistry and integrates the reactor in time with CVODES, the stiff ODE solver from the SUNDIALS library. Pantera trims the mechanism, supplies the constant-pressure reactor, and steps the network until \(dT/dt\) peaks. The tutorial script, in plain Python, builds the skeletal mechanism and the mixture, then runs the sweep, the crossover bisection, and the sensitivity loop. The crossover bisection runs no reactor: `crossover_temperature()` reads forward rate constants straight from the Cantera `Solution`.
 
 ```mermaid
-flowchart LR
-    file["SanDiego.yaml"] -->|"pt.subset_mechanism()"| detailed["detailed (Solution, 10 species, 21 reactions)"]
-    detailed -->|"12 reactions of Table 2"| skeletal["skeletal (Solution)"]
-    subgraph net["PanteraReactorNet, built by autoignition_time()"]
-        reactor["AutoignitionReactor"]
+flowchart TB
+    subgraph setup["tutorial script, setup: Python"]
+        direction TB
+        mech["mechanism(): detailed, or the 12 reactions of Table 2 as a skeletal Solution"]
+        delay["ignition_delay(): stoichiometric H2-air at T and P"]
     end
-    detailed -->|"contents"| reactor
-    skeletal -->|"contents"| reactor
+    subgraph pantera["Pantera"]
+        direction TB
+        subset["subset_mechanism(): San Diego mechanism, H2-O2 species, N2, Ar"]
+        reactor["AutoignitionReactor: constant pressure, adiabatic"]
+        ait["autoignition_time(): builds a PanteraReactorNet, steps to the dT/dt peak"]
+    end
+    subgraph cantera["Cantera"]
+        direction TB
+        gas["Solution: thermodynamics, kinetics, rate multipliers"]
+        cpr["ConstPressureReactor"]
+        cvodes["ReactorNet: CVODES integrates the reactor"]
+    end
+    subgraph analysis["tutorial script, analysis: Python and NumPy"]
+        direction TB
+        sweep["main(): 71 temperatures, 3 pressures, 2 mechanisms"]
+        sens["delay_sensitivity(): each rate constant times 1.05, rerun"]
+        cross["crossover_temperature(): bisection on 2 k_branching = k_termination"]
+    end
+    mech --> subset
+    subset --> gas
+    delay --> reactor
+    gas --> cpr
+    reactor --> cpr
+    delay --> ait
+    cpr --> cvodes
+    ait --> cvodes
+    cvodes -->|"ignition delay"| sweep
+    cvodes -->|"ignition delay"| sens
+    gas -.-> cross
 ```
 
-**Figure 1.** Pantera model of the ignition runs: the San Diego hydrogen slice and its skeletal subset in an `AutoignitionReactor`.
+**Figure 1.** Division of labor in the hydrogen ignition model: the tutorial script builds the mechanisms and the mixture and runs the analyses, Pantera supplies the trimmed mechanism, the constant-pressure reactor, and the stepping, and Cantera supplies the chemistry and the time integration. The dotted arrow marks the crossover bisection, which reads forward rate constants from the `Solution` and runs no reactor.
 
 - **Mechanism:** `pt.subset_mechanism()` cuts the hydrogen-oxygen species and their reactions out of the bundled San Diego mechanism, as on the [Species subsets](../mechanisms.md#species-subsets) section of the Mechanisms page. The skeletal mechanism is a second `Solution` built from 12 of those reactions.
 - **Reactor:** [`AutoignitionReactor`](../reactors.md#autoignitionreactor) is a `PanteraReactor` built on Cantera's `ConstPressureReactor`, which holds the pressure fixed with no piston, wall, or reservoir. No heat leaves the reactor.
@@ -61,40 +88,53 @@ where \(k_{1f}\) is the branching rate constant, \(k_{4f}\) the termination rate
 
 ## Hydrogen mechanism
 
-Pantera bundles the San Diego mechanism as `SanDiego.yaml`. `pt.subset_mechanism()` keeps the hydrogen-oxygen species, nitrogen, and argon, and every reaction among them:
+Pantera bundles the San Diego mechanism as `SanDiego.yaml`. `pt.subset_mechanism()` keeps the hydrogen-oxygen species, nitrogen, and argon, and every reaction among them. The script names the file and the species list:
 
 ```python
-import pantera as pt
-
+# Mechanism file: species, thermo data, and reactions
 MECH = "SanDiego.yaml"
+# Hydrogen-oxygen species of the San Diego mechanism, plus the diluents
 SPECIES = ["H2", "O2", "H2O", "H", "O", "OH", "HO2", "H2O2", "N2", "AR"]
-detailed = pt.subset_mechanism(MECH, SPECIES)   # 21 reactions
 ```
 
-The skeletal mechanism is the 12 reactions of the review's Table 2, picked out of the detailed mechanism by equation and built into a new phase with the detailed mechanism's own thermodynamic model:
+The skeletal mechanism is the 12 reactions of the review's Table 2, listed in `SKELETAL` in the full script. `mechanism()` picks those reactions out of the detailed mechanism by equation and builds them into a new phase with the detailed mechanism's own thermodynamic model:
 
 ```python
-reactions = [r for r in detailed.reactions() if r.equation in SKELETAL]
-skeletal = pt.Solution(
-    thermo=detailed.thermo_model,
-    kinetics="gas",
-    species=detailed.species(),
-    reactions=reactions,
-)
+def mechanism(skeletal=False):
+    """The detailed hydrogen mechanism, or its 12-reaction skeletal subset."""
+    detailed = pt.subset_mechanism(MECH, SPECIES)
+    if not skeletal:
+        return detailed
+    reactions = [r for r in detailed.reactions() if r.equation in SKELETAL]
+    return pt.Solution(
+        thermo=detailed.thermo_model,
+        kinetics="gas",
+        species=detailed.species(),
+        reactions=reactions,
+        name="skeletal",
+    )
 ```
+
+The detailed mechanism has 21 reactions.
 
 ## Ignition delay
 
 `pt.AutoignitionReactor` is a constant-pressure adiabatic reactor, and `autoignition_time()` returns the time at which \(dT/dt\) peaks, the review's inflection-point criterion:
 
 ```python
-def ignition_delay(gas, T, P_atm):
+def set_mixture(gas, T, P_atm):
     gas.TP = T, P_atm * pt.one_atm
     gas.set_equivalence_ratio(1.0, "H2", "O2:0.21, N2:0.79")
-    return pt.AutoignitionReactor(gas).autoignition_time(t_max=10.0)
+    return gas
 
-ignition_delay(detailed, 1100.0, 1.0)   # 8.24e-05 s
+
+def ignition_delay(gas, T, P_atm):
+    """Time of peak dT/dt [s] in a constant-pressure reactor."""
+    reactor = pt.AutoignitionReactor(set_mixture(gas, T, P_atm))
+    return reactor.autoignition_time(t_max=10.0)
 ```
+
+With the detailed mechanism at 1100 K and 1 atm, `ignition_delay()` returns 8.24e-05 s.
 
 !!! note "Absolute tolerance for radicals"
     The mixture starts with no radicals, and during the induction period the H, O, and OH mass fractions sit near `1e-16`. A mixture seeded with H atoms at a mass fraction below `1e-15` starts in the same range. Cantera's default absolute tolerance, `1e-15`, lets the integrator treat mass fractions below `1e-15` as noise, and it can take steps so large that the radicals stay pinned near `1e-16` instead of growing. Ignition is the growth of that radical pool, so pinned radicals delay ignition: this mixture started at exactly 1000 K and 1 atm ignites 11% late at the default tolerance. `autoignition_time()` sets `net.atol = 1e-18` on the network it builds. A network passed in with `autoignition_time(net=net)` keeps its own tolerance, so set `net.atol = 1e-18` on that network by hand.
@@ -104,13 +144,15 @@ ignition_delay(detailed, 1100.0, 1.0)   # 8.24e-05 s
 The sweep runs 71 temperatures from \(1000/T = 0.5\) to 1.2 at each pressure, with both mechanisms, 426 ignition runs in all:
 
 ```python
-inv_T = np.linspace(0.5, 1.2, 71)
-delays = {
-    (P, skel): [ignition_delay(gas, 1000 / x, P) for x in inv_T]
-    for P in [1.0, 10.0, 50.0]
-    for skel, gas in [(False, detailed), (True, skeletal)]
-}
+    inv_T = np.linspace(0.5, 1.2, n_points)
+    delays = {
+        (P, skel): [ignition_delay(gas, 1000 / x, P) for x in inv_T]
+        for P in PRESSURES_ATM
+        for skel, gas in [(False, detailed), (True, skeletal)]
+    }
 ```
+
+`PRESSURES_ATM` is 1, 10, and 50 atm, and `main()` runs 71 points by default.
 
 Each curve has a steep step where the delay jumps by one to two orders of magnitude over a narrow temperature range. The step sits at the crossover temperature for that pressure: near \(1000/T = 1.06\) at 1 atm, 0.84 at 10 atm, and 0.70 at 50 atm. Above the step, a higher pressure ignites faster because the bimolecular branching chemistry speeds up with concentration. Below the step, the HO2 and H2O2 chemistry takes over.
 
@@ -119,9 +161,15 @@ Each curve has a steep step where the delay jumps by one to two orders of magnit
 The script solves the review's Eq. (31) by bisection, with the forward rate constants of the two reactions taken from the mechanism at each trial temperature. Cantera's rate constant for the falloff reaction H + O2 (+M) <=> HO2 (+M) already includes the third-body concentration, so the condition reads `2 * k[branching] == k[termination]`:
 
 ```python
+BRANCHING = "H + O2 <=> O + OH"
+TERMINATION = "H + O2 (+M) <=> HO2 (+M)"
+```
+
+```python
 def crossover_temperature(gas, P_atm):
-    i_b = gas.reaction_equations().index("H + O2 <=> O + OH")
-    i_t = gas.reaction_equations().index("H + O2 (+M) <=> HO2 (+M)")
+    """Temperature [K] where 2 k_branching equals k_termination, the paper's Eq. (31)."""
+    i_b = gas.reaction_equations().index(BRANCHING)
+    i_t = gas.reaction_equations().index(TERMINATION)
     lo, hi = 700.0, 2000.0
     while hi - lo > 0.1:
         T = 0.5 * (lo + hi)
@@ -137,10 +185,16 @@ The crossover temperature comes out at 942.9 K at 1 atm and 1281.9 K at 20 atm, 
 The ignition-delay sensitivity of reaction \(i\) is \(d \ln \tau / d \ln k_i\): the fractional change in delay \(\tau\) per fractional change in rate constant \(k_i\). The script multiplies each rate constant by 1.05 with Cantera's `gas.set_multiplier()`, reruns the ignition, and puts the reaction back:
 
 ```python
-for i in range(gas.n_reactions):
-    gas.set_multiplier(1.05, i)
-    S.append(np.log(ignition_delay(gas, T, P_atm) / tau) / np.log(1.05))
-    gas.set_multiplier(1.0, i)
+def delay_sensitivity(gas, T, P_atm, factor=1.05, top=5):
+    """d ln(delay) / d ln(k) for each reaction, the `top` largest in magnitude."""
+    tau = ignition_delay(gas, T, P_atm)
+    S = []
+    for i in range(gas.n_reactions):
+        gas.set_multiplier(factor, i)
+        S.append(np.log(ignition_delay(gas, T, P_atm) / tau) / np.log(factor))
+        gas.set_multiplier(1.0, i)
+    order = np.argsort(-np.abs(S))[:top]
+    return [(gas.reaction(int(i)).equation, S[i]) for i in order]
 ```
 
 At 1100 K the two pressures sit on opposite sides of their crossover temperatures, 943 K at 1 atm and 1186 K at 10 atm. The top reactions at 1 atm, above crossover:
