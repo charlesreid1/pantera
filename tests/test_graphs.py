@@ -131,3 +131,35 @@ def test_complex_graph_from_solution():
     assert "2 OH" in g.names and "O2 + H" in g.names and "M" not in g.species
     assert len(g.names) == 31 and len(pt.graphs.linkage_classes(g)) == 12
     assert pt.graphs.deficiency(g) == (13, [0] * 12) and pt.graphs.weakly_reversible(g)
+
+
+def test_branching_lump_and_strongest_path(small):
+    g = pt.graphs
+    b = g.branching(small)
+    assert b.weights[0].sum() == pytest.approx(1.0) and b.weights[0, 1] == pytest.approx(0.5 / 0.7)
+    assert g.strongest_path(small, "A", "D") == ["A", "B", "C", "D"]
+    assert g.strongest_path(small, "D", "A") is None
+    lumped = g.lump(small, {"AB": ["A", "B"], "CD": ["C", "D"]})
+    assert lumped.edges() == [("AB", "CD", pytest.approx(0.7))]
+    assert "penwidth=5.00" in small.to_dot(max_width=5)
+
+
+def test_integrated_flux_graph():
+    gas = pt.Solution("gri30.yaml")
+    gas.TPX = 1500.0, pt.one_atm, "CH4:1, O2:2, N2:7.52"
+    one = pt.graphs.flux_graph(gas, "C")
+    twice = pt.graphs.integrated_flux_graph(gas, [gas.state, gas.state], "C", [0.25, 0.75])
+    a, b, w = one.edges()[0]
+    assert twice.weights[twice.index(a), twice.index(b)] == pytest.approx(w)
+
+
+def test_flux_graph_conserves_element():
+    gas = pt.Solution("gri30.yaml")
+    gas.TPX = 1500.0, pt.one_atm, "CH4:1, O2:2, N2:7.52"
+    net = pt.ReactorNet([pt.IdealGasConstPressureReactor(gas, clone=False)])
+    net.advance(2e-4)
+    flux = pt.graphs.flux_graph(gas, "C")
+    balance = flux.weights.sum(axis=0) - flux.weights.sum(axis=1)
+    for s in flux.names:
+        expected = gas.net_production_rates[gas.species_index(s)] * gas.n_atoms(s, "C")
+        assert balance[flux.index(s)] == pytest.approx(expected, abs=1e-12)

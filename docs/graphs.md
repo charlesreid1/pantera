@@ -14,7 +14,7 @@ A `pt.graphs.Graph` holds a list of species names and a square NumPy array of ed
 - `graph.index(name)`: the row of a species.
 - `graph.edges(threshold=0)`: a list of `(source, target, weight)` for every edge above the threshold.
 - `graph.subgraph(names)`: the graph restricted to some species.
-- `graph.to_dot(threshold=0)`: Graphviz DOT text.
+- `graph.to_dot(threshold=0, digits=3, max_width=None)`: Graphviz DOT text, with edge labels rounded to `digits` significant figures and, when `max_width` is set, line widths from 1 to `max_width` in proportion to the weight.
 
 A `Graph` can also be built by hand, from any names and any square array:
 
@@ -48,7 +48,7 @@ pt.graphs.shortest_path(g, "O2", "H2O2")     # ['O2', 'OH', 'H2O2']
 
 ## Flux graph
 
-`pt.graphs.flux_graph(gas, element)` weights each edge by the net flux of one element between two species at the gas's current state, in kmol of the element per m³ per second. The fluxes come from Cantera's `ReactionPathDiagram`, and only species that contain the element appear. Here methane burns in air at constant pressure from 1500 K, and the graph is taken when the gas reaches 1600 K:
+`pt.graphs.flux_graph(gas, element)` weights each edge by the net flux of one element between two species at the gas's current state, in kmol of the element per m³ per second. The fluxes come from Cantera's net rates of progress: in each reaction, each reactant's atoms of the element go first to the product closest to it in composition (fewest atoms of any element gained or lost), so the flux into and out of every species adds up to its net production rate. Only species that contain the element appear. `pt.graphs.element_transfers(gas, element)` computes that assignment of atoms once per mechanism, and `flux_graph(gas, element, transfers)` reuses it across states. Here methane burns in air at constant pressure from 1500 K, and the graph is taken when the gas reaches 1600 K:
 
 ```python
 gas = pt.Solution("gri30.yaml")
@@ -59,7 +59,7 @@ while reactor.T < 1600.0:
     net.step()
 
 flux = pt.graphs.flux_graph(gas, "C")
-flux                                                  # <Graph: 34 species, 141 edges>
+flux                                                  # <Graph: 34 species, 142 edges>
 sorted(flux.edges(), key=lambda e: -e[2])[:5]
 ```
 
@@ -74,6 +74,22 @@ The five largest carbon fluxes trace the main oxidation path, CH4 to CH3 to CH3O
 ![Carbon flux graph with species placed left to right by their distance from CH4. The thickest arrows run CH4 to CH3, CH3 to CH3O, CH3O to CH2O, CH2O to HCO, and HCO to CO, with thinner arrows on to CO2. A lower branch runs from CH3 through C2H6, C2H5, C2H4, and C2H3 to C2H2, CH2CHO, and CH2CO. CO2 and CO are the largest nodes.](img/graphs-carbon-flux.png)
 
 **Figure 2.** Carbon flux graph at the 1600 K state, with every edge above 1% of the largest flux. Arrow width is the carbon flux, and node size is PageRank. Each species sits in the column of its longest chain of edges from CH4, with one-carbon species above and two-carbon species below.
+
+Three functions turn flux graphs into route shares:
+
+- `pt.graphs.integrated_flux_graph(gas, states, element, weights)` adds up `flux_graph()` over a list of saved states, each multiplied by its weight, such as the time step of an ignition run or the grid spacing of a flame. A route active during only part of a run shows up in the sum.
+- `pt.graphs.branching(graph)` divides each edge by the total weight leaving its source species, so the edge from \(A\) to \(B\) becomes the fraction of \(A\)'s element that goes to \(B\). On such a graph, `strongest_paths()` gives the fraction of the source's element that follows the best single route, and `pt.graphs.strongest_path(graph, source, target)` returns that route as a list of species.
+- `pt.graphs.lump(graph, groups)` merges species into named groups, such as all four iso-octyl radicals into one node, and adds up the edges between groups. Edges within a group, and species in no group, drop out.
+
+At the 1600 K state, about half of the carbon leaving CH3 goes to CH3O, and the strongest route from CH4 to CO2 follows the main oxidation path:
+
+```python
+share = pt.graphs.branching(flux)
+share.weights[share.index("CH3"), share.index("CH3O")]   # 0.497
+pt.graphs.strongest_path(share, "CH4", "CO2")            # ['CH4', 'CH3', 'CH3O', 'CH2O', 'HCO', 'CO', 'CO2']
+```
+
+The [Low- and High-Temperature Iso-Octane Oxidation](tutorials/iso-octane-low-temperature.md) tutorial integrates and lumps the carbon flux of an 857-species mechanism.
 
 ## Directed relation graphs
 

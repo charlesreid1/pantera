@@ -9,8 +9,8 @@ import cantera as ct
 import numpy as np
 
 __all__ = [
-    "Graph", "species_graph", "flux_graph", "drg_graph", "drgep_graph",
-    "reachable", "strongest_paths", "widest_paths", "shortest_path",
+    "Graph", "species_graph", "element_transfers", "flux_graph", "integrated_flux_graph", "drg_graph", "drgep_graph",
+    "branching", "lump", "reachable", "strongest_paths", "strongest_path", "widest_paths", "shortest_path",
     "degree", "pagerank", "betweenness",
     "ComplexGraph", "complex_graph", "linkage_classes", "strong_classes", "terminal_classes",
     "weakly_reversible", "deficiency",
@@ -42,10 +42,14 @@ class Graph:
         idx = [self.index(n) for n in names]
         return Graph(names, self.weights[np.ix_(idx, idx)])
 
-    def to_dot(self, threshold=0.0):
-        """Graphviz DOT text for the edges above ``threshold``."""
+    def to_dot(self, threshold=0.0, digits=3, max_width=None):
+        """Graphviz DOT text for the edges above ``threshold``; ``max_width`` scales line width with weight."""
+        edges = self.edges(threshold)
+        top = max((w for _, _, w in edges), default=1.0)
         lines = ["digraph reactions {"]
-        lines += [f'  "{a}" -> "{b}" [label="{w:.3g}"];' for a, b, w in self.edges(threshold)]
+        for a, b, w in edges:
+            width = f", penwidth={1 + (max_width - 1) * w / top:.2f}" if max_width else ""
+            lines.append(f'  "{a}" -> "{b}" [label="{w:.{digits}g}"{width}];')
         return "\n".join(lines + ["}"])
 
 
@@ -59,21 +63,67 @@ def species_graph(gas):
     return Graph(gas.species_names, W)
 
 
-def flux_graph(gas, element):
-    """Net flux of ``element`` [kmol/m^3/s] between the species that contain it, from ReactionPathDiagram."""
-    diagram = ct.ReactionPathDiagram(gas, element)
-    diagram.threshold = 0.0
-    lines = [line for line in diagram.get_data().splitlines() if line.strip()]
-    names = lines[0].split()
+def element_transfers(gas, element):
+    """``(reaction, reactant, product, atoms)`` arrays: atoms of ``element`` that each reaction, run forward,
+    moves from each reactant to each product. Each reactant's atoms go first to the product closest
+    to it in composition (fewest atoms of any element gained or lost), so every atom is accounted for."""
+    composition = np.array([[gas.n_atoms(s, e) for e in gas.element_names] for s in gas.species_names])
+    k = gas.element_index(element)
+    out = []
+    for i, (R, P) in enumerate(zip(gas.reactant_stoich_coeffs.T, gas.product_stoich_coeffs.T)):
+        left = {a: R[a] * composition[a, k] for a in np.flatnonzero(R) if composition[a, k]}
+        right = {b: P[b] * composition[b, k] for b in np.flatnonzero(P) if composition[b, k]}
+        pairs = sorted((np.abs(composition[a] - composition[b]).sum(), a, b) for a in left for b in right)
+        for _, a, b in pairs:
+            n = min(left[a], right[b])
+            if n > 0:
+                out.append((i, a, b, n))
+                left[a] -= n
+                right[b] -= n
+    return tuple(np.array(x) for x in zip(*out)) if out else tuple(np.zeros(0, int) for _ in range(4))
+
+
+def flux_graph(gas, element, transfers=None):
+    """Net flux of ``element`` [kmol/m^3/s] between the species that contain it, from net rates of progress;
+    pass element_transfers() as ``transfers`` to reuse it across states."""
+    i, a, b, n = transfers if transfers is not None else element_transfers(gas, element)
+    rate = gas.net_rates_of_progress[i] * n
+    F = np.zeros((gas.n_species, gas.n_species))
+    np.add.at(F, (a, b), np.maximum(rate, 0.0))
+    np.add.at(F, (b, a), np.maximum(-rate, 0.0))
+    np.fill_diagonal(F, 0.0)
+    keep = [s for s in range(gas.n_species) if gas.n_atoms(gas.species_names[s], element)]
+    net = np.maximum(F - F.T, 0.0)[np.ix_(keep, keep)]
+    return Graph([gas.species_names[s] for s in keep], net)
+
+
+def integrated_flux_graph(gas, states, element, weights):
+    """Sum of flux_graph() over ``states``, each weighted by ``weights`` (a time step or grid spacing)."""
+    transfers = element_transfers(gas, element)
+    total = None
+    for state, w in zip(states, weights):
+        gas.state = state
+        graph = flux_graph(gas, element, transfers)
+        total = w * graph.weights if total is None else total + w * graph.weights
+    return Graph(graph.names, total)
+
+
+def branching(graph):
+    """Each edge over the total weight leaving its source: the fraction of the flux out of A that goes to B."""
+    out = graph.weights.sum(axis=1, keepdims=True)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return Graph(graph.names, np.where(out > 0, graph.weights / out, 0.0))
+
+
+def lump(graph, groups):
+    """Graph over ``groups`` ({group name: species}), each edge the sum of edges between members of two
+    groups; edges within a group and species in no group are dropped."""
+    names = list(groups)
+    member = {s: g for g, species in groups.items() for s in species}
     W = np.zeros((len(names), len(names)))
-    for line in lines[1:]:
-        a, b, forward, reverse = line.split()
-        net = float(forward) + float(reverse)
-        i, j = names.index(a), names.index(b)
-        if net > 0:
-            W[i, j] += net
-        else:
-            W[j, i] -= net
+    for a, b, w in graph.edges():
+        if a in member and b in member and member[a] != member[b]:
+            W[names.index(member[a]), names.index(member[b])] += w
     return Graph(names, W)
 
 
@@ -128,6 +178,27 @@ def strongest_paths(graph, sources):
             if strength > best[b]:
                 heapq.heappush(heap, (-strength, b))
     return dict(zip(graph.names, best.tolist()))
+
+
+def strongest_path(graph, source, target):
+    """Path from ``source`` to ``target`` with the largest product of edge weights, as names, or None."""
+    best, parent = {}, {}
+    heap = [(-1.0, graph.index(source), None)]
+    while heap:
+        neg, a, p = heapq.heappop(heap)
+        if a in best:
+            continue
+        best[a], parent[a] = -neg, p
+        for b in np.flatnonzero(graph.weights[a]):
+            if b not in best:
+                heapq.heappush(heap, (neg * graph.weights[a, b], b, a))
+    goal = graph.index(target)
+    if goal not in best:
+        return None
+    path = [goal]
+    while parent[path[-1]] is not None:
+        path.append(parent[path[-1]])
+    return [graph.names[k] for k in reversed(path)]
 
 
 def widest_paths(graph, sources):
