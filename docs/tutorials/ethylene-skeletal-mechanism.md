@@ -191,7 +191,7 @@ That gives 1800 states. Sampling only by temperature would skip the induction pe
 
 ```python
 def drg_graph(gas):
-    """DRG coefficients r[A, B] at the current state (Lu and Law 2005, Eq. 4)."""
+    """Directed Relation Graph (DRG) coefficients r[A, B] at the current state (Lu and Law 2005, Eq. 4)."""
     nu = gas.product_stoich_coeffs - gas.reactant_stoich_coeffs
     # involved[B, i] is True when reaction i has B as a reactant or product
     involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0

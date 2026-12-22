@@ -1,4 +1,7 @@
-"""Graphs of reaction networks: build them from a mechanism or a gas state, then search and rank species."""
+"""
+Graphs of reaction networks: build them from a mechanism or a gas state, then search and rank species.
+DRG is Directed Relation Graph; DRGEP is Directed Relation Graph with Error Propagation.
+"""
 
 import heapq
 
@@ -73,7 +76,7 @@ def flux_graph(gas, element):
 
 
 def drg_graph(gas):
-    """DRG coefficients r[A, B] at the current state (Lu and Law 2005, Eq. 4)."""
+    """Directed Relation Graph (DRG) coefficients r[A, B] at the current state (Lu and Law 2005, Eq. 4)."""
     nu = gas.product_stoich_coeffs - gas.reactant_stoich_coeffs
     # involved[B, i] is True when reaction i has B as a reactant or product
     involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
@@ -86,7 +89,8 @@ def drg_graph(gas):
 
 
 def drgep_graph(gas):
-    """DRGEP coefficients r[A, B] at the current state (Pepiot-Desjardins and Pitsch 2008, Eq. 4)."""
+    """Directed Relation Graph with Error Propagation (DRGEP) coefficients r[A, B] at the current state
+    (Pepiot-Desjardins and Pitsch 2008, Eq. 4)."""
     nuw = (gas.product_stoich_coeffs - gas.reactant_stoich_coeffs) * gas.net_rates_of_progress
     involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
     scale = np.maximum(np.maximum(nuw, 0).sum(axis=1), np.maximum(-nuw, 0).sum(axis=1))[:, None]

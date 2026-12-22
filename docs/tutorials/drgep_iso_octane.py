@@ -1,4 +1,7 @@
-"""DRGEP on the LLNL iso-octane mechanism, after Pepiot-Desjardins and Pitsch (2008), Fig. 4."""
+"""
+Directed Relation Graph with Error Propagation (DRGEP) on the LLNL iso-octane mechanism,
+after Pepiot-Desjardins and Pitsch (2008), Fig. 4.
+"""
 
 import hashlib
 import urllib.request

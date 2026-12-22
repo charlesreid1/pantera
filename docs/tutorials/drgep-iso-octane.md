@@ -99,7 +99,8 @@ where \(\nu_{i,A}\) is the net stoichiometric coefficient of \(A\) in reaction \
 
 ```python
 def drgep_graph(gas):
-    """DRGEP coefficients r[A, B] at the current state (Pepiot-Desjardins and Pitsch 2008, Eq. 4)."""
+    """Directed Relation Graph with Error Propagation (DRGEP) coefficients r[A, B] at the current state
+    (Pepiot-Desjardins and Pitsch 2008, Eq. 4)."""
     nuw = (gas.product_stoich_coeffs - gas.reactant_stoich_coeffs) * gas.net_rates_of_progress
     involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
     scale = np.maximum(np.maximum(nuw, 0).sum(axis=1), np.maximum(-nuw, 0).sum(axis=1))[:, None]
