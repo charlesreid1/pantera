@@ -112,7 +112,8 @@ def reachable(graph, sources, threshold=0.0):
 
 
 def strongest_paths(graph, sources):
-    """Largest product of edge weights on any path from ``sources``: DRGEP's R on a drgep_graph()."""
+    """Largest product of edge weights on any path from ``sources``: the Directed Relation Graph with
+    Error Propagation (DRGEP) coefficient R on a drgep_graph()."""
     best = np.zeros(len(graph.names))
     heap = [(-1.0, graph.index(s)) for s in sources]
     while heap:
@@ -128,7 +129,8 @@ def strongest_paths(graph, sources):
 
 
 def widest_paths(graph, sources):
-    """Largest weakest-edge weight on any path from ``sources``: DRG's path coefficient."""
+    """Largest weakest-edge weight on any path from ``sources``: the Directed Relation Graph (DRG)
+    path coefficient."""
     best = np.zeros(len(graph.names))
     heap = [(-1.0, graph.index(s)) for s in sources]
     while heap:

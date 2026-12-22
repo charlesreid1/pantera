@@ -1,5 +1,6 @@
 """
-Directed Relation Graph with Error Propagation (DRGEP) on the LLNL iso-octane mechanism,
+Directed Relation Graph with Error Propagation (DRGEP) on the Lawrence Livermore National
+Laboratory (LLNL) iso-octane mechanism,
 after Pepiot-Desjardins and Pitsch (2008), Fig. 4.
 """
 
