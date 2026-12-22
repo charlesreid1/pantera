@@ -2,6 +2,11 @@
 
 `pt.graphs` treats a reaction mechanism as a network of species and analyzes it with graph methods: which species connect to which, where an element flows, which species a target depends on, and which species sit at the center of the network. The module needs only NumPy, which Cantera already requires.
 
+Two abbreviations name the mechanism reduction methods on this page:
+
+- **DRG:** Directed Relation Graph (Lu and Law 2005).
+- **DRGEP:** Directed Relation Graph with Error Propagation (Pepiot-Desjardins and Pitsch 2008).
+
 ## Graph objects
 
 A `pt.graphs.Graph` holds a list of species names and a square NumPy array of edge weights: `weights[i, j]` is the edge from species `i` to species `j`, and 0 means no edge. Every function below that builds a graph returns a `Graph`, and every search takes one:
@@ -80,7 +85,7 @@ A directed relation graph links each species \(A\) to the species \(B\) it depen
 Two searches pick the species a set of targets depends on:
 
 - `pt.graphs.reachable(graph, sources, threshold)` keeps every species reachable from the sources along edges with \(r_{AB} \geq\) `threshold`. On a `drg_graph()` this search is the DRG reduction method.
-- `pt.graphs.strongest_paths(graph, sources)` gives each species the largest product of edge weights along any path from the sources, by a Dijkstra-style search. On a `drgep_graph()` this product is the coefficient \(R\) of DRG with error propagation (DRGEP), the paper's Eqs. (14) and (15), and keeping species whose \(R\) passes a threshold is the DRGEP selection.
+- `pt.graphs.strongest_paths(graph, sources)` gives each species the largest product of edge weights along any path from the sources, by a Dijkstra-style search. On a `drgep_graph()` this product is the DRGEP coefficient \(R\), Eqs. (14) and (15) of Pepiot-Desjardins and Pitsch, and keeping species whose \(R\) passes a threshold is the DRGEP selection.
 
 At the 1600 K state above, with methane and oxygen as the targets:
 
