@@ -2,6 +2,33 @@
 
 Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.
 
+## 3.6.0 (2026-12-21)
+
+Tutorials. Merge commit: [`6688eb6`](https://git.charlesreid1.com/charlesreid1/pantera/commit/6688eb6535ac43b02eac445ff4120e1ce6af493a).
+
+### Added
+
+- A Tutorials section in the docs, between Guide and API Reference, with a card for each tutorial on the Home page ([`1f3d445`](https://git.charlesreid1.com/charlesreid1/pantera/commit/1f3d44560583dfeddc48045acc0bbd02fd96e39a)). Each tutorial rebuilds a published result with a script, plots, a test, and a diagram of which parts run in the script, in Pantera, and in Cantera:
+    - Stirred Reactor Blowout Curve, after the Sandia PSR report (Glarborg et al. 1986) ([`ca70dda`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ca70dda54b3cbe87652f347b31ed8b3960506b3a)).
+    - Adiabatic Flame Temperature, after example 3 of NASA's CEA manual (McBride and Gordon 1996) ([`3741a1d`](https://git.charlesreid1.com/charlesreid1/pantera/commit/3741a1d90f7d5e264425f13b5ab770867a3463ec)).
+    - Hydrogen Ignition Delay, after Sanchez and Williams (2014) ([`6713cbd`](https://git.charlesreid1.com/charlesreid1/pantera/commit/6713cbdad35d61a3fd422f018b5d4898d70e2272)).
+    - Skeletal Mechanism by Directed Relation Graph, after Lu and Law (2005) ([`ab27a43`](https://git.charlesreid1.com/charlesreid1/pantera/commit/ab27a434f8101a4016e5344f0220047ea1d1276e)).
+    - Rapid Compression Machine, after Mittal and Sung (2007) ([`47a60a7`](https://git.charlesreid1.com/charlesreid1/pantera/commit/47a60a73c98900e34044f3b0cd6dfb22e5c19026)).
+    - HCCI Engine, after Aceves et al. (2000) ([`29b5fb1`](https://git.charlesreid1.com/charlesreid1/pantera/commit/29b5fb19cd90363760f6e1553bb71e623243eb56)).
+    - Oxidative Coupling of Methane over Sn/Li/MgO catalyst pellets, after Couwenberg (1995) ([`5c41b10`](https://git.charlesreid1.com/charlesreid1/pantera/commit/5c41b1009cc024979fb25e7b74efa101f5c4b551)).
+    - Catalytic Ignition on Platinum, in Cantera's stagnation flow, after Deutschmann et al. (1996) ([`82522a5`](https://git.charlesreid1.com/charlesreid1/pantera/commit/82522a5f7077a5e4bb6cbc0262f17a4d701a4210)).
+- Equations on the docs site render with MathJax ([`f019450`](https://git.charlesreid1.com/charlesreid1/pantera/commit/f019450e29b2cf220005514e4d3e8997e619daa1)).
+
+### Changed
+
+- `AutoignitionReactor` builds on Cantera's `ConstPressureReactor` in place of the `IsobaricPC` piston, which crashed the integrator at high pressure and stalled `sensitivity_report()` through ignition. `ConstPressureReactor` makes no ideal-gas assumption, and a Redlich-Kwong test covers that ([`c387c90`](https://git.charlesreid1.com/charlesreid1/pantera/commit/c387c90b8d3876576897b301e29bd8d44d348e0c)).
+
+### Fixed
+
+- `autoignition_time()` sets `net.atol = 1e-18` on the network it builds, so the radical pool near mass fraction 1e-16 grows at the right rate; at Cantera's default tolerance a hydrogen-air mixture at 1000 K ignited 11% late ([`c387c90`](https://git.charlesreid1.com/charlesreid1/pantera/commit/c387c90b8d3876576897b301e29bd8d44d348e0c)).
+- `autoignition_time()` counts the dT/dt peak only above 10 K over the start temperature, so a start at the NASA polynomial midpoint gives no false peak ([`c387c90`](https://git.charlesreid1.com/charlesreid1/pantera/commit/c387c90b8d3876576897b301e29bd8d44d348e0c)).
+- `sensitivity_report()` handles the enthalpy state of constant-pressure reactors ([`c387c90`](https://git.charlesreid1.com/charlesreid1/pantera/commit/c387c90b8d3876576897b301e29bd8d44d348e0c)).
+
 ## 3.5.1 (2026-12-20)
 
 Stirred reactor pressure fix. Merge commit: [`3ed0dca`](https://git.charlesreid1.com/charlesreid1/pantera/commit/3ed0dca600e41dbcea4a36de3a77353e85e343cf).
