@@ -147,20 +147,26 @@ def plot(alphas, T_ign, curves, filename):
     fig.savefig(filename, dpi=150)
 
 
+def rmse(T_ign):
+    """Root-mean-square difference [K] from the experiments, interpolated between Fig. 1's circles."""
+    return np.sqrt(np.mean([(T - np.interp(a, *zip(*FIGURE_1_DATA.items()))) ** 2 for a, T in T_ign.items()]))
+
+
 def main(plot_file=None, alphas=(0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95), table_1=False):
     gas, surf = phases(table_1)
     print(f"Gas: {gas.n_species} species, {gas.n_reactions} reactions; "
           f"Pt_surf: {surf.n_species} species, {surf.n_reactions} reactions")
     print("alpha  Experiment [K]  Paper model [K]  Cantera [K]")
     results = {a: ignition_temperature(gas, surf, a) for a in alphas}
-    for a, (T, _) in results.items():
+    T_ign = {a: T for a, (T, _) in results.items()}
+    for a, T in T_ign.items():
         data = np.interp(a, *zip(*FIGURE_1_DATA.items()))
         print(f"{a:5.2f}  {data:14.0f}  {FIGURE_1_MODEL.get(a, '-'):>15}  {T:11.0f}")
+    print(f"RMSE against the experiments: Cantera {rmse(T_ign):.1f} K, paper's model {rmse(FIGURE_1_MODEL):.1f} K")
     if plot_file:
         curves = {a: results[a][1] for a in (0.5, 0.7, 0.9)}
-        plot(alphas, [T for T, _ in results.values()], curves, plot_file)
-    return {a: T for a, (T, _) in results.items()}
-
+        plot(alphas, list(T_ign.values()), curves, plot_file)
+    return T_ign
 
 if __name__ == "__main__":
     main(plot_file="platinum_catalytic_combustion.png")

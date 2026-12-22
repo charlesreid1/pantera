@@ -196,14 +196,20 @@ GAP = 0.02  # nozzle-to-foil distance [m]
 EMISSIVITY = 0.1  # Pt foil emissivity, radiating to T_ROOM
 ```
 
-Two rounds of changes to these values tested how much they matter. The root-mean-square difference from the experiments, over \(\alpha\) from 0.4 to 0.95, was:
+Two rounds of changes to these values tested how much they matter. The measure is the root-mean-square error (RMSE) against the experiments, over the eight fuel fractions from \(\alpha = 0.4\) to 0.95:
+
+$$
+\text{RMSE} = \sqrt{\frac{1}{N} \sum_{i=1}^{N} \left(T_{\text{model}}(\alpha_i) - T_{\text{exp}}(\alpha_i)\right)^2}
+$$
+
+where \(T_\text{exp}\) is interpolated between the circles of Figure 1 where no circle sits at \(\alpha_i\), as at 0.85 and 0.95. The RMSE was:
 
 - **Chosen values, 0.1 m/s and emissivity 0.1:** 21.0 K.
 - **Half the feed velocity, 0.05 m/s:** 19.2 K, with ignition 6 K to 11 K cooler for \(\alpha\) up to 0.7.
 - **Twice the feed velocity, 0.2 m/s:** 22.3 K, with ignition 4 K to 9 K hotter for \(\alpha\) up to 0.7.
 - **Half the emissivity, 0.05:** 21.3 K, with ignition up to 19 K cooler at \(\alpha = 0.4\).
 
-None of the changes moves the curve by more than 20 K, and none changes its shape, so the script keeps the round numbers. The paper's own model line differs from the same experiments by a root-mean-square 19 K.
+None of the changes moves the curve by more than 20 K, and none changes its shape, so the script keeps the round numbers. The paper's own model line has an RMSE of 19.2 K against the same experiments, over its seven points read off Figure 1.
 
 ## Results
 
@@ -217,6 +223,14 @@ The full script below runs the eight mixtures in about 6 minutes, prints the ign
 - **α 0.85:** experiment 606 K, Cantera 627 K.
 - **α 0.90:** experiment 579 K, paper's model 569 K, Cantera 575 K.
 - **α 0.95:** experiment 538 K, paper's model 498 K, Cantera 501 K.
+
+`rmse()` computes the RMSE, and the script prints it for both models: 21.0 K for Cantera and 19.2 K for the paper's model.
+
+```python
+def rmse(T_ign):
+    """Root-mean-square difference [K] from the experiments, interpolated between Fig. 1's circles."""
+    return np.sqrt(np.mean([(T - np.interp(a, *zip(*FIGURE_1_DATA.items()))) ** 2 for a, T in T_ign.items()]))
+```
 
 The Cantera model follows the experiments within 5 K at \(\alpha = 0.4\), 0.5, and 0.9. In between it runs hot, by up to 31 K at \(\alpha = 0.8\), where the paper's own model also runs 20 K hot. At \(\alpha = 0.95\) both models ignite 37 K to 40 K below the experiment. At that fuel fraction, the oxygen layer clears at 501 K and carbon covers the surface before the heating power reaches a maximum.
 
