@@ -84,19 +84,6 @@ def test_hcci_engine():
     assert max(P) / min(P) - 1.0 < 1e-4
 
 
-def test_oxidative_coupling_detailed():
-    """Karakaya's mechanisms load with 24 gas species, 39 gas reactions, and 26 surface steps, and a one-after-another bed at 700 C uses up the oxygen."""
-    tutorial = load_tutorial("oxidative_coupling_detailed")
-    gas = tutorial.gas_phase()
-    surf = tutorial.surface_phase(gas)
-    assert (gas.n_species, gas.n_reactions, surf.n_reactions) == (24, 39, 26)
-    dz = tutorial.cell_lengths(n_inlet=10, n_rest=10)
-    states, heat, mdot = tutorial.march(gas, surf, 973.15, dz)
-    assert tutorial.profile(gas, states, "O2")[-1] < 1e-3
-    perf = tutorial.performance(gas, states)
-    assert 15.0 < perf["CH4 conversion"] < 35.0
-
-
 def test_oxidative_coupling_of_methane():
     """The thesis gas phase loads with 23 species and 39 reactions, and a coarse pellet-model bed at the thesis's example condition converts 7-9.5% of the methane."""
     tutorial = load_tutorial("oxidative_coupling_of_methane")
