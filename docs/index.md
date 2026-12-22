@@ -177,6 +177,14 @@ Each tutorial rebuilds one figure from a published paper in Pantera, from the pa
 
     [:octicons-arrow-right-24: Low- and High-Temperature Iso-Octane Oxidation](tutorials/iso-octane-low-temperature.md)
 
+-   :material-hexagon-outline:{ .lg .middle } **Routes to the First Aromatic Ring**
+
+    ---
+
+    The sooting acetylene flame of Bastin et al. (1989) with USC Mech II: benzene and C4 radical profiles against the measurements, and the carbon routes from acetylene to the first ring, after Miller and Melius (1992).
+
+    [:octicons-arrow-right-24: Routes to the First Aromatic Ring](tutorials/aromatic-ring-formation.md)
+
 </div>
 
 ## API Reference

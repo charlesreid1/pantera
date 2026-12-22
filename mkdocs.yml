@@ -42,6 +42,7 @@ nav:
       - Catalytic Ignition on Platinum: tutorials/platinum-catalytic-combustion.md
       - Mechanism Reduction with Error Propagation: tutorials/drgep-iso-octane.md
       - Low- and High-Temperature Iso-Octane Oxidation: tutorials/iso-octane-low-temperature.md
+      - Routes to the First Aromatic Ring: tutorials/aromatic-ring-formation.md
   - API Reference:
       - api/index.md
       - Gases: api/gases.md

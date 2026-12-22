@@ -148,3 +148,24 @@ def test_iso_octane_low_temperature(tmp_path):
     lumped = tutorial.pt.graphs.lump(tutorial.pt.graphs.flux_graph(gas, "C"), groups)
     W = lumped.weights[lumped.index("xC8H17")]
     assert W[lumped.index("C7 and smaller")] > W[lumped.index("xC8H17O2")]
+
+
+def test_aromatic_ring_formation(tmp_path):
+    """The patched USC Mech II files convert to 111 species and 784 reactions, the flame holds the imposed
+    temperature profile, and propargyl recombination forms more than 90% of the first rings."""
+    import pytest
+
+    tutorial = load_tutorial("aromatic_ring_formation")
+    try:
+        tutorial.download(tmp_path)
+    except OSError as err:
+        pytest.skip(f"mechanism download failed: {err}")
+    tutorial.pt.suppress_thermo_warnings()
+    gas = tutorial.pt.Solution(str(tutorial.convert(tmp_path)))
+    assert (gas.n_species, gas.n_reactions) == (111, 784)
+    f = tutorial.flame(gas)
+    assert abs(f.T.max() - 1860.0) < 1.0
+    rings = tutorial.ring_formation(gas, f)
+    formed = sum(v for v in rings.values() if v > 0)
+    propargyl = sum(v for eq, v in rings.items() if eq.startswith("2 C3H3"))
+    assert propargyl > 0.9 * formed
