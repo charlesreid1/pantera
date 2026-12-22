@@ -5,8 +5,6 @@ with Deutschmann's surface mechanism (Cantera's ptcombust.yaml), after
 Deutschmann et al. (1996), Fig. 1.
 """
 
-import os
-
 import numpy as np
 
 import pantera as pt
@@ -33,52 +31,36 @@ FIGURE_1_DATA = {
 }
 # Fig. 1 model line of the paper
 FIGURE_1_MODEL = {0.40: 778, 0.50: 745, 0.60: 715, 0.70: 680, 0.80: 652, 0.90: 569, 0.95: 498}
-
-
-# ptcombust.yaml's O2 and CH4 adsorption, and the same steps as printed in the paper's Table 1
-FILE_O2 = """- equation: O2 + 2 PT(S) => 2 O(S)  # Reaction 4
-  rate-constant: {A: 1.8e+21, b: -0.5, Ea: 0}
-  duplicate: true
-- equation: O2 + 2 PT(S) => 2 O(S)  # Reaction 5
-  sticking-coefficient: {A: 0.023, b: 0, Ea: 0}
-  duplicate: true
-"""
-TABLE_1_O2 = """- equation: O2 + 2 PT(S) => 2 O(S)
-  sticking-coefficient: {A: 21.0, b: -1, Ea: 0}
-"""
-FILE_CH4 = """  rate-constant: {A: 4.6334e+20, b: 0.5, Ea: 0}
-  orders: {PT(S): 2.3}
-"""
-TABLE_1_CH4 = """  sticking-coefficient: {A: 0.01, b: 0, Ea: 0}
-"""
+# O2 and CH4 adsorption as printed in the paper's Table 1; O2 sticks with S0 = 0.07 (300 K / T)
+TABLE_1 = [
+    "{equation: O2 + 2 PT(S) => 2 O(S), sticking-coefficient: {A: 21.0, b: -1, Ea: 0}, duplicate: true}",
+    "{equation: CH4 + 2 PT(S) => CH3(S) + H(S), sticking-coefficient: {A: 0.01, b: 0, Ea: 0}, duplicate: true}",
+]
 
 
 def phases(table_1=False):
     """Gas and Pt surface from ptcombust.yaml, or with O2 and CH4 adsorption as printed in Table 1."""
-    if not table_1:
-        gas = pt.Solution(MECH, "gas")
-        return gas, pt.Interface(MECH, "Pt_surf", [gas])
-    path = next(
-        os.path.join(d, MECH) for d in pt.get_data_directories()
-        if os.path.exists(os.path.join(d, MECH))
-    )
-    with open(path) as f:
-        text = f.read()
-    assert FILE_O2 in text and FILE_CH4 in text
-    text = text.replace(FILE_O2, TABLE_1_O2).replace(FILE_CH4, TABLE_1_CH4)
-    gas = pt.Solution(yaml=text, name="gas")
-    return gas, pt.Interface(yaml=text, name="Pt_surf", adjacent=[gas])
+    gas = pt.Solution(MECH, "gas")
+    surf = pt.Interface(MECH, "Pt_surf", [gas])
+    if table_1:
+        printed = [pt.Reaction.from_yaml(r, surf) for r in TABLE_1]
+        replaced = {r.equation for r in printed}
+        for i, r in enumerate(surf.reactions()):
+            if r.equation in replaced:
+                surf.set_multiplier(0.0, i)
+        for r in printed:
+            surf.add_reaction(r)
+    return gas, surf
 
 
 def feed(alpha):
-    x_fuel, x_o2 = DILUTION * alpha, DILUTION * (1 - alpha)
-    return {"CH4": x_fuel, "O2": x_o2, "N2": 1 - x_fuel - x_o2}
+    return {"CH4": DILUTION * alpha, "O2": DILUTION * (1 - alpha), "N2": 1 - DILUTION}
 
 
-def stagnation_flow(gas, surf, alpha, T_foil):
-    """Cantera's stagnation flow from a nozzle at T_ROOM onto a foil at T_foil, oxygen-covered at the start."""
+def stagnation_flow(gas, surf, alpha):
+    """Cantera's stagnation flow from a nozzle onto a foil, both at T_ROOM, the foil oxygen-covered."""
     gas.TPX = T_ROOM, P, feed(alpha)
-    surf.TP = T_foil, P
+    surf.TP = T_ROOM, P
     surf.coverages = "O(S):0.9, PT(S):0.1"
     # Fixed grid, clustered toward the foil at z = GAP
     grid = GAP * (1 - np.concatenate([[1.0], np.geomspace(0.6, 2e-3, 59), [0.0]]))
@@ -97,32 +79,12 @@ def foil_balance(sim, gas, T_foil):
     """
     sim.surface.T = T_foil
     sim.solve(loglevel=0, refine_grid=False)
-    z, T, k = sim.grid, sim.T, sim.thermal_conductivity
-    # One-sided second-order dT/dz at the foil
-    h1, h2 = z[-1] - z[-2], z[-1] - z[-3]
-    dTdz = (T[-1] * (h2**2 - h1**2) - T[-2] * h2**2 + T[-3] * h1**2) / (h1 * h2 * (h2 - h1))
-    conduction = k[-1] * dTdz
+    conduction = sim.thermal_conductivity[-1] * np.gradient(sim.T, sim.grid, edge_order=2)[-1]
     radiation = EMISSIVITY * SIGMA * (T_foil**4 - T_ROOM**4)
     surf = sim.surface.surface
     gas.TPY = T_foil, P, sim.Y[:, -1]
-    heat_release = -np.dot(surf.get_net_production_rates(gas), gas.partial_molar_enthalpies)
-    theta_O = surf.coverages[surf.species_index("O(S)")]
-    return conduction + radiation - heat_release, theta_O
-
-
-def snapshot(sim):
-    """Every value of the 1D solution, domain by domain."""
-    return [
-        [[sim.value(d, c, j) for j in range(dom.n_points)] for c in range(dom.n_components)]
-        for d, dom in enumerate(sim.domains)
-    ]
-
-
-def restore(sim, values):
-    for d, components in enumerate(values):
-        for c, points in enumerate(components):
-            for j, v in enumerate(points):
-                sim.set_value(d, c, j, v)
+    heat_release = -surf.get_net_production_rates(gas) @ gas.partial_molar_enthalpies
+    return conduction + radiation - heat_release, surf.coverages[surf.species_index("O(S)")]
 
 
 def ignition_temperature(gas, surf, alpha, T_max=900.0, step=8.0, fine=1.0):
@@ -133,12 +95,17 @@ def ignition_temperature(gas, surf, alpha, T_max=900.0, step=8.0, fine=1.0):
     Each such step is retried from the last held state at half the size, down to `fine`.
     Returns the ignition temperature [K] and the held temperatures and heating powers.
     """
-    sim = stagnation_flow(gas, surf, alpha, T_ROOM)
+    sim = stagnation_flow(gas, surf, alpha)
     T, dT = T_ROOM, step
-    power, _ = foil_balance(sim, gas, T)
-    held = [(T, power)]
-    saved = snapshot(sim)
+    held = [(T, foil_balance(sim, gas, T)[0])]
     while T + dT <= T_max:
+        # Every value of the 1D solution, to step back to this held state
+        saved = {
+            (d, c, j): sim.value(d, c, j)
+            for d, dom in enumerate(sim.domains)
+            for c in range(dom.n_components)
+            for j in range(dom.n_points)
+        }
         try:
             power, theta_O = foil_balance(sim, gas, T + dT)
             ok = power > held[-1][1] and theta_O >= 0.5
@@ -147,9 +114,9 @@ def ignition_temperature(gas, surf, alpha, T_max=900.0, step=8.0, fine=1.0):
         if ok:
             T += dT
             held.append((T, power))
-            saved = snapshot(sim)
         elif dT > fine:
-            restore(sim, saved)
+            for key, value in saved.items():
+                sim.set_value(*key, value)
             dT /= 2
         else:
             return T, np.array(held)
@@ -160,20 +127,16 @@ def plot(alphas, T_ign, curves, filename):
     import matplotlib.pyplot as plt
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
-    x, y = zip(*FIGURE_1_DATA.items())
-    ax1.plot(x, y, ls="none", marker="o", mfc="none", mec="0.15", label="experiment, Fig. 1")
-    x, y = zip(*FIGURE_1_MODEL.items())
-    ax1.plot(x, y, color="0.15", lw=1.5, label="paper's model, Fig. 1")
+    ax1.plot(*zip(*FIGURE_1_DATA.items()), ls="none", marker="o", mfc="none", mec="0.15",
+             label="experiment, Fig. 1")
+    ax1.plot(*zip(*FIGURE_1_MODEL.items()), color="0.15", lw=1.5, label="paper's model, Fig. 1")
     ax1.plot(alphas, T_ign, color="#257de0", marker="s", lw=2, label="Cantera, ptcombust.yaml")
     ax1.set(xlim=(0, 1), ylim=(400, 900), xlabel="alpha = p_CH4 / (p_CH4 + p_O2)",
             ylabel="Ignition temperature [K]", title="CH4/O2, 6% in N2, on a Pt foil, 1 atm")
     ax1.legend(frameon=False, loc="lower left")
-    colors = ["#d62728", "#f47230", "#00b894", "#257de0"]
-    for (alpha, held), color in zip(curves.items(), colors):
-        T, power = held[:, 0], held[:, 1]
-        ax2.plot(T, power / 1e3, color=color, lw=2, label=f"alpha = {alpha}")
-        i = np.argmax(power)
-        ax2.plot(T[i], power[i] / 1e3, marker="o", color=color)
+    for (alpha, held), color in zip(curves.items(), ["#d62728", "#f47230", "#00b894"]):
+        ax2.plot(held[:, 0], held[:, 1] / 1e3, color=color, lw=2, label=f"alpha = {alpha}")
+        ax2.plot(held[-1, 0], held[-1, 1] / 1e3, marker="o", color=color)
     ax2.set(xlabel="Foil temperature [K]", ylabel="Heating power [kW/m^2]",
             title="Power the current supplies to hold the foil")
     ax2.legend(frameon=False, loc="upper left")
@@ -188,20 +151,15 @@ def main(plot_file=None, alphas=(0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95), tabl
     gas, surf = phases(table_1)
     print(f"Gas: {gas.n_species} species, {gas.n_reactions} reactions; "
           f"Pt_surf: {surf.n_species} species, {surf.n_reactions} reactions")
-
     print("alpha  Experiment [K]  Paper model [K]  Cantera [K]")
-    T_ign, curves = [], {}
-    for a in alphas:
-        T, held = ignition_temperature(gas, surf, a)
-        T_ign.append(T)
-        curves[a] = held
+    results = {a: ignition_temperature(gas, surf, a) for a in alphas}
+    for a, (T, _) in results.items():
         data = np.interp(a, *zip(*FIGURE_1_DATA.items()))
-        model = FIGURE_1_MODEL.get(round(a, 2), "-")
-        print(f"{a:5.2f}  {data:14.0f}  {model:>15}  {T:11.0f}")
-
+        print(f"{a:5.2f}  {data:14.0f}  {FIGURE_1_MODEL.get(a, '-'):>15}  {T:11.0f}")
     if plot_file:
-        plot(alphas, T_ign, {a: curves[a] for a in (0.5, 0.7, 0.9)}, plot_file)
-    return dict(zip(alphas, T_ign))
+        curves = {a: results[a][1] for a in (0.5, 0.7, 0.9)}
+        plot(alphas, [T for T, _ in results.values()], curves, plot_file)
+    return {a: T for a, (T, _) in results.items()}
 
 
 if __name__ == "__main__":

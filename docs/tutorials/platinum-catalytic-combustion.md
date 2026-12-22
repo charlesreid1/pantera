@@ -68,24 +68,22 @@ The paper prints its mechanism as Table 1. The file writes most adsorption steps
 - **O2 adsorption:** Table 1 gives a sticking coefficient of 0.07 · (300 K / T). The file has the same term, written as a rate constant, plus a second sticking coefficient of 0.023, which raises O2 adsorption by about 75% at 700 K.
 - **CH4 adsorption:** Table 1 gives a sticking coefficient of 0.01. The file writes the step as a rate constant equal to that sticking coefficient with the reaction order in free platinum sites raised from 2 to 2.3.
 
-`phases(table_1=True)` swaps the two steps as printed in Table 1 into the file:
+`phases(table_1=True)` switches off the file's O2 and CH4 adsorption steps with a rate multiplier of zero and adds the two steps as printed in Table 1, from the strings in `TABLE_1`:
 
 ```python
 def phases(table_1=False):
     """Gas and Pt surface from ptcombust.yaml, or with O2 and CH4 adsorption as printed in Table 1."""
-    if not table_1:
-        gas = pt.Solution(MECH, "gas")
-        return gas, pt.Interface(MECH, "Pt_surf", [gas])
-    path = next(
-        os.path.join(d, MECH) for d in pt.get_data_directories()
-        if os.path.exists(os.path.join(d, MECH))
-    )
-    with open(path) as f:
-        text = f.read()
-    assert FILE_O2 in text and FILE_CH4 in text
-    text = text.replace(FILE_O2, TABLE_1_O2).replace(FILE_CH4, TABLE_1_CH4)
-    gas = pt.Solution(yaml=text, name="gas")
-    return gas, pt.Interface(yaml=text, name="Pt_surf", adjacent=[gas])
+    gas = pt.Solution(MECH, "gas")
+    surf = pt.Interface(MECH, "Pt_surf", [gas])
+    if table_1:
+        printed = [pt.Reaction.from_yaml(r, surf) for r in TABLE_1]
+        replaced = {r.equation for r in printed}
+        for i, r in enumerate(surf.reactions()):
+            if r.equation in replaced:
+                surf.set_multiplier(0.0, i)
+        for r in printed:
+            surf.add_reaction(r)
+    return gas, surf
 ```
 
 With Table 1 as printed, the foil ignites far too early: at 700 K for \(\alpha = 0.4\), 644 K for \(\alpha = 0.5\), and below 500 K from \(\alpha = 0.6\) up, against 790 K to 580 K in the experiments. On an oxygen-covered surface the fraction of free sites is between 0.001 and 0.015, and the order of 2.3 in free sites slows CH4 adsorption by a factor of 3.5 to 8 against an order of 2. The file reproduces Figure 1 and Table 1 does not, so the paper's own calculations most likely used the file's version of these two steps. The rest of the tutorial uses `ptcombust.yaml` as Cantera ships it.
@@ -95,10 +93,10 @@ With Table 1 as printed, the foil ignites far too early: at 700 K for \(\alpha =
 `stagnation_flow()` sets up Cantera's `ImpingingJet` for one mixture. The nozzle feeds the mixture at room temperature, and the foil starts covered by oxygen, as the paper reports for the surface before ignition:
 
 ```python
-def stagnation_flow(gas, surf, alpha, T_foil):
-    """Cantera's stagnation flow from a nozzle at T_ROOM onto a foil at T_foil, oxygen-covered at the start."""
+def stagnation_flow(gas, surf, alpha):
+    """Cantera's stagnation flow from a nozzle onto a foil, both at T_ROOM, the foil oxygen-covered."""
     gas.TPX = T_ROOM, P, feed(alpha)
-    surf.TP = T_foil, P
+    surf.TP = T_ROOM, P
     surf.coverages = "O(S):0.9, PT(S):0.1"
     # Fixed grid, clustered toward the foil at z = GAP
     grid = GAP * (1 - np.concatenate([[1.0], np.geomspace(0.6, 2e-3, 59), [0.0]]))
@@ -130,24 +128,19 @@ def foil_balance(sim, gas, T_foil):
     """
     sim.surface.T = T_foil
     sim.solve(loglevel=0, refine_grid=False)
-    z, T, k = sim.grid, sim.T, sim.thermal_conductivity
-    # One-sided second-order dT/dz at the foil
-    h1, h2 = z[-1] - z[-2], z[-1] - z[-3]
-    dTdz = (T[-1] * (h2**2 - h1**2) - T[-2] * h2**2 + T[-3] * h1**2) / (h1 * h2 * (h2 - h1))
-    conduction = k[-1] * dTdz
+    conduction = sim.thermal_conductivity[-1] * np.gradient(sim.T, sim.grid, edge_order=2)[-1]
     radiation = EMISSIVITY * SIGMA * (T_foil**4 - T_ROOM**4)
     surf = sim.surface.surface
     gas.TPY = T_foil, P, sim.Y[:, -1]
-    heat_release = -np.dot(surf.get_net_production_rates(gas), gas.partial_molar_enthalpies)
-    theta_O = surf.coverages[surf.species_index("O(S)")]
-    return conduction + radiation - heat_release, theta_O
+    heat_release = -surf.get_net_production_rates(gas) @ gas.partial_molar_enthalpies
+    return conduction + radiation - heat_release, surf.coverages[surf.species_index("O(S)")]
 ```
 
 ## Ignition procedure
 
 The paper raises the current in steps. A higher current holds the foil at a higher temperature only while the heating power rises with foil temperature. Past the maximum of the heating power, the surface heat release grows faster than the losses, no steady state near the last one exists, and the foil jumps to the lit state. For rich mixtures the oxygen layer can also clear before that maximum, which frees the platinum sites and ends the unlit state.
 
-`ignition_temperature()` starts the foil at room temperature and raises it in 8 K steps. A step fails when the heating power stops rising, when the oxygen coverage falls below 0.5, or when Cantera finds no steady state. After a failed step, the search goes back to the last held state and tries half the step, down to 1 K. `snapshot()` and `restore()` copy the 1D solution in memory, so each retry starts from the unlit state:
+`ignition_temperature()` starts the foil at room temperature and raises it in 8 K steps. A step fails when the heating power stops rising, when the oxygen coverage falls below 0.5, or when Cantera finds no steady state. After a failed step, the search goes back to the last held state and tries half the step, down to 1 K. Before each step the search copies every value of the 1D solution in memory, so each retry starts from the unlit state:
 
 ```python
 def ignition_temperature(gas, surf, alpha, T_max=900.0, step=8.0, fine=1.0):
@@ -158,12 +151,17 @@ def ignition_temperature(gas, surf, alpha, T_max=900.0, step=8.0, fine=1.0):
     Each such step is retried from the last held state at half the size, down to `fine`.
     Returns the ignition temperature [K] and the held temperatures and heating powers.
     """
-    sim = stagnation_flow(gas, surf, alpha, T_ROOM)
+    sim = stagnation_flow(gas, surf, alpha)
     T, dT = T_ROOM, step
-    power, _ = foil_balance(sim, gas, T)
-    held = [(T, power)]
-    saved = snapshot(sim)
+    held = [(T, foil_balance(sim, gas, T)[0])]
     while T + dT <= T_max:
+        # Every value of the 1D solution, to step back to this held state
+        saved = {
+            (d, c, j): sim.value(d, c, j)
+            for d, dom in enumerate(sim.domains)
+            for c in range(dom.n_components)
+            for j in range(dom.n_points)
+        }
         try:
             power, theta_O = foil_balance(sim, gas, T + dT)
             ok = power > held[-1][1] and theta_O >= 0.5
@@ -172,9 +170,9 @@ def ignition_temperature(gas, surf, alpha, T_max=900.0, step=8.0, fine=1.0):
         if ok:
             T += dT
             held.append((T, power))
-            saved = snapshot(sim)
         elif dT > fine:
-            restore(sim, saved)
+            for key, value in saved.items():
+                sim.set_value(*key, value)
             dT /= 2
         else:
             return T, np.array(held)
@@ -200,10 +198,10 @@ EMISSIVITY = 0.1  # Pt foil emissivity, radiating to T_ROOM
 
 Two rounds of changes to these values tested how much they matter. The root-mean-square difference from the experiments, over \(\alpha\) from 0.4 to 0.95, was:
 
-- **Chosen values, 0.1 m/s and emissivity 0.1:** 20.4 K.
-- **Half the feed velocity, 0.05 m/s:** 19.4 K, with ignition 6 K to 11 K cooler for \(\alpha\) up to 0.7.
-- **Twice the feed velocity, 0.2 m/s:** 23.0 K, with ignition 4 K to 9 K hotter for \(\alpha\) up to 0.7.
-- **Half the emissivity, 0.05:** 20.7 K, with ignition up to 19 K cooler at \(\alpha = 0.4\).
+- **Chosen values, 0.1 m/s and emissivity 0.1:** 21.0 K.
+- **Half the feed velocity, 0.05 m/s:** 19.2 K, with ignition 6 K to 11 K cooler for \(\alpha\) up to 0.7.
+- **Twice the feed velocity, 0.2 m/s:** 22.3 K, with ignition 4 K to 9 K hotter for \(\alpha\) up to 0.7.
+- **Half the emissivity, 0.05:** 21.3 K, with ignition up to 19 K cooler at \(\alpha = 0.4\).
 
 None of the changes moves the curve by more than 20 K, and none changes its shape, so the script keeps the round numbers. The paper's own model line differs from the same experiments by a root-mean-square 19 K.
 
@@ -218,11 +216,11 @@ The full script below runs the eight mixtures in about 6 minutes, prints the ign
 - **α 0.80:** experiment 632 K, paper's model 652 K, Cantera 663 K.
 - **α 0.85:** experiment 606 K, Cantera 627 K.
 - **α 0.90:** experiment 579 K, paper's model 569 K, Cantera 575 K.
-- **α 0.95:** experiment 538 K, paper's model 498 K, Cantera 504 K.
+- **α 0.95:** experiment 538 K, paper's model 498 K, Cantera 501 K.
 
-The Cantera model follows the experiments within 5 K at \(\alpha = 0.4\), 0.5, and 0.9. In between it runs hot, by up to 31 K at \(\alpha = 0.8\), where the paper's own model also runs 20 K hot. At \(\alpha = 0.95\) both models ignite 34 K to 40 K below the experiment. At that fuel fraction, the oxygen layer clears at 504 K and carbon covers the surface before the heating power reaches a maximum.
+The Cantera model follows the experiments within 5 K at \(\alpha = 0.4\), 0.5, and 0.9. In between it runs hot, by up to 31 K at \(\alpha = 0.8\), where the paper's own model also runs 20 K hot. At \(\alpha = 0.95\) both models ignite 37 K to 40 K below the experiment. At that fuel fraction, the oxygen layer clears at 501 K and carbon covers the surface before the heating power reaches a maximum.
 
-![Left: ignition temperature against alpha from 0.3 to 1.0. The experimental circles fall from 804 K at alpha 0.32 to 529 K at alpha 0.96. The paper's model line and the Cantera curve both follow the circles, with the Cantera curve up to 31 K hot between alpha 0.6 and 0.85 and both models 34 K to 40 K low at alpha 0.95. Right: heating power against foil temperature for alpha 0.5, 0.7, and 0.9. The three curves rise together from 300 K; the alpha 0.5 and 0.7 curves flatten and end at 764 K and 708 K, and the alpha 0.9 curve ends at 575 K, where the oxygen layer clears.](img/platinum-catalytic-combustion.png)
+![Left: ignition temperature against alpha from 0.3 to 1.0. The experimental circles fall from 804 K at alpha 0.32 to 529 K at alpha 0.96. The paper's model line and the Cantera curve both follow the circles, with the Cantera curve up to 31 K hot between alpha 0.6 and 0.85 and both models 37 K to 40 K low at alpha 0.95. Right: heating power against foil temperature for alpha 0.5, 0.7, and 0.9. The three curves rise together from 300 K; the alpha 0.5 and 0.7 curves flatten and end at 764 K and 708 K, and the alpha 0.9 curve ends at 575 K, where the oxygen layer clears.](img/platinum-catalytic-combustion.png)
 
 **Figure 2.** Left: ignition temperature against methane fraction, experiments and model line read off the paper's Figure 1, and the Cantera model. Right: the heating power the current supplies to hold the foil, up to ignition, for three methane fractions; the dot on each curve marks the last foil temperature the current holds.
 
