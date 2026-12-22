@@ -2,6 +2,37 @@
 
 Pantera's release history. Commit hashes link to the commits on github.com.
 
+## 3.7.0 (2026-12-22)
+
+Reaction network graphs, a Hougen-Watson rate type, and more tutorials. Merge commit: [`7e833ab`](https://github.com/charlesreid1/pantera/commit/7e833aba3176a041fe0a58f4a8913edd9acf062b).
+
+### Added
+
+- `pt.graphs`, a module of reaction network graphs on NumPy alone ([`6a10d79`](https://github.com/charlesreid1/pantera/commit/6a10d791a9bebbae91e298683ffd062819fc3633), [`3215bc6`](https://github.com/charlesreid1/pantera/commit/3215bc62077aecf79a533c1ee83a17ca9603d121)). The module covers:
+    - species graphs, element flux graphs, and the relation graphs of DRG (directed relation graph) and DRGEP (directed relation graph with error propagation) mechanism reduction ([`fcee8f9`](https://github.com/charlesreid1/pantera/commit/fcee8f9aa46ef24271f118471592536918aa9a72));
+    - path searches, among them `strongest_paths()`, `shortest_path()`, and `widest_paths()` for DRG's weakest-link path coefficient ([`d073a99`](https://github.com/charlesreid1/pantera/commit/d073a99ffb9bbcead98d0106b2050f7c4767ead3));
+    - centrality and Graphviz DOT export.
+- Element flux tools in `pt.graphs` ([`c02eb7f`](https://github.com/charlesreid1/pantera/commit/c02eb7fc4be92e56734033f978acd1094e6cfd25)):
+    - `flux_graph()` builds the flux from net rates of progress and conserves the element in every reaction, including the reactions Cantera's `ReactionPathDiagram` skips;
+    - `element_transfers()`, `integrated_flux_graph()` for flux summed over a run, `branching()`, `lump()` for flux between species classes, `strongest_path()`, and line widths in `to_dot()`.
+- Chemical reaction network theory in `pt.graphs`, after Feinberg (1987): complex graphs, linkage and strong linkage classes, weak reversibility, and deficiency, tested on the paper's networks ([`32c7732`](https://github.com/charlesreid1/pantera/commit/32c7732cdf9680858957efceb75cf2e617148f15)).
+- `pantera.rates`, imported as `pt.rates`, with a `Hougen-Watson` rate type for catalytic rate laws with an adsorption denominator. A mechanism file loads the rate type through its `extensions` section, and the reverse rate comes from the gas thermo ([`6b3b715`](https://github.com/charlesreid1/pantera/commit/6b3b71533b32a78b50732a051df57e5fba3417e7)).
+- The bundled mechanism `xu_froment_1989.yaml`: methane steam reforming, water-gas shift, and methanation over Ni/MgAl2O4, after Xu and Froment (1989), with species and thermo taken by reference from GRI-Mech 3.0 ([`6b3b715`](https://github.com/charlesreid1/pantera/commit/6b3b71533b32a78b50732a051df57e5fba3417e7)).
+- `import_chemkin(permissive=True)` keeps the first of repeated thermo or transport entries, as Chemkin does ([`834d61a`](https://github.com/charlesreid1/pantera/commit/834d61a6b0842cc71c7d85234d2ecedcf6c79277)).
+- Docs:
+    - a Graphs guide and API page, with figures of the hydrogen-oxygen species graph, a carbon flux graph, and DRG against DRGEP ([`3215bc6`](https://github.com/charlesreid1/pantera/commit/3215bc62077aecf79a533c1ee83a17ca9603d121), [`554e37a`](https://github.com/charlesreid1/pantera/commit/554e37a4a82b3b87db267ed74da821716c7ada02)), and a Graphs card on the Home page ([`34307ab`](https://github.com/charlesreid1/pantera/commit/34307ab0de7ccb294373e8a7c24a16068aea9561));
+    - code blocks marked `dot` draw in the browser with Graphviz compiled to WebAssembly ([`cfaa355`](https://github.com/charlesreid1/pantera/commit/cfaa355d501f1de7f622b4f08ba1f1116de9b3eb));
+    - a Rates API page, and a Mechanisms page section on taking species, and optionally reactions, from another mechanism file by reference ([`723da72`](https://github.com/charlesreid1/pantera/commit/723da72af8dac44ead958ea4c2e0361e450cbb6a)).
+- Tutorials:
+    - Mechanism Reduction with Error Propagation, DRGEP on the LLNL iso-octane mechanism, after Pepiot-Desjardins and Pitsch (2008) ([`7f76f02`](https://github.com/charlesreid1/pantera/commit/7f76f027d237c7d75f72676f5fcac322e1d139d4));
+    - Low- and High-Temperature Iso-Octane Oxidation, ignition delays at 40 bar and lumped carbon flux graphs, after Curran et al. (2002) ([`157e9ab`](https://github.com/charlesreid1/pantera/commit/157e9abb6909f5729344896c41ed5d41e0d07eeb));
+    - Routes to the First Aromatic Ring, a sooting acetylene flame with USC Mech II, after Bastin et al. (1989) and Miller and Melius (1992) ([`e4a3bab`](https://github.com/charlesreid1/pantera/commit/e4a3bab4b3bd39d568375445a312aebf28f342bb));
+    - Methane Steam Reforming Kinetics, the Xu and Froment (1989) rate equations in an isothermal packed bed ([`383ab9d`](https://github.com/charlesreid1/pantera/commit/383ab9d5340479eed8ec1946160c10fb521f4e24)).
+
+### Changed
+
+- The Skeletal Mechanism by Directed Relation Graph tutorial builds its relation graphs and runs its search with `pt.graphs` ([`a4bca9d`](https://github.com/charlesreid1/pantera/commit/a4bca9d501ac8a89e3167cf1ebf97786291e9b24)).
+
 ## 3.6.0 (2026-12-21)
 
 Tutorials. Merge commit: [`6688eb6`](https://github.com/charlesreid1/pantera/commit/6688eb6535ac43b02eac445ff4120e1ce6af493a).
