@@ -10,7 +10,7 @@ import cantera as ct
 import numpy as np
 
 __all__ = [
-    "Graph", "species_graph", "flux_graph", "drg_graph",
+    "Graph", "species_graph", "flux_graph", "drg_graph", "drgep_graph",
     "reachable", "strongest_paths", "shortest_path",
     "degree", "pagerank", "betweenness",
 ]
@@ -98,6 +98,21 @@ def drg_graph(gas):
     return Graph(gas.species_names, r)
 
 
+def drgep_graph(gas):
+    """
+    Direct interaction coefficients of DRGEP at the gas's current state: r[A, B], the net
+    contribution of reactions involving B to A's source term over the larger of A's
+    production and consumption (Pepiot-Desjardins and Pitsch 2008, Eqs. 4-6).
+    """
+    nuw = (gas.product_stoich_coeffs - gas.reactant_stoich_coeffs) * gas.net_rates_of_progress
+    involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
+    scale = np.maximum(np.maximum(nuw, 0).sum(axis=1), np.maximum(-nuw, 0).sum(axis=1))[:, None]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r = np.where(scale > 0, np.abs(nuw @ involved.T) / scale, 0.0)
+    np.fill_diagonal(r, 0.0)
+    return Graph(gas.species_names, r)
+
+
 def reachable(graph, sources, threshold=0.0):
     """Names of every species reachable from ``sources`` along edges at or above ``threshold``, sources included."""
     seen, stack = set(), [graph.index(s) for s in sources]
@@ -112,8 +127,8 @@ def reachable(graph, sources, threshold=0.0):
 def strongest_paths(graph, sources):
     """
     For each species, the largest product of edge weights along any path from ``sources``
-    (1 for a source), by a Dijkstra-style search. With DRG weights this is the DRGEP
-    coefficient (Pepiot-Desjardins and Pitsch 2008). Weights must lie in [0, 1].
+    (1 for a source), by a Dijkstra-style search. On a drgep_graph() this is the DRGEP
+    coefficient R (Pepiot-Desjardins and Pitsch 2008, Eqs. 14-15). Weights must lie in [0, 1].
     """
     best = np.zeros(len(graph.names))
     heap = [(-1.0, graph.index(s)) for s in sources]

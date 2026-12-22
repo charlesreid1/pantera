@@ -72,27 +72,29 @@ The five largest carbon fluxes trace the main oxidation path, CH4 to CH3 to CH3O
 
 ## Directed relation graphs
 
-`pt.graphs.drg_graph(gas)` builds the directed relation graph (DRG) of Lu and Law (2005) at the gas's current state. The weight \(r_{AB}\) is the share of species \(A\)'s production and consumption that runs through reactions involving species \(B\), between 0 and 1. A species that \(A\) depends on strongly has a large \(r_{AB}\).
+A directed relation graph links each species \(A\) to the species \(B\) it depends on, with an edge weight \(r_{AB}\) between 0 and 1. `pt.graphs` builds the graph at the gas's current state with two definitions of the weight:
 
-Two searches on a DRG pick the species a set of targets depends on:
+- `pt.graphs.drg_graph(gas)`: Eq. (1) of Lu and Law (2005), the share of \(A\)'s production and consumption, added together, that runs through reactions involving \(B\).
+- `pt.graphs.drgep_graph(gas)`: Eq. (4) of Pepiot-Desjardins and Pitsch (2008), the net contribution of reactions involving \(B\) to \(A\)'s source term, over the larger of \(A\)'s total production and total consumption. When \(B\) takes part in all of \(A\)'s consumption and \(A\)'s consumption matches its production, this weight is 1 and Eq. (1) gives 1/2.
 
-- `pt.graphs.reachable(graph, sources, threshold)` keeps every species reachable from the sources along edges with \(r_{AB} \geq\) `threshold`. This search is the DRG reduction method.
-- `pt.graphs.strongest_paths(graph, sources)` gives each species the largest product of edge weights along any path from the sources, by a Dijkstra-style search. With DRG weights this product is the DRG with error propagation (DRGEP) coefficient of Pepiot-Desjardins and Pitsch (2008), and keeping species whose coefficient passes a threshold is the DRGEP reduction method.
+Two searches pick the species a set of targets depends on:
+
+- `pt.graphs.reachable(graph, sources, threshold)` keeps every species reachable from the sources along edges with \(r_{AB} \geq\) `threshold`. On a `drg_graph()` this search is the DRG reduction method.
+- `pt.graphs.strongest_paths(graph, sources)` gives each species the largest product of edge weights along any path from the sources, by a Dijkstra-style search. On a `drgep_graph()` this product is the coefficient \(R\) of DRG with error propagation (DRGEP), the paper's Eqs. (14) and (15), and keeping species whose \(R\) passes a threshold is the DRGEP selection.
 
 At the 1600 K state above, with methane and oxygen as the targets:
 
 ```python
-drg = pt.graphs.drg_graph(gas)
-len(pt.graphs.reachable(drg, ["CH4", "O2"], 0.1))     # 20
-coefficients = pt.graphs.strongest_paths(drg, ["CH4", "O2"])
-sum(c >= 0.1 for c in coefficients.values())          # 14
+len(pt.graphs.reachable(pt.graphs.drg_graph(gas), ["CH4", "O2"], 0.1))   # 20
+R = pt.graphs.strongest_paths(pt.graphs.drgep_graph(gas), ["CH4", "O2"])
+sum(c >= 0.1 for c in R.values())                                        # 16
 ```
 
-DRGEP keeps fewer species at the same threshold: a weak edge deep in a path lowers the product for every species beyond that edge, while the DRG search only checks each edge on its own. The [Skeletal Mechanism by Directed Relation Graph](tutorials/ethylene-skeletal-mechanism.md) tutorial runs the DRG reduction over many states with these two functions.
+DRGEP keeps fewer species at the same threshold, because a weak edge anywhere on a path lowers the product for every species beyond that edge. The full DRGEP method of the paper adds more on top of this coefficient: a scaling of each target's coefficients by how active the target is at each state, group-based coefficients for species removed together, and a check that keeps every remaining intermediate produced and consumed. The [Skeletal Mechanism by Directed Relation Graph](tutorials/ethylene-skeletal-mechanism.md) tutorial runs the DRG reduction over many states.
 
-![Bar chart of DRGEP coefficients from CH4 and O2 for the 24 species with the largest coefficients, on a log scale from 0.01 to 1, with a dashed line at the 0.1 threshold. Fourteen bars rise above the line. Orange bars mark the species the DRG search keeps at the same threshold, which include C2H5, C2H4, C2H3, and CH2CHO below the line.](img/graphs-drg-drgep.png)
+![Bar chart of DRGEP coefficients R from CH4 and O2 for the 24 species with the largest coefficients, on a log scale, with a dashed line at the 0.1 threshold. Sixteen bars rise above the line. Orange bars mark the species the DRG search keeps at the same threshold, which include C2H3, CH2CHO, and CH2CO below the line.](img/graphs-drg-drgep.png)
 
-**Figure 3.** DRGEP coefficients from CH4 and O2 at the 1600 K state. The DRGEP method keeps the 14 species above the dashed line at a threshold of 0.1. The DRG search at the same threshold keeps 20 species: the 18 orange bars, among them C2H5, C2H4, C2H3, and CH2CHO with DRGEP coefficients below the threshold, plus C2H2 and CH2CO, whose coefficients fall outside the 24 species shown.
+**Figure 3.** DRGEP coefficients \(R\) from CH4 and O2 at the 1600 K state. The DRGEP selection keeps the 16 species above the dashed line at a threshold of 0.1. The DRG search at the same threshold keeps 20 species: the 19 orange bars, among them C2H3, CH2CHO, and CH2CO with \(R\) below the threshold, plus C2H2, whose coefficient falls outside the 24 species shown.
 
 ## Centrality
 

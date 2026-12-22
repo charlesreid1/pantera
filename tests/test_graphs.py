@@ -51,3 +51,32 @@ def test_state_graphs():
     assert max(out, key=out.get) == "CH3"
     r = pt.graphs.drg_graph(gas).weights
     assert r.min() >= 0 and r.max() <= 1 + 1e-12
+
+
+TOY = """
+phases:
+- name: toy
+  thermo: ideal-gas
+  elements: [Ar]
+  species: [X, A, B, P]
+  kinetics: gas
+  state: {T: 1000.0, P: 1 atm, X: {X: 0.3, A: 0.2, B: 0.4, P: 0.1}}
+species:
+- {name: X, composition: {Ar: 1}, thermo: {model: constant-cp, cp0: 20.8 J/mol/K}}
+- {name: A, composition: {Ar: 1}, thermo: {model: constant-cp, cp0: 20.8 J/mol/K}}
+- {name: B, composition: {Ar: 1}, thermo: {model: constant-cp, cp0: 20.8 J/mol/K}}
+- {name: P, composition: {Ar: 2}, thermo: {model: constant-cp, cp0: 20.8 J/mol/K}}
+reactions:
+- {equation: X => A, rate-constant: {A: 1.0, b: 0, Ea: 0}}
+- {equation: A + B => P, rate-constant: {A: 3.0e3, b: 0, Ea: 0}}
+"""
+
+
+def test_interaction_coefficients():
+    """A is made from X and consumed with B: Eq. 1 of Lu and Law against Eq. 4 of Pepiot-Desjardins and Pitsch."""
+    gas = pt.Solution(yaml=TOY)
+    w1, w2 = gas.net_rates_of_progress
+    drg, drgep = pt.graphs.drg_graph(gas), pt.graphs.drgep_graph(gas)
+    a, b = gas.species_index("A"), gas.species_index("B")
+    assert drg.weights[a, b] == pytest.approx(w2 / (w1 + w2))
+    assert drgep.weights[a, b] == pytest.approx(w2 / max(w1, w2))

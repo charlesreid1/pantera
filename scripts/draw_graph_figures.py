@@ -91,7 +91,7 @@ def flux_figure(gas, path, keep=0.01):
 def drgep_figure(gas, path, threshold=0.1, top=24):
     drg = pt.graphs.drg_graph(gas)
     kept_drg = set(pt.graphs.reachable(drg, ["CH4", "O2"], threshold))
-    coeff = pt.graphs.strongest_paths(drg, ["CH4", "O2"])
+    coeff = pt.graphs.strongest_paths(pt.graphs.drgep_graph(gas), ["CH4", "O2"])
     names = sorted(coeff, key=coeff.get, reverse=True)[:top]
     fig, ax = plt.subplots(figsize=(9, 4.2))
     colors = [ORANGE if n in kept_drg else "0.8" for n in names]
@@ -101,7 +101,7 @@ def drgep_figure(gas, path, threshold=0.1, top=24):
                 textcoords="offset points", ha="right", fontsize=9)
     ax.set_xticks(range(len(names)), names, rotation=60, fontsize=8)
     ax.set_yscale("log")
-    ax.set_ylabel("DRGEP coefficient from CH4 and O2")
+    ax.set_ylabel("DRGEP coefficient R from CH4 and O2")
     ax.set_title(f"DRG keeps the orange species at r ≥ {threshold}; "
                  f"DRGEP keeps the bars above the dashed line", fontsize=10)
     ax.spines[["top", "right"]].set_visible(False)
