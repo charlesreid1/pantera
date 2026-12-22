@@ -17,6 +17,7 @@ def small():
 def test_searches(small):
     g = pt.graphs
     assert g.strongest_paths(small, ["A"]) == {"A": 1.0, "B": 0.5, "C": 0.25, "D": 0.25}
+    assert g.widest_paths(small, ["A"]) == {"A": 1.0, "B": 0.5, "C": 0.5, "D": 0.5}
     assert g.shortest_path(small, "A", "D") == ["A", "C", "D"]
     assert g.shortest_path(small, "D", "A") is None
     assert g.reachable(small, ["A"], 0.3) == ["A", "B", "C", "D"]

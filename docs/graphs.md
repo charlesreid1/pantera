@@ -82,10 +82,11 @@ A directed relation graph links each species \(A\) to the species \(B\) it depen
 - `pt.graphs.drg_graph(gas)`: Eq. (1) of Lu and Law (2005), the share of \(A\)'s production and consumption, added together, that runs through reactions involving \(B\).
 - `pt.graphs.drgep_graph(gas)`: Eq. (4) of Pepiot-Desjardins and Pitsch (2008), the net contribution of reactions involving \(B\) to \(A\)'s source term, over the larger of \(A\)'s total production and total consumption. When \(B\) takes part in all of \(A\)'s consumption and \(A\)'s consumption matches its production, this weight is 1 and Eq. (1) gives 1/2.
 
-Two searches pick the species a set of targets depends on:
+Three searches pick the species a set of targets depends on:
 
 - `pt.graphs.reachable(graph, sources, threshold)` keeps every species reachable from the sources along edges with \(r_{AB} \geq\) `threshold`. On a `drg_graph()` this search is the DRG reduction method.
 - `pt.graphs.strongest_paths(graph, sources)` gives each species the largest product of edge weights along any path from the sources, by a Dijkstra-style search. On a `drgep_graph()` this product is the DRGEP coefficient \(R\), Eqs. (14) and (15) of Pepiot-Desjardins and Pitsch, and keeping species whose \(R\) passes a threshold is the DRGEP selection.
+- `pt.graphs.widest_paths(graph, sources)` gives each species the largest weakest-edge weight along any path from the sources. This weight is the threshold above which the DRG search drops the species, Eqs. (12) and (13) of Pepiot-Desjardins and Pitsch, so it ranks species the way DRG does, with no error propagation.
 
 At the 1600 K state above, with methane and oxygen as the targets:
 

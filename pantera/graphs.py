@@ -11,7 +11,7 @@ import numpy as np
 
 __all__ = [
     "Graph", "species_graph", "flux_graph", "drg_graph", "drgep_graph",
-    "reachable", "strongest_paths", "shortest_path",
+    "reachable", "strongest_paths", "widest_paths", "shortest_path",
     "degree", "pagerank", "betweenness",
 ]
 
@@ -141,6 +141,26 @@ def strongest_paths(graph, sources):
             strength = -neg * graph.weights[a, b]
             if strength > best[b]:
                 heapq.heappush(heap, (-strength, b))
+    return dict(zip(graph.names, best.tolist()))
+
+
+def widest_paths(graph, sources):
+    """
+    For each species, the largest weakest-edge weight along any path from ``sources``
+    (1 for a source): the bottleneck path search. On a DRG this is the threshold above which
+    the DRG search drops the species (Pepiot-Desjardins and Pitsch 2008, Eqs. 12-13).
+    """
+    best = np.zeros(len(graph.names))
+    heap = [(-1.0, graph.index(s)) for s in sources]
+    while heap:
+        neg, a = heapq.heappop(heap)
+        if -neg <= best[a]:
+            continue
+        best[a] = -neg
+        for b in np.flatnonzero(graph.weights[a]):
+            width = min(-neg, graph.weights[a, b])
+            if width > best[b]:
+                heapq.heappush(heap, (-width, b))
     return dict(zip(graph.names, best.tolist()))
 
 
