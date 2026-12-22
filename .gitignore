@@ -56,3 +56,7 @@ docs/_build/
 # Documentation site build and local venv
 site/
 .venv/
+
+# Local working files
+attic/
+plan-*

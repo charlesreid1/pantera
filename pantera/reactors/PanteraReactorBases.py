@@ -93,20 +93,31 @@ class PanteraReactor(ct.Reactor):
         (``'T'`` for temperature, or a species name), as a list of
         ``(equation, coefficient)`` pairs sorted by magnitude.
 
-        Call this on a network that has not been advanced yet. The
-        temperature coefficients assume an ideal gas.
+        Call this on a network that has not been advanced yet. For a
+        constant-pressure reactor the temperature coefficients hold for
+        any equation of state; for a constant-volume reactor they assume
+        an ideal gas.
         """
         phase = _phase(self)
         for i in range(phase.n_reactions):
             self.add_sensitivity_reaction(i)
         net.advance(t_end)
 
+        prefix = self.name + ': '
         names = [net.component_name(i) for i in range(net.n_vars)]
-        rows = [i for i, n in enumerate(names) if n.startswith(self.name + ': ')]
+        rows = [i for i, n in enumerate(names) if n.startswith(prefix)]
+        components = [names[i][len(prefix):] for i in rows]
         state = self.get_state()
         S = net.sensitivities()[rows]
 
-        if species == 'T':
+        if species == 'T' and 'enthalpy' in components:
+            # dh = cp dT + sum_k h_k dY_k at constant P, with h = H/m, for any equation of state
+            D = S * state[:, None]
+            m, H = state[0], state[1]
+            h_k = phase.partial_molar_enthalpies / phase.molecular_weights
+            dT = (D[1] / m - H / m**2 * D[0] - h_k @ D[2:]) / phase.cp_mass
+            coeffs = dT / phase.T
+        elif species == 'T':
             # dT = (du - sum_k u_k dY_k) / cv, with u = U/m, for an ideal gas
             D = S * state[:, None]
             m, U = state[0], state[2]
@@ -114,7 +125,7 @@ class PanteraReactor(ct.Reactor):
             dT = (D[2] / m - U / m**2 * D[0] - u_k @ D[3:]) / phase.cv_mass
             coeffs = dT / phase.T
         else:
-            coeffs = S[3 + phase.species_index(species)]
+            coeffs = S[components.index(species)]
 
         order = np.argsort(-np.abs(coeffs))[:top]
         return [(phase.reaction(int(i)).equation, float(coeffs[i])) for i in order]

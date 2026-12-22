@@ -32,11 +32,11 @@ pr = pt.PanteraReactor(g, params={'aidt_target': 1e-3})
 
 ## Piston-cylinder reactors
 
-A piston-cylinder reactor is a reactor plus a `ct.Wall` (the piston) and an environment `ct.Reservoir`. The wall's expansion coefficient `K` sets how fast the reactor volume responds to pressure differences:
+A piston-cylinder reactor is a reactor plus a `ct.Wall` (the piston) and an environment `ct.Reservoir`. The wall's expansion coefficient \(K\) sets how fast the reactor volume responds to pressure differences:
 
-```
-dV/dt = K * A * (P_left - P_right)
-```
+$$
+\frac{dV}{dt} = K A \left(P_\text{left} - P_\text{right}\right)
+$$
 
 - `PistonCylinder` (alias `PC`): the base class, with no wall parameters set. With no `environment` argument, the environment is air at the reactor's temperature and pressure.
 - `IsobaricPC`: a weightless piston with a large expansion coefficient (`K = 1e6`), which holds the reactor at constant pressure.
@@ -72,7 +72,7 @@ print(pc.volume, pc.T)   # 1e-4 m^3, about 723 K
 
 ## `AutoignitionReactor`
 
-`AutoignitionReactor` is an `IsobaricPC` for constant-pressure autoignition studies. The autoignition delay time is the time at which `dT/dt` peaks. The constructor reads an initial composition from `params['X']` or `params['Y']`.
+`AutoignitionReactor` is a `PanteraReactor` built on Cantera's `ConstPressureReactor`, for constant-pressure autoignition studies. `ConstPressureReactor` holds the pressure constant without a piston and makes no ideal-gas assumption: the reactor's state is its mass, enthalpy, and mass fractions, and the gas phase's own equation of state gives the temperature, so a Redlich-Kwong or Peng-Robinson phase works the same way as an ideal gas. The autoignition delay time is the time at which `dT/dt` peaks. The constructor reads an initial composition from `params['X']` or `params['Y']`.
 
 `autoignition_time(t_max=1.0)` steps the reactor in a `PanteraReactorNet` until `dT/dt` peaks and returns the time of the peak, or `None` if the mixture has not ignited by `t_max`. The mixture counts as ignited once its temperature has risen 400 K above the starting temperature and `dT/dt` has fallen below 10% of its peak, so a mixture that heats up by less than 400 K, such as a very lean mixture, returns `None`:
 
@@ -85,6 +85,16 @@ g.TP = 1200, pt.one_atm
 r = pt.AutoignitionReactor(contents=g)
 print(r.autoignition_time())   # about 0.0455 s
 ```
+
+!!! note "Absolute tolerance for radicals"
+    `autoignition_time()` sets the absolute tolerance of the network it builds to `net.atol = 1e-18`, below Cantera's default of `1e-15`. During the induction period, radical mass fractions such as H, O, and OH sit near `1e-16`, for a mixture that starts with no radicals and for a mixture seeded with H atoms at a mass fraction below `1e-15`. At the default tolerance the integrator treats mass fractions below `1e-15` as noise and can take steps so large that the radicals stay pinned near `1e-16` instead of growing. Ignition is the exponential growth of that radical pool through chain branching, so pinned radicals delay ignition: hydrogen-air started at exactly 1000 K ignites 11% late at the default tolerance, and in one run its OH mole fraction stayed at `5e-16` for 10 ms. At `1e-18` the integrator resolves the radicals and the delay falls between the delays at 999 K and 1001 K. When you pass your own network with `autoignition_time(net=net)`, the method leaves that network's tolerance alone, so set `net.atol = 1e-18` yourself:
+
+    ```python
+    r = pt.AutoignitionReactor(contents=g)
+    net = pt.PanteraReactorNet([r])
+    net.atol = 1e-18
+    print(r.autoignition_time(net=net))
+    ```
 
 ## Adiabatic and isothermal reactors
 

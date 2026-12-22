@@ -124,11 +124,11 @@ net = ct.ReactorNet([reactor])
 net.advance(0.01)
 ```
 
-The pressure difference across the wall drives the volume change through the expansion coefficient `K` and wall area `A`:
+The pressure difference across the wall drives the volume change through the expansion coefficient \(K\) and wall area \(A\):
 
-```
-dV/dt = K * A * (P_left - P_right)
-```
+$$
+\frac{dV}{dt} = K A \left(P_\text{left} - P_\text{right}\right)
+$$
 
 `PistonCylinderNet` accepts an `environment` gas for the reservoir side of the wall. See [Reactors](reactors.md) for the isobaric, isochoric, and prescribed-compression piston variants.
 
@@ -163,7 +163,7 @@ net.advance(0.05)
 print(net.T)                        # about 2000 K
 ```
 
-The reactor starts from equilibrium products so that the flame is lit. A shorter residence time lowers the steady temperature, and below about 30 microseconds the flame blows out and the reactor cools to the inlet temperature. With no `inlet` gas, the inlet holds a copy of `contents`.
+The reactor starts from equilibrium products so that the flame is lit. A shorter residence time lowers the steady temperature, and below about 80 microseconds the flame blows out and the reactor cools to the inlet temperature. With no `inlet` gas, the inlet holds a copy of `contents`.
 
 ### Reactor pressure
 

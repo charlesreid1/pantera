@@ -30,6 +30,15 @@ nav:
       - Reactor Networks: reactor-networks.md
       - Mechanisms: mechanisms.md
       - Cantera Extensions: cantera-extensions.md
+  - Tutorials:
+      - Stirred Reactor Blowout Curve: tutorials/stirred-reactor-blowout.md
+      - Adiabatic Flame Temperature: tutorials/adiabatic-flame-temperature.md
+      - Hydrogen Ignition Delay: tutorials/hydrogen-ignition-delay.md
+      - Skeletal Mechanism by Directed Relation Graph: tutorials/ethylene-skeletal-mechanism.md
+      - Rapid Compression Machine: tutorials/rapid-compression-machine.md
+      - HCCI Engine: tutorials/hcci-engine.md
+      - Oxidative Coupling of Methane: tutorials/oxidative-coupling-of-methane.md
+      - Catalytic Ignition on Platinum: tutorials/platinum-catalytic-combustion.md
   - API Reference:
       - api/index.md
       - Gases: api/gases.md
@@ -84,3 +93,7 @@ markdown_extensions:
   - pymdownx.emoji:
       emoji_index: !!python/name:zensical.extensions.emoji.twemoji
       emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js

@@ -81,6 +81,84 @@ print(net.reactor.T, net.reactor.P)
 
     [:octicons-arrow-right-24: Cantera Extensions](cantera-extensions.md)
 
+</div>
+
+## Tutorials
+
+Each tutorial rebuilds one figure from a published paper in Pantera, from the paper's setup to one script.
+
+<div class="grid cards" markdown>
+
+-   :material-fire-circle:{ .lg .middle } **Stirred Reactor Blowout Curve**
+
+    ---
+
+    Reactor temperature against residence time down to blowout, after the Sandia PSR report (Glarborg et al. 1986).
+
+    [:octicons-arrow-right-24: Stirred Reactor Blowout Curve](tutorials/stirred-reactor-blowout.md)
+
+-   :material-thermometer-high:{ .lg .middle } **Adiabatic Flame Temperature**
+
+    ---
+
+    Flame temperature and equilibrium products of a liquid fuel blend in preheated air, after example 3 of NASA's CEA manual (McBride and Gordon 1996), then sweeps for several fuels and humid air.
+
+    [:octicons-arrow-right-24: Adiabatic Flame Temperature](tutorials/adiabatic-flame-temperature.md)
+
+-   :material-timer-sand:{ .lg .middle } **Hydrogen Ignition Delay**
+
+    ---
+
+    Hydrogen-air ignition delay at 1, 10, and 50 atm with detailed and skeletal chemistry, the crossover temperature, and branching sensitivity, after Sánchez and Williams (2014).
+
+    [:octicons-arrow-right-24: Hydrogen Ignition Delay](tutorials/hydrogen-ignition-delay.md)
+
+-   :material-graph-outline:{ .lg .middle } **Skeletal Mechanism by Directed Relation Graph**
+
+    ---
+
+    Patch a published 70-species ethylene mechanism so Cantera can read it, reduce it by directed relation graph, and compare ignition delays, after Lu and Law (2005).
+
+    [:octicons-arrow-right-24: Skeletal Mechanism by Directed Relation Graph](tutorials/ethylene-skeletal-mechanism.md)
+
+-   :material-piston:{ .lg .middle } **Rapid Compression Machine**
+
+    ---
+
+    Hydrogen compressed to 30 bar in a rapid compression machine, with heat loss through an effective volume and through a heat-transfer wall, after Mittal and Sung (2007).
+
+    [:octicons-arrow-right-24: Rapid Compression Machine](tutorials/rapid-compression-machine.md)
+
+-   :material-engine:{ .lg .middle } **HCCI Engine**
+
+    ---
+
+    Natural gas in a Volvo TD100 cylinder with no spark: a single zone against 10 zones at one shared pressure, built as a custom reactor network, after Aceves et al. (2000).
+
+    [:octicons-arrow-right-24: HCCI Engine](tutorials/hcci-engine.md)
+
+-   :material-molecule:{ .lg .middle } **Oxidative Coupling of Methane**
+
+    ---
+
+    A 39-reaction radical gas phase checked against the thesis's own rates, a catalytic rate law for Sn/Li/MgO, and a fixed bed solved across every pellet, after Couwenberg (1995).
+
+    [:octicons-arrow-right-24: Oxidative Coupling of Methane](tutorials/oxidative-coupling-of-methane.md)
+
+-   :material-fire-circle:{ .lg .middle } **Catalytic Ignition on Platinum**
+
+    ---
+
+    Methane-oxygen in a stagnation flow onto a heated platinum foil, with Cantera's 1D flow and Deutschmann's surface mechanism, against the ignition temperatures of Deutschmann et al. (1996).
+
+    [:octicons-arrow-right-24: Catalytic Ignition on Platinum](tutorials/platinum-catalytic-combustion.md)
+
+</div>
+
+## API Reference
+
+<div class="grid cards" markdown>
+
 -   :material-api:{ .lg .middle } **API Reference**
 
     ---
