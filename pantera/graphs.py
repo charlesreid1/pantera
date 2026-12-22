@@ -1,8 +1,4 @@
-"""
-Graphs of reaction networks: species graphs from a mechanism, flux and
-directed-relation graphs from a gas state, path searches, and centrality.
-NumPy only.
-"""
+"""Graphs of reaction networks: build them from a mechanism or a gas state, then search and rank species."""
 
 import heapq
 
@@ -17,7 +13,7 @@ __all__ = [
 
 
 class Graph:
-    """Directed, weighted graph over species: ``weights[i, j]`` is the edge from species i to j, 0 for none."""
+    """Directed, weighted species graph: ``weights[i, j]`` is the edge from i to j, 0 for none."""
 
     def __init__(self, names, weights):
         self.names = list(names)
@@ -32,7 +28,7 @@ class Graph:
         return self.names.index(name)
 
     def edges(self, threshold=0.0):
-        """List of ``(source, target, weight)`` for every edge with weight above ``threshold``."""
+        """``(source, target, weight)`` for each edge above ``threshold``."""
         return [(self.names[i], self.names[j], float(self.weights[i, j]))
                 for i, j in np.argwhere(self.weights > threshold)]
 
@@ -42,17 +38,14 @@ class Graph:
         return Graph(names, self.weights[np.ix_(idx, idx)])
 
     def to_dot(self, threshold=0.0):
-        """Graphviz DOT text for every edge with weight above ``threshold``."""
+        """Graphviz DOT text for the edges above ``threshold``."""
         lines = ["digraph reactions {"]
         lines += [f'  "{a}" -> "{b}" [label="{w:.3g}"];' for a, b, w in self.edges(threshold)]
         return "\n".join(lines + ["}"])
 
 
 def species_graph(gas):
-    """
-    Edge A -> B for each reaction with A as a reactant and B as a product, and B -> A
-    when the reaction is reversible; the weight counts the reactions. Third bodies are not species here.
-    """
+    """Reactant -> product edges (both ways if reversible), weighted by reaction count; no third bodies."""
     R = gas.reactant_stoich_coeffs > 0
     P = gas.product_stoich_coeffs > 0
     rev = np.array([r.reversible for r in gas.reactions()])
@@ -62,10 +55,7 @@ def species_graph(gas):
 
 
 def flux_graph(gas, element):
-    """
-    Net flux of ``element`` [kmol/m^3/s] between species at the gas's current state,
-    from Cantera's ReactionPathDiagram. Only species that contain ``element`` appear.
-    """
+    """Net flux of ``element`` [kmol/m^3/s] between the species that contain it, from ReactionPathDiagram."""
     diagram = ct.ReactionPathDiagram(gas, element)
     diagram.threshold = 0.0
     lines = [line for line in diagram.get_data().splitlines() if line.strip()]
@@ -83,10 +73,7 @@ def flux_graph(gas, element):
 
 
 def drg_graph(gas):
-    """
-    Directed relation graph at the gas's current state: r[A, B], the share of A's
-    production and consumption that involves B (Lu and Law 2005, Eq. 4).
-    """
+    """DRG coefficients r[A, B] at the current state (Lu and Law 2005, Eq. 4)."""
     nu = gas.product_stoich_coeffs - gas.reactant_stoich_coeffs
     # involved[B, i] is True when reaction i has B as a reactant or product
     involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
@@ -99,11 +86,7 @@ def drg_graph(gas):
 
 
 def drgep_graph(gas):
-    """
-    Direct interaction coefficients of DRGEP at the gas's current state: r[A, B], the net
-    contribution of reactions involving B to A's source term over the larger of A's
-    production and consumption (Pepiot-Desjardins and Pitsch 2008, Eqs. 4-6).
-    """
+    """DRGEP coefficients r[A, B] at the current state (Pepiot-Desjardins and Pitsch 2008, Eq. 4)."""
     nuw = (gas.product_stoich_coeffs - gas.reactant_stoich_coeffs) * gas.net_rates_of_progress
     involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
     scale = np.maximum(np.maximum(nuw, 0).sum(axis=1), np.maximum(-nuw, 0).sum(axis=1))[:, None]
@@ -114,7 +97,7 @@ def drgep_graph(gas):
 
 
 def reachable(graph, sources, threshold=0.0):
-    """Names of every species reachable from ``sources`` along edges at or above ``threshold``, sources included."""
+    """Species reachable from ``sources`` along edges >= ``threshold``, sources included."""
     seen, stack = set(), [graph.index(s) for s in sources]
     while stack:
         a = stack.pop()
@@ -125,11 +108,7 @@ def reachable(graph, sources, threshold=0.0):
 
 
 def strongest_paths(graph, sources):
-    """
-    For each species, the largest product of edge weights along any path from ``sources``
-    (1 for a source), by a Dijkstra-style search. On a drgep_graph() this is the DRGEP
-    coefficient R (Pepiot-Desjardins and Pitsch 2008, Eqs. 14-15). Weights must lie in [0, 1].
-    """
+    """Largest product of edge weights on any path from ``sources``: DRGEP's R on a drgep_graph()."""
     best = np.zeros(len(graph.names))
     heap = [(-1.0, graph.index(s)) for s in sources]
     while heap:
@@ -145,11 +124,7 @@ def strongest_paths(graph, sources):
 
 
 def widest_paths(graph, sources):
-    """
-    For each species, the largest weakest-edge weight along any path from ``sources``
-    (1 for a source): the bottleneck path search. On a DRG this is the threshold above which
-    the DRG search drops the species (Pepiot-Desjardins and Pitsch 2008, Eqs. 12-13).
-    """
+    """Largest weakest-edge weight on any path from ``sources``: DRG's path coefficient."""
     best = np.zeros(len(graph.names))
     heap = [(-1.0, graph.index(s)) for s in sources]
     while heap:
@@ -165,7 +140,7 @@ def widest_paths(graph, sources):
 
 
 def shortest_path(graph, source, target):
-    """Fewest-edge path from ``source`` to ``target`` as a list of names, or None, by breadth-first search."""
+    """Fewest-edge path from ``source`` to ``target`` as names, or None."""
     start, goal = graph.index(source), graph.index(target)
     parent, frontier = {start: None}, [start]
     while frontier and goal not in parent:
@@ -185,13 +160,13 @@ def shortest_path(graph, source, target):
 
 
 def degree(graph):
-    """Number of edges into and out of each species, as ``{name: (in, out)}``."""
+    """``{name: (in, out)}`` edge counts."""
     A = graph.weights > 0
     return {n: (int(i), int(o)) for n, i, o in zip(graph.names, A.sum(axis=0), A.sum(axis=1))}
 
 
 def pagerank(graph, damping=0.85, tol=1e-10):
-    """PageRank of each species along weighted edges, by power iteration; a species with no out-edges links to all."""
+    """Weighted PageRank by power iteration."""
     n = len(graph.names)
     out = graph.weights.sum(axis=1)
     M = np.where(out[:, None] > 0, graph.weights / np.where(out > 0, out, 1)[:, None], 1.0 / n)
@@ -204,7 +179,7 @@ def pagerank(graph, damping=0.85, tol=1e-10):
 
 
 def betweenness(graph):
-    """Share of fewest-edge paths between other species pairs that pass through each species (Brandes 2001), unweighted."""
+    """Unweighted betweenness centrality (Brandes 2001), normalized."""
     n = len(graph.names)
     adjacent = [np.flatnonzero(row) for row in graph.weights > 0]
     score = np.zeros(n)

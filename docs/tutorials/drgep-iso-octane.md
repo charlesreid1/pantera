@@ -70,12 +70,7 @@ Two parts of the files stop a plain conversion:
 
 ```python
 def convert(work_dir):
-    """
-    Convert to Cantera YAML. Ignition needs no transport data, so the transport file is
-    left out. The thermo file lists ch3chcoch3 twice; ck2yaml keeps the first entry, as
-    Chemkin does. Some third-body reactions repeat an explicit-collider reaction, which
-    the YAML marks as duplicates.
-    """
+    """Convert to Cantera YAML, without transport data, marking third-body duplicates."""
     work_dir = Path(work_dir)
     path = pt.import_chemkin(work_dir / FILES["mech"], thermo=work_dir / FILES["thermo"],
                              name="llnl_ic8_v2", directory=work_dir, permissive=True)
@@ -104,11 +99,7 @@ where \(\nu_{i,A}\) is the net stoichiometric coefficient of \(A\) in reaction \
 
 ```python
 def drgep_graph(gas):
-    """
-    Direct interaction coefficients of DRGEP at the gas's current state: r[A, B], the net
-    contribution of reactions involving B to A's source term over the larger of A's
-    production and consumption (Pepiot-Desjardins and Pitsch 2008, Eqs. 4-6).
-    """
+    """DRGEP coefficients r[A, B] at the current state (Pepiot-Desjardins and Pitsch 2008, Eq. 4)."""
     nuw = (gas.product_stoich_coeffs - gas.reactant_stoich_coeffs) * gas.net_rates_of_progress
     involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0
     scale = np.maximum(np.maximum(nuw, 0).sum(axis=1), np.maximum(-nuw, 0).sum(axis=1))[:, None]
@@ -133,11 +124,7 @@ A coefficient computed at one state says nothing about whether the target is cha
 
 ```python
 def coefficients(gas, states):
-    """
-    R of each species for the fuel, the paper's Eq. (20) with one target: the largest
-    scaled path coefficient over the sampled states, with error propagation (strongest
-    path, Eqs. 14-15) and without (weakest link, Eqs. 12-13), both on Eq. (4) graphs.
-    """
+    """R for the fuel with and without error propagation, the paper's Eq. (20)."""
     alpha = scaling(gas, states)
     with_ep, without_ep = np.zeros(gas.n_species), np.zeros(gas.n_species)
     for a, state in zip(alpha, states):
@@ -156,7 +143,7 @@ Removing a species from a mechanism removes every reaction the species takes par
 
 ```python
 def removal_error(species):
-    """Fuel error from removing ``species``: every reaction it takes part in gets a rate multiplier of zero."""
+    """Fuel error with every reaction of ``species`` switched off."""
     k = _gas.species_index(species)
     involved = np.flatnonzero(_gas.reactant_stoich_coeffs[k] + _gas.product_stoich_coeffs[k])
     for i in involved:
@@ -182,11 +169,7 @@ The error is capped at 1, as the paper caps it at 100%, and a run that does not 
 
 ```python
 def fuel_error(reference, run):
-    """
-    Integrated error in the fuel profile against the progress variable, each run's progress
-    scaled by its own final value, relative to the integral of the detailed fuel profile.
-    A run that does not reach half the detailed final progress counts as error 1.
-    """
+    """Relative integrated fuel error against normalized progress; 1 if ``run`` does not ignite."""
     (_, f0, c0, _), (_, f1, c1, _) = reference, run
     if c1[-1] < 0.5 * c0[-1]:
         return 1.0

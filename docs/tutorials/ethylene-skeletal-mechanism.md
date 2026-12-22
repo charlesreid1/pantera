@@ -161,18 +161,16 @@ thermo = replace(
 `pt.import_chemkin()` runs `ck2yaml` on the patched files and writes the YAML mechanism, here into the working directory. The patched files convert to 70 species and 463 reactions, the counts the paper gives, and pass Cantera's validation with no warnings:
 
 ```python
-def convert(patched, work_dir):
-    """Convert the patched files to Cantera YAML with pt.import_chemkin()."""
-    return pt.import_chemkin(
-        patched / FILES["mech"],
-        thermo=patched / FILES["thermo"],
-        transport=patched / FILES["transport"],
-        name="qin2000",
-        directory=work_dir,
-    )
-
-
-detailed = pt.Solution(str(path))
+def convert(work_dir):
+    """Convert to Cantera YAML, without transport data, marking third-body duplicates."""
+    work_dir = Path(work_dir)
+    path = pt.import_chemkin(work_dir / FILES["mech"], thermo=work_dir / FILES["thermo"],
+                             name="llnl_ic8_v2", directory=work_dir, permissive=True)
+    text = path.read_text()
+    assert text.count("  kinetics: gas\n") == 1
+    path.write_text(text.replace("  kinetics: gas\n",
+                                 "  kinetics: gas\n  explicit-third-body-duplicates: mark-duplicate\n"))
+    return path
 ```
 
 ## Sampling states
@@ -193,10 +191,7 @@ That gives 1800 states. Sampling only by temperature would skip the induction pe
 
 ```python
 def drg_graph(gas):
-    """
-    Directed relation graph at the gas's current state: r[A, B], the share of A's
-    production and consumption that involves B (Lu and Law 2005, Eq. 4).
-    """
+    """DRG coefficients r[A, B] at the current state (Lu and Law 2005, Eq. 4)."""
     nu = gas.product_stoich_coeffs - gas.reactant_stoich_coeffs
     # involved[B, i] is True when reaction i has B as a reactant or product
     involved = (gas.product_stoich_coeffs + gas.reactant_stoich_coeffs) > 0

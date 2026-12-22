@@ -1,12 +1,6 @@
-"""
-Directed Relation Graph with Error Propagation (DRGEP), after Pepiot-Desjardins and
-Pitsch (2008), Fig. 4: the error in iso-octane from removing each species of the
-LLNL iso-octane mechanism, against the species' DRGEP coefficient, with and
-without error propagation.
-"""
+"""DRGEP on the LLNL iso-octane mechanism, after Pepiot-Desjardins and Pitsch (2008), Fig. 4."""
 
 import hashlib
-import os
 import urllib.request
 from multiprocessing import Pool
 from pathlib import Path
@@ -35,7 +29,7 @@ SAMPLE_EVERY = 10
 
 
 def download(work_dir):
-    """Download the mechanism and thermo files into work_dir, once, and check their checksums."""
+    """Download the mechanism and thermo files once and check their checksums."""
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     for name in FILES.values():
@@ -49,12 +43,7 @@ def download(work_dir):
 
 
 def convert(work_dir):
-    """
-    Convert to Cantera YAML. Ignition needs no transport data, so the transport file is
-    left out. The thermo file lists ch3chcoch3 twice; ck2yaml keeps the first entry, as
-    Chemkin does. Some third-body reactions repeat an explicit-collider reaction, which
-    the YAML marks as duplicates.
-    """
+    """Convert to Cantera YAML, without transport data, marking third-body duplicates."""
     work_dir = Path(work_dir)
     path = pt.import_chemkin(work_dir / FILES["mech"], thermo=work_dir / FILES["thermo"],
                              name="llnl_ic8_v2", directory=work_dir, permissive=True)
@@ -66,10 +55,7 @@ def convert(work_dir):
 
 
 def ignite(gas, sample_every=None):
-    """
-    Isochoric, adiabatic ignition from T0, P0 to T_END. Returns the times, the fuel mass
-    fraction, the progress variable, and, with ``sample_every``, saved gas states.
-    """
+    """Constant-volume ignition to T_END: times, fuel mass fraction, progress variable, sampled states."""
     gas.TP = T0, P0
     gas.set_equivalence_ratio(PHI, FUEL, "o2:1, n2:3.76")
     reactor = pt.IdealGasReactor(gas, clone=False)
@@ -88,11 +74,7 @@ def ignite(gas, sample_every=None):
 
 
 def fuel_error(reference, run):
-    """
-    Integrated error in the fuel profile against the progress variable, each run's progress
-    scaled by its own final value, relative to the integral of the detailed fuel profile.
-    A run that does not reach half the detailed final progress counts as error 1.
-    """
+    """Relative integrated fuel error against normalized progress; 1 if ``run`` does not ignite."""
     (_, f0, c0, _), (_, f1, c1, _) = reference, run
     if c1[-1] < 0.5 * c0[-1]:
         return 1.0
@@ -102,10 +84,7 @@ def fuel_error(reference, run):
 
 
 def scaling(gas, states):
-    """
-    The paper's Eqs. (16)-(19): at each state, the fuel's share of each element's net
-    exchange, scaled by that share's largest value over the run, maximized over elements.
-    """
+    """Fuel activity at each state, the paper's Eqs. (16)-(19)."""
     counts = np.array([[gas.n_atoms(s, e) for e in gas.element_names] for s in gas.species_names])
     k = gas.species_index(FUEL)
     shares = []
@@ -121,11 +100,7 @@ def scaling(gas, states):
 
 
 def coefficients(gas, states):
-    """
-    R of each species for the fuel, the paper's Eq. (20) with one target: the largest
-    scaled path coefficient over the sampled states, with error propagation (strongest
-    path, Eqs. 14-15) and without (weakest link, Eqs. 12-13), both on Eq. (4) graphs.
-    """
+    """R for the fuel with and without error propagation, the paper's Eq. (20)."""
     alpha = scaling(gas, states)
     with_ep, without_ep = np.zeros(gas.n_species), np.zeros(gas.n_species)
     for a, state in zip(alpha, states):
@@ -146,7 +121,7 @@ def _start_worker(path, reference):
 
 
 def removal_error(species):
-    """Fuel error from removing ``species``: every reaction it takes part in gets a rate multiplier of zero."""
+    """Fuel error with every reaction of ``species`` switched off."""
     k = _gas.species_index(species)
     involved = np.flatnonzero(_gas.reactant_stoich_coeffs[k] + _gas.product_stoich_coeffs[k])
     for i in involved:
@@ -159,7 +134,7 @@ def removal_error(species):
 
 
 def removal_errors(path, reference, species, processes=None):
-    """removal_error() for each species, in parallel worker processes, or in this process with processes=1."""
+    """removal_error() for each species, in worker processes (in this process if processes=1)."""
     if processes == 1:
         _start_worker(path, reference)
         return {s: removal_error(s) for s in species}
