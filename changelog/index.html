@@ -1,0 +1,2567 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A toolbox for using and extending Cantera in Python.">
+      
+      
+      
+      
+      
+      
+        <link rel="prev" href="../api/exceptions/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/flame.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Changelog - Pantera</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Pantera" class="md-header__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pantera
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Changelog
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Pantera" class="md-nav__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    Pantera
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorials
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/stirred-reactor-blowout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stirred Reactor Blowout Curve
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/adiabatic-flame-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adiabatic Flame Temperature
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/hydrogen-ignition-delay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hydrogen Ignition Delay
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/ethylene-skeletal-mechanism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skeletal Mechanism by Directed Relation Graph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/rapid-compression-machine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rapid Compression Machine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/hcci-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HCCI Engine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/oxidative-coupling-of-methane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Oxidative Coupling of Methane
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/platinum-catalytic-combustion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Catalytic Ignition on Platinum
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/drgep-iso-octane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanism Reduction with Error Propagation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/iso-octane-low-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Low- and High-Temperature Iso-Octane Oxidation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/aromatic-ring-formation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Routes to the First Aromatic Ring
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/steam-reforming-mechanism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methane Steam Reforming Kinetics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/rates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rates
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exceptions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#370-2026-12-22" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.7.0 (2026-12-22)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.7.0 (2026-12-22)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#360-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.6.0 (2026-12-21)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.6.0 (2026-12-21)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#351-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.5.1 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.5.1 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#350-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.5.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.5.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#340-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.4.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.4.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#330-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.3.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.3.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#320-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#310-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.1.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#300-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.0.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.0.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#210-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.1.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.1.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#200-2026-08-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.0.0 (2026-08-31)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.0.0 (2026-08-31)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Removed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#100-2016-12-04" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.0.0 (2016-12-04)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.0.0 (2016-12-04)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#370-2026-12-22" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.7.0 (2026-12-22)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.7.0 (2026-12-22)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#360-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.6.0 (2026-12-21)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.6.0 (2026-12-21)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#351-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.5.1 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.5.1 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#350-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.5.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.5.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#340-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.4.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.4.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#330-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.3.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.3.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#320-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#310-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.1.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#300-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.0.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.0.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#210-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.1.0 (2026-12-20)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.1.0 (2026-12-20)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#200-2026-08-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2.0.0 (2026-08-31)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2.0.0 (2026-08-31)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Removed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#100-2016-12-04" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1.0.0 (2016-12-04)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1.0.0 (2016-12-04)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fixed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
+<p>Pantera's release history. Commit hashes link to the commits on git.charlesreid1.com.</p>
+<h2 id="370-2026-12-22">3.7.0 (2026-12-22)<a class="headerlink" href="#370-2026-12-22" title="Permanent link">&para;</a></h2>
+<p>Reaction network graphs, a Hougen-Watson rate type, and more tutorials. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/7e833aba3176a041fe0a58f4a8913edd9acf062b"><code>7e833ab</code></a>.</p>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>pt.graphs</code>, a module of reaction network graphs on NumPy alone (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6a10d791a9bebbae91e298683ffd062819fc3633"><code>6a10d79</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3215bc62077aecf79a533c1ee83a17ca9603d121"><code>3215bc6</code></a>). The module covers:<ul>
+<li>species graphs, element flux graphs, and the relation graphs of DRG (directed relation graph) and DRGEP (directed relation graph with error propagation) mechanism reduction (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/fcee8f9aa46ef24271f118471592536918aa9a72"><code>fcee8f9</code></a>);</li>
+<li>path searches, among them <code>strongest_paths()</code>, <code>shortest_path()</code>, and <code>widest_paths()</code> for DRG's weakest-link path coefficient (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/d073a99ffb9bbcead98d0106b2050f7c4767ead3"><code>d073a99</code></a>);</li>
+<li>centrality and Graphviz DOT export.</li>
+</ul>
+</li>
+<li>Element flux tools in <code>pt.graphs</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c02eb7fc4be92e56734033f978acd1094e6cfd25"><code>c02eb7f</code></a>):<ul>
+<li><code>flux_graph()</code> builds the flux from net rates of progress and conserves the element in every reaction, including the reactions Cantera's <code>ReactionPathDiagram</code> skips;</li>
+<li><code>element_transfers()</code>, <code>integrated_flux_graph()</code> for flux summed over a run, <code>branching()</code>, <code>lump()</code> for flux between species classes, <code>strongest_path()</code>, and line widths in <code>to_dot()</code>.</li>
+</ul>
+</li>
+<li>Chemical reaction network theory in <code>pt.graphs</code>, after Feinberg (1987): complex graphs, linkage and strong linkage classes, weak reversibility, and deficiency, tested on the paper's networks (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/32c7732cdf9680858957efceb75cf2e617148f15"><code>32c7732</code></a>).</li>
+<li><code>pantera.rates</code>, imported as <code>pt.rates</code>, with a <code>Hougen-Watson</code> rate type for catalytic rate laws with an adsorption denominator. A mechanism file loads the rate type through its <code>extensions</code> section, and the reverse rate comes from the gas thermo (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6b3b71533b32a78b50732a051df57e5fba3417e7"><code>6b3b715</code></a>).</li>
+<li>The bundled mechanism <code>xu_froment_1989.yaml</code>: methane steam reforming, water-gas shift, and methanation over Ni/MgAl2O4, after Xu and Froment (1989), with species and thermo taken by reference from GRI-Mech 3.0 (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6b3b71533b32a78b50732a051df57e5fba3417e7"><code>6b3b715</code></a>).</li>
+<li><code>import_chemkin(permissive=True)</code> keeps the first of repeated thermo or transport entries, as Chemkin does (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/834d61a6b0842cc71c7d85234d2ecedcf6c79277"><code>834d61a</code></a>).</li>
+<li>Docs:<ul>
+<li>a Graphs guide and API page, with figures of the hydrogen-oxygen species graph, a carbon flux graph, and DRG against DRGEP (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3215bc62077aecf79a533c1ee83a17ca9603d121"><code>3215bc6</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/554e37a4a82b3b87db267ed74da821716c7ada02"><code>554e37a</code></a>), and a Graphs card on the Home page (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/34307ab0de7ccb294373e8a7c24a16068aea9561"><code>34307ab</code></a>);</li>
+<li>code blocks marked <code>dot</code> draw in the browser with Graphviz compiled to WebAssembly (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/cfaa355d501f1de7f622b4f08ba1f1116de9b3eb"><code>cfaa355</code></a>);</li>
+<li>a Rates API page, and a Mechanisms page section on taking species, and optionally reactions, from another mechanism file by reference (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/723da72af8dac44ead958ea4c2e0361e450cbb6a"><code>723da72</code></a>).</li>
+</ul>
+</li>
+<li>Tutorials:<ul>
+<li>Mechanism Reduction with Error Propagation, DRGEP on the LLNL iso-octane mechanism, after Pepiot-Desjardins and Pitsch (2008) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/7f76f027d237c7d75f72676f5fcac322e1d139d4"><code>7f76f02</code></a>);</li>
+<li>Low- and High-Temperature Iso-Octane Oxidation, ignition delays at 40 bar and lumped carbon flux graphs, after Curran et al. (2002) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/157e9abb6909f5729344896c41ed5d41e0d07eeb"><code>157e9ab</code></a>);</li>
+<li>Routes to the First Aromatic Ring, a sooting acetylene flame with USC Mech II, after Bastin et al. (1989) and Miller and Melius (1992) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/e4a3bab4b3bd39d568375445a312aebf28f342bb"><code>e4a3bab</code></a>);</li>
+<li>Methane Steam Reforming Kinetics, the Xu and Froment (1989) rate equations in an isothermal packed bed (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/383ab9d5340479eed8ec1946160c10fb521f4e24"><code>383ab9d</code></a>).</li>
+</ul>
+</li>
+</ul>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The Skeletal Mechanism by Directed Relation Graph tutorial builds its relation graphs and runs its search with <code>pt.graphs</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/a4bca9d501ac8a89e3167cf1ebf97786291e9b24"><code>a4bca9d</code></a>).</li>
+</ul>
+<h2 id="360-2026-12-21">3.6.0 (2026-12-21)<a class="headerlink" href="#360-2026-12-21" title="Permanent link">&para;</a></h2>
+<p>Tutorials. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6688eb6535ac43b02eac445ff4120e1ce6af493a"><code>6688eb6</code></a>.</p>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A Tutorials section in the docs, between Guide and API Reference, with a card for each tutorial on the Home page (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/1f3d44560583dfeddc48045acc0bbd02fd96e39a"><code>1f3d445</code></a>). Each tutorial rebuilds a published result with a script, plots, a test, and a diagram of which parts run in the script, in Pantera, and in Cantera:<ul>
+<li>Stirred Reactor Blowout Curve, after the Sandia PSR report (Glarborg et al. 1986) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ca70dda54b3cbe87652f347b31ed8b3960506b3a"><code>ca70dda</code></a>).</li>
+<li>Adiabatic Flame Temperature, after example 3 of NASA's CEA manual (McBride and Gordon 1996) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3741a1d90f7d5e264425f13b5ab770867a3463ec"><code>3741a1d</code></a>).</li>
+<li>Hydrogen Ignition Delay, after Sanchez and Williams (2014) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6713cbdad35d61a3fd422f018b5d4898d70e2272"><code>6713cbd</code></a>).</li>
+<li>Skeletal Mechanism by Directed Relation Graph, after Lu and Law (2005) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ab27a434f8101a4016e5344f0220047ea1d1276e"><code>ab27a43</code></a>).</li>
+<li>Rapid Compression Machine, after Mittal and Sung (2007) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/47a60a73c98900e34044f3b0cd6dfb22e5c19026"><code>47a60a7</code></a>).</li>
+<li>HCCI Engine, after Aceves et al. (2000) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/29b5fb19cd90363760f6e1553bb71e623243eb56"><code>29b5fb1</code></a>).</li>
+<li>Oxidative Coupling of Methane over Sn/Li/MgO catalyst pellets, after Couwenberg (1995) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/5c41b1009cc024979fb25e7b74efa101f5c4b551"><code>5c41b10</code></a>).</li>
+<li>Catalytic Ignition on Platinum, in Cantera's stagnation flow, after Deutschmann et al. (1996) (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/82522a5f7077a5e4bb6cbc0262f17a4d701a4210"><code>82522a5</code></a>).</li>
+</ul>
+</li>
+<li>Equations on the docs site render with MathJax (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/f019450e29b2cf220005514e4d3e8997e619daa1"><code>f019450</code></a>).</li>
+</ul>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>AutoignitionReactor</code> builds on Cantera's <code>ConstPressureReactor</code> in place of the <code>IsobaricPC</code> piston, which crashed the integrator at high pressure and stalled <code>sensitivity_report()</code> through ignition. <code>ConstPressureReactor</code> makes no ideal-gas assumption, and a Redlich-Kwong test covers that (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c387c90b8d3876576897b301e29bd8d44d348e0c"><code>c387c90</code></a>).</li>
+</ul>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>autoignition_time()</code> sets <code>net.atol = 1e-18</code> on the network it builds, so the radical pool near mass fraction 1e-16 grows at the right rate; at Cantera's default tolerance a hydrogen-air mixture at 1000 K ignited 11% late (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c387c90b8d3876576897b301e29bd8d44d348e0c"><code>c387c90</code></a>).</li>
+<li><code>autoignition_time()</code> counts the dT/dt peak only above 10 K over the start temperature, so a start at the NASA polynomial midpoint gives no false peak (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c387c90b8d3876576897b301e29bd8d44d348e0c"><code>c387c90</code></a>).</li>
+<li><code>sensitivity_report()</code> handles the enthalpy state of constant-pressure reactors (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c387c90b8d3876576897b301e29bd8d44d348e0c"><code>c387c90</code></a>).</li>
+</ul>
+<h2 id="351-2026-12-20">3.5.1 (2026-12-20)<a class="headerlink" href="#351-2026-12-20" title="Permanent link">&para;</a></h2>
+<p>Stirred reactor pressure fix. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3ed0dca600e41dbcea4a36de3a77353e85e343cf"><code>3ed0dca</code></a>.</p>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>StirredReactorNet</code> runs the reactor at the inlet gas's pressure; the reactor used to stay at the starting pressure of <code>contents</code>. The Reactor Networks page documents the startup transient when <code>contents</code> starts at a different pressure (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/885600e5a44c9327b55341b96d1895faadd56d2f"><code>885600e</code></a>).</li>
+</ul>
+<h2 id="350-2026-12-20">3.5.0 (2026-12-20)<a class="headerlink" href="#350-2026-12-20" title="Permanent link">&para;</a></h2>
+<p>Gas tools. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/b486402a063616826937ae6aa616920a4e05cf1b"><code>b486402</code></a>.</p>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>pt.FuelAir()</code> mixes any fuel or fuel blend with air at an equivalence ratio, through Cantera's <code>set_equivalence_ratio()</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3f45916594909a6e484c7f19d9b7430f0736909e"><code>3f45916</code></a>).</li>
+<li><code>pt.HumidAir()</code> returns air with water vapor at a relative humidity, with the saturation pressure from <code>ct.Water()</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3f45916594909a6e484c7f19d9b7430f0736909e"><code>3f45916</code></a>).</li>
+<li><code>pt.mix()</code> mixes gases by mole or mass while conserving enthalpy, through <code>ct.Quantity</code> objects (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3f45916594909a6e484c7f19d9b7430f0736909e"><code>3f45916</code></a>).</li>
+<li>Gases page sections for fuel-air mixtures, humid air, and <code>pt.mix()</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/b824c2bd0b2658b79a48e3c74475cf9d05e6b1b7"><code>b824c2b</code></a>).</li>
+</ul>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>MethaneAir()</code> returns <code>FuelAir('CH4', phi)</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3f45916594909a6e484c7f19d9b7430f0736909e"><code>3f45916</code></a>).</li>
+</ul>
+<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The gases README says <code>getGasMixture()</code> takes mole proportions only (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/b824c2bd0b2658b79a48e3c74475cf9d05e6b1b7"><code>b824c2b</code></a>).</li>
+</ul>
+<h2 id="340-2026-12-20">3.4.0 (2026-12-20)<a class="headerlink" href="#340-2026-12-20" title="Permanent link">&para;</a></h2>
+<p>Mechanism tools. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/57be921b5dab3597e2e884f1227b51c77262b6ae"><code>57be921</code></a>.</p>
+<h3 id="added_3">Added<a class="headerlink" href="#added_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>pt.list_mechanisms()</code> returns each bundled YAML file with each phase's name, elements, species count, and reaction count (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ee1ccb0f230b491ee46c3d2b514f8e4a8604f3c4"><code>ee1ccb0</code></a>).</li>
+<li><code>pt.import_chemkin()</code> converts a Chemkin mechanism with <code>ck2yaml</code> into <code>~/.pantera/mechanisms</code> (or <code>$PANTERA_MECHANISM_DIR</code>), which Pantera adds to Cantera's search path on import (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ee1ccb0f230b491ee46c3d2b514f8e4a8604f3c4"><code>ee1ccb0</code></a>).</li>
+<li><code>pt.subset_mechanism()</code> builds a <code>cantera.Solution</code> from a subset of species and the reactions among them (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ee1ccb0f230b491ee46c3d2b514f8e4a8604f3c4"><code>ee1ccb0</code></a>).</li>
+<li><code>scripts/write_mechanism_catalog.py</code> writes <code>pantera/mechanisms/CATALOG.md</code> for the Mechanisms page, and a test fails when the catalog is stale (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ee1ccb0f230b491ee46c3d2b514f8e4a8604f3c4"><code>ee1ccb0</code></a>).</li>
+<li>Mechanisms page sections for the catalog, Chemkin import, and species subsets, and a Mechanisms API page (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ad7c8a4e1e51e25d66c8ac3202b36854d11566bb"><code>ad7c8a4</code></a>).</li>
+</ul>
+<h2 id="330-2026-12-20">3.3.0 (2026-12-20)<a class="headerlink" href="#330-2026-12-20" title="Permanent link">&para;</a></h2>
+<p>Reactor network base class. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/56fcb8778ed7dc2349e932dba6a39e58e907d1d9"><code>56fcb87</code></a>.</p>
+<h3 id="added_4">Added<a class="headerlink" href="#added_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>PanteraReactorNet</code>, a <code>cantera.ReactorNet</code> built from any list of reactors and the base class for multi-reactor networks (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778"><code>602c656</code></a>).</li>
+<li><code>PanteraReactorNet.run()</code> returns a <code>cantera.SolutionArray</code> time history, and <code>PanteraReactorNet.advance_until()</code> steps until a condition on a reactor holds (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778"><code>602c656</code></a>).</li>
+<li><code>StirredReactorNet</code>, a reactor fed through a mass flow controller and drained through a pressure controller (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778"><code>602c656</code></a>).</li>
+<li><code>AutoignitionReactor.autoignition_time()</code> steps until <code>dT/dt</code> peaks and returns the peak time (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778"><code>602c656</code></a>).</li>
+<li>Reactor Networks page sections for the base class, time histories, stop conditions, <code>StirredReactorNet</code>, and a custom subclass example, with one diagram per class (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/14f681b1fbdc344fdf430bef3d266c19c5d90727"><code>14f681b</code></a>).</li>
+</ul>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>SingleReactorNet</code> subclasses <code>PanteraReactorNet</code>, and <code>PistonCylinderNet</code> still subclasses <code>SingleReactorNet</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/602c656f44f750bdb16f96efc91acb933eb68778"><code>602c656</code></a>).</li>
+<li>The Reactor Networks page and READMEs keep one copy of each example, the diagrams are resized, and the autoignition rule is documented (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ecdb94c8ee812507ad49d3922dbda2811c15e7ab"><code>ecdb94c</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/e7534a84f95693afcddbc12e1601c4aeaf015f61"><code>e7534a8</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/4c8be6c7287b8527d8ae6771f96ceb233230723a"><code>4c8be6c</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/537c90ee8869b0f22cb4c0eba7129dc518d15cd8"><code>537c90e</code></a>).</li>
+</ul>
+<h2 id="320-2026-12-20">3.2.0 (2026-12-20)<a class="headerlink" href="#320-2026-12-20" title="Permanent link">&para;</a></h2>
+<p>Reactor features. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/2571726f952caa3f41bd6a77fcc162087d9af1d1"><code>2571726</code></a>.</p>
+<h3 id="added_5">Added<a class="headerlink" href="#added_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>PanteraReactor(..., heat_loss=dict(h=..., area=..., T_wall=...))</code> and <code>add_heat_loss()</code> install a heat-transfer wall to a fixed-temperature reservoir, for every Pantera reactor class (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6caba4e26e72ff184249c4aa2f221b81177e2727"><code>6caba4e</code></a>).</li>
+<li><code>CompressionPC</code> drives the piston from a volume-versus-time function, for compression strokes and rapid compression machines (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6caba4e26e72ff184249c4aa2f221b81177e2727"><code>6caba4e</code></a>).</li>
+<li><code>PanteraReactor.sensitivity_report()</code> advances a network and returns the reactions with the largest normalized temperature or species sensitivity coefficients, paired with their equations (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6caba4e26e72ff184249c4aa2f221b81177e2727"><code>6caba4e</code></a>).</li>
+<li>Heat Loss and Sensitivity Report sections and a <code>CompressionPC</code> example on the Reactors page (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/1976c903b8cbcded1fd1a5b5c4a6cbe72e7dc646"><code>1976c90</code></a>).</li>
+</ul>
+<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The guide pages are edited for plainer prose (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/06ec30a0dfed7e8d8bc957531c83c935e8484140"><code>06ec30a</code></a>).</li>
+</ul>
+<h2 id="310-2026-12-20">3.1.0 (2026-12-20)<a class="headerlink" href="#310-2026-12-20" title="Permanent link">&para;</a></h2>
+<p>Cantera extensions. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/e6e226cf04c167b80fc990045b84b4326d80742e"><code>e6e226c</code></a>.</p>
+<h3 id="added_6">Added<a class="headerlink" href="#added_6" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>Solution.adiabatic_flame_temperature()</code> returns the temperature of a copy of the gas equilibrated at constant enthalpy and pressure, and leaves the gas unchanged (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/5ca336e10ef36f059ed27f32ee3a1de9571ceee1"><code>5ca336e</code></a>).</li>
+<li><code>Solution.set_state()</code> sets temperature in Celsius and pressure in atm, bar, or psi, with optional <code>X</code> or <code>Y</code> composition (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/5ca336e10ef36f059ed27f32ee3a1de9571ceee1"><code>5ca336e</code></a>).</li>
+<li>A one-line <code>repr</code> on <code>cantera.Solution</code> showing the mechanism name, temperature, pressure, and top three species (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/5ca336e10ef36f059ed27f32ee3a1de9571ceee1"><code>5ca336e</code></a>).</li>
+<li><code>pt.one_psi</code> and <code>pt.OnePsi</code> pressure aliases (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/5ca336e10ef36f059ed27f32ee3a1de9571ceee1"><code>5ca336e</code></a>).</li>
+<li>Cantera Extensions API page, and the new methods on the Cantera Extensions guide page (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/e2087d2e9cbfcbbd251943920f31415b6560264d"><code>e2087d2</code></a>).</li>
+</ul>
+<h2 id="300-2026-12-20">3.0.0 (2026-12-20)<a class="headerlink" href="#300-2026-12-20" title="Permanent link">&para;</a></h2>
+<p>Reactor network rename. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/0cecff866c75a14020b0f621821cb5bb56e478bb"><code>0cecff8</code></a>.</p>
+<h3 id="changed_5">Changed<a class="headerlink" href="#changed_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>Configuration</code> is renamed <code>SingleReactorNet</code>, and <code>PistonCylinderConfig</code> is renamed <code>PistonCylinderNet</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/7085c97d916c9e20fdf17b58cb69971fa1afe74a"><code>7085c97</code></a>).</li>
+<li>The reactor inside a network is the public attribute <code>net.reactor</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/7085c97d916c9e20fdf17b58cb69971fa1afe74a"><code>7085c97</code></a>).</li>
+<li>The Configurations docs pages are now the Reactor Networks pages, with a diagram of the reactor inside the network and examples that read <code>net.reactor</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ea6aa455ed7d46391042cbc27a57c46b3d003792"><code>ea6aa45</code></a>).</li>
+</ul>
+<h2 id="210-2026-12-20">2.1.0 (2026-12-20)<a class="headerlink" href="#210-2026-12-20" title="Permanent link">&para;</a></h2>
+<p>Documentation release. Merge commit: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/47a95feeec1a3f14872e794c3b83cee890f9eccb"><code>47a95fe</code></a>.</p>
+<h3 id="added_7">Added<a class="headerlink" href="#added_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Documentation site built with Zensical from <code>mkdocs.yml</code>: a dark orange theme with a flame icon, a home page with one card per guide page, and seven guide pages ported from the package READMEs (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3610ac6e6c9f6654ed7e0da11eb0910420fea2f2"><code>3610ac6</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ff2d815716bfd2fdd91cee5e4706662e1abf6b32"><code>ff2d815</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/9b70edd4bc40cd2f4a9d95dc82a71b8f54fa92dc"><code>9b70edd</code></a>).</li>
+<li>API reference pages generated from the docstrings by mkdocstrings (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/e5488371949f7ee4031ce7234d6801f9b20bf0f4"><code>e548837</code></a>).</li>
+<li><code>docs</code> optional dependency extra: <code>pip install -e '.[docs]'</code> installs Zensical and mkdocstrings (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/3610ac6e6c9f6654ed7e0da11eb0910420fea2f2"><code>3610ac6</code></a>).</li>
+<li>This changelog, as <code>CHANGELOG.md</code> and as the Changelog page of the documentation site.</li>
+<li><code>pantera.__version__</code>, read from the installed package metadata.</li>
+</ul>
+<h3 id="changed_6">Changed<a class="headerlink" href="#changed_6" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The module header strings in <code>BottledGases.py</code>, <code>CanteraCompositionUtils.py</code>, and <code>CanteraGasUtils.py</code> are now real module docstrings, placed before the imports (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/970d3b977f13ce8f7b6f32f8409398d74d9b242d"><code>970d3b9</code></a>).</li>
+</ul>
+<h2 id="200-2026-08-31">2.0.0 (2026-08-31)<a class="headerlink" href="#200-2026-08-31" title="Permanent link">&para;</a></h2>
+<p>Modernization for Python 3 and Cantera 3. Merge commits: <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/8e3dd798bcc7c69938554734672c85cc3de41bc2"><code>8e3dd79</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c032b12bbd3136344fda164984a9a717a702e419"><code>c032b12</code></a>.</p>
+<h3 id="changed_7">Changed<a class="headerlink" href="#changed_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Packaging moved to <code>pyproject.toml</code>. Pantera requires Python 3.9+, Cantera 3.0+, and numpy, and drops nose and simplejson (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/60a99324a1023440767c50f9552431df149c8730"><code>60a9932</code></a>).</li>
+<li>Python 3 syntax throughout, with explicit relative imports (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/870c12c9f09cab7e84aa1926f6068589d0eecbcd"><code>870c12c</code></a>).</li>
+<li>The San Diego and equilibrium mechanisms are converted to Cantera's YAML format (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/f57cb78d107cce1ac4b51cbfba30e08f377352a4"><code>f57cb78</code></a>).</li>
+<li><code>PanteraReactor</code> is one class that adds only what Cantera 3 lacks: <code>P</code>, <code>X</code>, and <code>_contents</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/4571ec8df7189c65cc667d02763d81da90346dde"><code>4571ec8</code></a>).</li>
+<li>Piston-cylinder reactors, <code>AutoignitionReactor</code>, and <code>Configuration</code> are fixed for Cantera 3 API changes, mutable default arguments, and broken property setters (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/e6b2e50b1f9b64aa1bb9e2c5199da87e1b7c8250"><code>e6b2e50</code></a>).</li>
+<li><code>PistonCylinderConfig</code> is a real subclass that wraps a <code>PistonCylinder</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/22cb081549058cd46b08c58ecdcbe1b9c8c0d0c8"><code>22cb081</code></a>).</li>
+<li>The test suite runs under pytest with Cantera 3.2 (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/ba1be2bc2518d9fe38f7132f3a1e9323980ef97c"><code>ba1be2b</code></a>).</li>
+<li>The mechanism search path uses <code>importlib.resources</code> in place of the deprecated <code>pkg_resources</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c4e8442dd8cccc606b891f7e81a7d56ae8a4b611"><code>c4e8442</code></a>).</li>
+<li>READMEs and docstrings are rewritten for the modernized package (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/d2eb8011c371214f2d52b5367a1e22a74b9dcd02"><code>d2eb801</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/f8bd882d78449563925fd92f929baa058fbb2f5f"><code>f8bd882</code></a>, <a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c4e8442dd8cccc606b891f7e81a7d56ae8a4b611"><code>c4e8442</code></a>).</li>
+</ul>
+<h3 id="fixed_3">Fixed<a class="headerlink" href="#fixed_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The error path in <code>convert_composition_string_to_dict</code> raises the intended exception in place of a <code>TypeError</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c4e8442dd8cccc606b891f7e81a7d56ae8a4b611"><code>c4e8442</code></a>).</li>
+</ul>
+<h3 id="removed">Removed<a class="headerlink" href="#removed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The <code>nSpecies</code> and <code>nReactions</code> aliases and the <code>get_contents</code> helper from the Cantera monkey patches (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/4571ec8df7189c65cc667d02763d81da90346dde"><code>4571ec8</code></a>).</li>
+<li>Stub and broken modules: packed-bed, plug-flow, tubular, and equilibrium reactors; <code>engineering/HeatDuty.py</code>; <code>AutoignitionConfig</code> and <code>EquilibriumConfig</code>; and <code>mixture_HPX</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/22cb081549058cd46b08c58ecdcbe1b9c8c0d0c8"><code>22cb081</code></a>).</li>
+<li>The unused <code>Ws</code>, <code>Ys</code>, and <code>Vs</code> parameters of <code>getGasMixture</code>, and <code>PanteraGasChangedException</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/c4e8442dd8cccc606b891f7e81a7d56ae8a4b611"><code>c4e8442</code></a>).</li>
+</ul>
+<h2 id="100-2016-12-04">1.0.0 (2016-12-04)<a class="headerlink" href="#100-2016-12-04" title="Permanent link">&para;</a></h2>
+<p>The original Python 2 and Cantera 2 package, developed from 2014-04-01 (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/9c3e92f48753b13d9f9b2f324c248e04408a7de3"><code>9c3e92f</code></a>) through 2016-12-04 (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/66f0fa9ee7237f99711c56ded6cd22ed2729ca58"><code>66f0fa9</code></a>). <code>setup.py</code> labeled this code version 0.1.</p>
+<h3 id="added_8">Added<a class="headerlink" href="#added_8" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Gases submodule: composition conversion and gas mixing utilities (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/50495fdd8527076c6f12911d5cd3884df8fdaa7a"><code>50495fd</code></a>), bottled gases (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6b54f54a6e020f3fbc62e549ca3aacf719e62d9d"><code>6b54f54</code></a>), and the San Diego mechanism with its <code>SanDiego()</code> gas (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6c14f6094c21f11b43a06dac593187413434fcef"><code>6c14f60</code></a>).</li>
+<li>Cantera monkey patches on <code>Solution</code>, with tests (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/367c208c7e5edab34e84a9768ba77fac5771317d"><code>367c208</code></a>).</li>
+<li>Piston-cylinder reactor classes and tests (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/7604cacfcaae63f8988fbebdadc3c2b45426506a"><code>7604cac</code></a>), an autoignition test (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/6660064e3cbbf43ee1ae7e9893cbdf510bc6fdf4"><code>6660064</code></a>), and <code>PanteraException</code> (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/e39e66cafeb170888e456a5b9ed21a0f025685f3"><code>e39e66c</code></a>).</li>
+<li>Configurations submodule, which took over most of the reactor network code from the reactors submodule (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/42447ddc0b993500c7f5b2b1586792c39c590f54"><code>42447dd</code></a>).</li>
+</ul>
+<h3 id="fixed_4">Fixed<a class="headerlink" href="#fixed_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>MethaneAir</code> uses its <code>phi</code> argument (<a href="https://git.charlesreid1.com/charlesreid1/pantera/commit/73ecb777d437444c7fd3c47d304c3af7608efbfc"><code>73ecb77</code></a>).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.sections","navigation.top","navigation.indexes","content.code.copy","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="../javascripts/graphviz.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

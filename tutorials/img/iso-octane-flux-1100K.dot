@@ -1,0 +1,7 @@
+digraph reactions {
+  "iC8H18" -> "xC8H17" [label="95.7", penwidth=6.00];
+  "iC8H18" -> "C7 and smaller" [label="4.32", penwidth=1.23];
+  "xC8H17" -> "xC8H17O2" [label="1.03", penwidth=1.05];
+  "xC8H17" -> "iC8H16" [label="1.21", penwidth=1.06];
+  "xC8H17" -> "C7 and smaller" [label="93.2", penwidth=5.87];
+}

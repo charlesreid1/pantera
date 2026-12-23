@@ -1,0 +1,2169 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A toolbox for using and extending Cantera in Python.">
+      
+      
+      
+      
+      
+      
+        <link rel="prev" href="../rapid-compression-machine/">
+      
+      
+        <link rel="next" href="../oxidative-coupling-of-methane/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/flame.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>HCCI Engine - Pantera</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Pantera" class="md-header__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pantera
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              HCCI Engine
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Pantera" class="md-nav__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    Pantera
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorials
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stirred-reactor-blowout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stirred Reactor Blowout Curve
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adiabatic-flame-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adiabatic Flame Temperature
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hydrogen-ignition-delay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hydrogen Ignition Delay
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ethylene-skeletal-mechanism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skeletal Mechanism by Directed Relation Graph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rapid-compression-machine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rapid Compression Machine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HCCI Engine
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HCCI Engine
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-and-figure" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Paper and figure
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pantera-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pantera model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#engine-volume" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Engine volume
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#woschni-heat-transfer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Woschni heat transfer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#charge-and-compression" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Charge and compression
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ten-zones" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ten zones
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../oxidative-coupling-of-methane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Oxidative Coupling of Methane
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platinum-catalytic-combustion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Catalytic Ignition on Platinum
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../drgep-iso-octane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanism Reduction with Error Propagation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../iso-octane-low-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Low- and High-Temperature Iso-Octane Oxidation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aromatic-ring-formation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Routes to the First Aromatic Ring
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../steam-reforming-mechanism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methane Steam Reforming Kinetics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rates
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exceptions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-and-figure" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Paper and figure
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pantera-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pantera model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#engine-volume" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Engine volume
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#woschni-heat-transfer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Woschni heat transfer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#charge-and-compression" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Charge and compression
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ten-zones" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ten zones
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="hcci-engine">HCCI Engine<a class="headerlink" href="#hcci-engine" title="Permanent link">&para;</a></h1>
+<p>This tutorial rebuilds the single-zone and 10-zone pressure traces of Figure 6 of Aceves et al. (2000): natural gas in one cylinder of a Volvo TD100 engine running in homogeneous charge compression ignition (HCCI) mode at 2 bar boost. An HCCI engine has no spark: a premixed, lean fuel-air charge ignites on its own when the piston compresses it. The 10-zone model splits the charge into zones of different temperature at one shared pressure, and the tutorial builds those zones as a custom <code>PanteraReactorNet</code> subclass.</p>
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Python 3.9 or newer.</li>
+<li>Cantera 3.0 or newer.</li>
+<li>Pantera; see <a href="../../installation/">Installation</a>.</li>
+<li>Matplotlib, for the plot at the end: <code>pip install matplotlib</code>.</li>
+</ul>
+<h2 id="paper-and-figure">Paper and figure<a class="headerlink" href="#paper-and-figure" title="Permanent link">&para;</a></h2>
+<p>S. M. Aceves, D. L. Flowers, C. K. Westbrook, J. R. Smith, W. Pitz, R. Dibble, M. Christensen, and B. Johansson, "<a href="https://doi.org/10.4271/2000-01-0327">A Multi-Zone Model for Prediction of HCCI Combustion and Emissions</a>," SAE Technical Paper 2000-01-0327, SAE 2000 World Congress, Detroit, 2000.</p>
+<p>The paper models HCCI in two steps. KIVA, a fluid-mechanics code, runs the engine without combustion and gives the temperature of every part of the charge, from the cold gas in the piston ring crevice to the hot core. The charge is then split into 10 zones by temperature, and HCT, a Lawrence Livermore chemistry code, burns the zones at one shared pressure. Each zone keeps its mass, and the zones interact only through the work they do on each other: a zone that ignites expands and compresses the rest. The paper's 10-zone run takes about 12 hours on a 2000 workstation, and the KIVA run about 30 hours.</p>
+<p>The engine and fuel, from the paper's Table 1:</p>
+<ul>
+<li><strong>Cylinder:</strong> bore 120.65 mm, stroke 140 mm, connecting rod 260 mm, geometric compression ratio 21:1, 1000 rpm.</li>
+<li><strong>Valves:</strong> intake valve closing (IVC) 13° after bottom dead center, exhaust valve opening (EVO) 39° before bottom dead center.</li>
+<li><strong>Natural gas, volume %:</strong> methane 91.1, ethane 4.7, propane 1.7, n-butane 1.4, nitrogen 0.6, carbon dioxide 0.5.</li>
+</ul>
+<p>Figure 6 compares measured cylinder pressure with the single-zone and 10-zone models for 0, 1, and 2 bar boost. The tutorial takes the 2 bar boost case, the case of the paper's zone figures. Table 2 lists the measured values for that case: intake temperature 323 K, equivalence ratio 0.259, peak pressure 251 bar, peak heat release at 3.0° after top dead center (TDC), 10-90% burn duration 5.3°, and combustion efficiency 92.0%.</p>
+<h2 id="pantera-model">Pantera model<a class="headerlink" href="#pantera-model" title="Permanent link">&para;</a></h2>
+<p>Cantera holds the chemistry and integrates the zones in time, with CVODES, the stiff ODE solver from the SUNDIALS library. Pantera wraps each zone as a piston-cylinder reactor and steps the network. The tutorial script, in plain Python, supplies the engine: the slider-crank geometry, Woschni's heat transfer, the zone temperatures, and the calibration of the intake state.</p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph script["tutorial script: Python"]
+        direction TB
+        geometry["cylinder_volume(), wall_area(): slider-crank geometry"]
+        woschni["Woschni: heat transfer coefficient from crank angle, P, and T"]
+        split["zones_at_split(): 10 zone temperatures from Fig. 2"]
+        calibrate["calibrate(): intake temperature and pressure matched to Fig. 2 and Fig. 6"]
+        engine["MultiZoneEngine: zones, tie walls, update_heat_loss() after every step"]
+    end
+    subgraph pantera["Pantera"]
+        direction TB
+        pc["CompressionPC, one per zone: piston wall driven by volume(t), heat-loss wall to 454 K"]
+        net["PanteraReactorNet.advance_until(): steps the network and records each step"]
+    end
+    subgraph cantera["Cantera"]
+        direction TB
+        gas["Solution: GRI-Mech 3.0 thermodynamics and kinetics"]
+        objects["Reactor, Wall, and Reservoir objects"]
+        cvodes["ReactorNet: CVODES integrates all zones together"]
+    end
+    geometry --&gt; pc
+    woschni --&gt; engine
+    split --&gt; engine
+    calibrate --&gt; engine
+    engine --&gt; pc
+    engine --&gt; net
+    pc --&gt; objects
+    gas --&gt; objects
+    objects --&gt; cvodes
+    net --&gt; cvodes
+    cvodes --&gt; results["pressure, temperature, and heat release against crank angle"]</code></pre>
+<p><strong>Figure 1.</strong> Division of labor in the HCCI model: the tutorial script writes the engine, Pantera supplies the piston-cylinder zones and the stepping, and Cantera supplies the chemistry and the time integration.</p>
+<ul>
+<li><strong>Zones:</strong> each zone is a <a href="../../reactors/#piston-cylinder-reactors"><code>CompressionPC</code></a>, so each zone has its own piston wall <code>zone.w</code>, environment reservoir <code>zone.env</code>, and, through <code>heat_loss=</code>, a <a href="../../reactors/#heat-loss">heat-loss wall</a> <code>zone.heat_loss_wall</code> to a reservoir at the wall temperature.</li>
+<li><strong>Shared pressure:</strong> Cantera <code>Wall</code> objects with expansion coefficient <code>K</code> tie every zone to zone 10. A tie wall moves at <span class="arithmatex">\(K A (P_{10} - P_i)\)</span>, so a zone that ignites and raises its pressure takes volume from the others until the pressures match again.</li>
+<li><strong>Piston:</strong> each zone's piston sweeps the zone's share of the cylinder volume, fixed when the zones are made. The tie walls only trade volume between zones, so the zones fill the cylinder at every crank angle.</li>
+<li><strong>Network:</strong> <code>MultiZoneEngine</code> subclasses <a href="../../reactor-networks/#custom-network-example-subclassing-panterareactornet"><code>PanteraReactorNet</code></a>. Its <code>__init__</code> builds the zones and the tie walls and passes the zones to the base class, and the subclass adds <code>update_heat_loss()</code>, <code>heat_release_rate()</code>, and the crank angle. <code>net.advance_until()</code> steps the network and records the cycle.</li>
+<li><strong>Two stages:</strong> a one-zone <code>MultiZoneEngine</code> compresses the charge from IVC to 5° before TDC. The 10-zone network and a second one-zone network both start from that state and run to EVO, so the single zone and the 10 zones differ only in the temperature split.</li>
+</ul>
+<h2 id="engine-volume">Engine volume<a class="headerlink" href="#engine-volume" title="Permanent link">&para;</a></h2>
+<p>The slider-crank formula gives the cylinder volume at crank angle <span class="arithmatex">\(\theta\)</span>, with crank radius <span class="arithmatex">\(a\)</span> (half the stroke), connecting rod length <span class="arithmatex">\(l\)</span>, and clearance volume <span class="arithmatex">\(V_c\)</span> (the volume at TDC):</p>
+<div class="arithmatex">\[
+V(\theta) = V_c + \frac{\pi B^2}{4}\left(l + a - a\cos\theta - \sqrt{l^2 - a^2 \sin^2\theta}\right)
+\]</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">cylinder_volume</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">a</span> <span class="o">=</span> <span class="n">STROKE</span> <span class="o">/</span> <span class="mi">2</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">th</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">th</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">ROD</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">th</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">return</span> <span class="n">V_CLEAR</span> <span class="o">+</span> <span class="n">PISTON_AREA</span> <span class="o">*</span> <span class="p">(</span><span class="n">ROD</span> <span class="o">+</span> <span class="n">a</span> <span class="o">-</span> <span class="n">s</span><span class="p">)</span>
+</code></pre></div>
+<p>With the geometric compression ratio of 21, the volume at IVC, 167° before TDC, comes out 20.8 times the clearance volume, where the paper lists a trapped compression ratio of 19:1. The calibration below matches the compressed state at 5° before TDC, so this difference moves only the calibrated temperature and pressure at IVC. At 1000 rpm the crank turns 6000° per second, and the cycle from IVC to EVO takes 51 ms.</p>
+<h2 id="woschni-heat-transfer">Woschni heat transfer<a class="headerlink" href="#woschni-heat-transfer" title="Permanent link">&para;</a></h2>
+<p>After the zones form, the paper uses Woschni's heat transfer correlation, its reference [20]. The correlation gives the heat transfer coefficient from the bore <span class="arithmatex">\(B\)</span> [m], pressure <span class="arithmatex">\(P\)</span> [kPa], gas temperature <span class="arithmatex">\(T\)</span> [K], and a characteristic gas speed <span class="arithmatex">\(w\)</span> [m/s]:</p>
+<div class="arithmatex">\[
+h = 3.26\, B^{-0.2} P^{0.8} T^{-0.55} w^{0.8}, \qquad
+w = 2.28\, \bar S_p + C_2 \frac{V_d T_r}{P_r V_r} (P - P_m)
+\]</div>
+<p>Here <span class="arithmatex">\(\bar S_p\)</span> is the mean piston speed, <span class="arithmatex">\(V_d\)</span> the displaced volume, <span class="arithmatex">\(P_r, V_r, T_r\)</span> the state at IVC, and <span class="arithmatex">\(P_m\)</span> the motored pressure, the pressure the cylinder would reach with no combustion, taken as an isentrope from IVC. The combustion term uses <span class="arithmatex">\(C_2 = 3.24 \times 10^{-3}\)</span> m/s/K after the zones form. The coefficients are the common form of Woschni's correlation, from memory and not checked against Woschni's paper. The tutorial uses Woschni for the compression stroke too, where the paper uses KIVA.</p>
+<p>The paper's KIVA run holds the liner, head, and piston at 422 K, 478 K, and 437 K. The script uses one wall at 454 K, those three temperatures weighted by area at TDC.</p>
+<p>The coefficient changes with the state, so <code>update_heat_loss()</code> sets each zone's heat-loss coefficient after every step, inside the condition that <code>advance_until()</code> calls:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">record</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">net</span><span class="o">.</span><span class="n">update_heat_loss</span><span class="p">()</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">net</span><span class="o">.</span><span class="n">crank_angle</span><span class="p">(),</span> <span class="n">z</span><span class="o">.</span><span class="n">P</span><span class="p">,</span> <span class="n">net</span><span class="o">.</span><span class="n">mean_temperature</span><span class="p">(),</span> <span class="n">net</span><span class="o">.</span><span class="n">heat_release_rate</span><span class="p">()))</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">net</span><span class="o">.</span><span class="n">advance_until</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">seconds</span><span class="p">(</span><span class="n">theta_end</span> <span class="o">-</span> <span class="n">theta0</span><span class="p">))</span>
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Absolute tolerance for engine cycles</p>
+<p>The network runs with <code>net.atol = 1e-12</code>, looser than the <code>1e-15</code> of the <a href="../hydrogen-ignition-delay/#ignition-delay">Hydrogen Ignition Delay</a> tutorial. At <code>1e-15</code>, CVODES, the integrator inside Cantera, failed near TDC in engine cycles that barely ignite while the heat-loss coefficient changed between steps. For the single zone here, <code>1e-12</code> and <code>1e-15</code> give the same crank angle of peak heat release, 5.46°.</p>
+</div>
+<h2 id="charge-and-compression">Charge and compression<a class="headerlink" href="#charge-and-compression" title="Permanent link">&para;</a></h2>
+<p>The charge is the paper's natural gas in air at equivalence ratio 0.259, with the n-butane lumped into propane by carbon atoms because the bundled <code>gri30.yaml</code> mechanism has no butane. The paper's Step 7 adjusts the temperature and pressure at IVC, because neither can be measured there. <code>calibrate()</code> adjusts them until the one-zone compression reaches two values from the paper at 5° before TDC: the zones' mass-weighted mean temperature from the paper's Figure 2, 1030.4 K, and the measured pressure from Figure 6, 159.3 bar:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">T_ivc</span><span class="p">,</span> <span class="n">P_ivc</span> <span class="o">=</span> <span class="mf">400.0</span><span class="p">,</span> <span class="mf">3.0e5</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">gas</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">compression</span><span class="p">(</span><span class="n">T_ivc</span><span class="p">,</span> <span class="n">P_ivc</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">T_ivc</span> <span class="o">*=</span> <span class="n">T_target</span> <span class="o">/</span> <span class="n">gas</span><span class="o">.</span><span class="n">T</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">P_ivc</span> <span class="o">*=</span> <span class="n">P_target</span> <span class="o">/</span> <span class="n">gas</span><span class="o">.</span><span class="n">P</span>
+</code></pre></div>
+<p>The calibration settles at 359.8 K and 2.801 bar at IVC. The measured intake temperature is 323 K, so the charge picks up 37 K from hot walls and residual gas before IVC.</p>
+<h2 id="ten-zones">Ten zones<a class="headerlink" href="#ten-zones" title="Permanent link">&para;</a></h2>
+<p>The paper's Step 3 splits the mass into 10 zones, coldest first, with half of the zones in 5% of the mass so the crevice and boundary layer are resolved:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Zone</th>
+<th style="text-align: right;">Mass [%]</th>
+<th style="text-align: right;">Temperature at 5° before TDC [K]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">636</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">751</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">908</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">928</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">945</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">967</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">991</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">1019</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">1041</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">1061</td>
+</tr>
+</tbody>
+</table>
+<p>The temperatures come from the zone markers of the paper's Figure 2, the KIVA temperature distribution at 5° before TDC, read pixel by pixel from the published PDF to within about 1 K. <code>zones_at_split()</code> gives every zone the pressure and composition of the compressed charge at the zone's own temperature:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">T</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ZONE_MASS</span><span class="p">,</span> <span class="n">ZONE_T</span><span class="p">):</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">g</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span><span class="n">MECH</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">g</span><span class="o">.</span><span class="n">TPY</span> <span class="o">=</span> <span class="n">T</span><span class="p">,</span> <span class="n">gas</span><span class="o">.</span><span class="n">P</span><span class="p">,</span> <span class="n">gas</span><span class="o">.</span><span class="n">Y</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">zones</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">m</span><span class="p">,</span> <span class="n">g</span><span class="p">))</span>
+</code></pre></div>
+<p>The paper's Figure 3 places zones 1-3 in the ring crevice, zones 4-7 in the boundary layer, and zones 8-10 in the core. The script gives Woschni's conductance <span class="arithmatex">\(h A\)</span> to zones 1-7, shared by mass, and none to the core. The paper does not say how HCT shares the heat loss among zones, so the sharing is this tutorial's assumption.</p>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>The full script below calibrates the compression and runs both models to EVO in about 1.5 minutes. Pantera's results next to the paper's Table 2, which lists measured values:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: right;">Paper, measured</th>
+<th style="text-align: right;">Pantera, 1 zone</th>
+<th style="text-align: right;">Pantera, 10 zones</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Peak pressure [bar]</td>
+<td style="text-align: right;">251.0</td>
+<td style="text-align: right;">270.0</td>
+<td style="text-align: right;">276.0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Peak heat release [deg]</td>
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">1.8</td>
+</tr>
+<tr>
+<td style="text-align: left;">10-90% burn duration [deg]</td>
+<td style="text-align: right;">5.3</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">2.1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Combustion efficiency [%]</td>
+<td style="text-align: right;">92.0</td>
+<td style="text-align: right;">100.0</td>
+<td style="text-align: right;">97.0</td>
+</tr>
+</tbody>
+</table>
+<p>The 10 zones ignite 3.7° earlier than the single zone from the same compressed state, because zones 9 and 10, 70% of the mass, start 11 to 30 K hotter than the mean, and the 10 zones burn twice as long. The 10-zone pressure climbs with the measured trace between 1° and 2°, then peaks 25 bar above the measured 251 bar. The burn lasts 2.1°, against the measured 5.3°: the core zones 8-10, 87% of the mass, sit within 42 K of each other and ignite almost together.</p>
+<p>At EVO the 10 zones split into the three groups of the paper's Figure 5:</p>
+<ul>
+<li><strong>Zones 1-2:</strong> never react, and keep all of their methane, mole fraction 0.022.</li>
+<li><strong>Zone 3:</strong> reacts partly, with methane at 0.020 and CO at 1.3e-3.</li>
+<li><strong>Zones 4-10:</strong> burn to completion, with methane below 1e-13 and CO below 2e-8.</li>
+</ul>
+<p>The paper finds zones 1 and 2 unreacted, zones 3-5 partly reacted, and zones 6-10 complete. The unburned crevice zones set the combustion efficiency: 97.0% for the 10 zones, against 100% for the single zone, which cannot leave fuel unburned.</p>
+<p>The script also saves the plot to <code>hcci_engine.png</code>, with the single zone dotted, the 10 zones solid, and circles for the pressures read off the experiment curve of Figure 6:</p>
+<p><img alt="Pressure from -30 to 30 degrees for the Volvo TD100 at 2 bar boost. The compression curve passes through the measured points up to 159 bar at -5 degrees. The 10-zone curve rises sharply from 1 degree and peaks near 276 bar at 3.5 degrees, above the measured peak of 254 bar. The single-zone curve stays near 170 bar until 5 degrees, then jumps to 270 bar. Both models follow the measured expansion from 10 degrees on." src="../img/hcci-engine.png" /></p>
+<p><strong>Figure 2.</strong> Cylinder pressure of the single zone and the 10 zones against the experiment in the paper's Figure 6.</p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p>This tutorial is for teaching and demonstration only. It shows how to set up the paper's multi-zone method in Pantera: the slider-crank volume, the calibrated compression, the zone split, the shared pressure, and the wall heat loss. The differences from the paper's Table 2 and Figure 6 are not findings about the paper's model or the mechanism. The differences below are starting points for anyone who wants to analyze the disagreement:</p>
+<ul>
+<li><strong>Mechanism:</strong> the script runs GRI-Mech 3.0, 53 species, with n-butane lumped into propane. The paper runs a 179-species natural gas mechanism with species through C4.</li>
+<li><strong>Temperature history:</strong> the paper's zones follow the KIVA temperature histories until 5% of the heat is released, 3° before TDC, and switch to Woschni after that point. The script has no KIVA run: one zone compresses with Woschni heat transfer, and the zones form at 5° before TDC with the temperatures of Figure 2.</li>
+<li><strong>Heat loss sharing:</strong> the script gives the wall heat loss to zones 1-7 by mass. Zones 1-3 then cool below 400 K during the expansion stroke.</li>
+<li><strong>Calibration:</strong> the paper's Step 7 adjusts the IVC temperature to match the measured crank angle of peak heat release. The script matches the mean zone temperature at 5° before TDC instead, so its crank angle of peak heat release is a prediction.</li>
+<li><strong>Figure readings:</strong> the zone temperatures and pressures come from reading Figures 2 and 6 pixel by pixel, to within about 1 K and 1 bar.</li>
+</ul>
+<h2 id="full-script">Full script<a class="headerlink" href="#full-script" title="Permanent link">&para;</a></h2>
+<p>The script lives at <code>docs/tutorials/hcci_engine.py</code> in the Pantera repository. Run <code>python hcci_engine.py</code> to print the calibration, the comparison with Table 2, and the zone states at EVO, and to save the plot.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="sd">"""</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="sd">HCCI engine: natural gas in a Volvo TD100 cylinder at 2 bar boost, single zone</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="sd">against 10 zones, after Aceves et al. (2000), Fig. 6 and Table 2. The zones are</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="sd">a PanteraReactorNet subclass of CompressionPC reactors at one shared pressure.</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="sd">"""</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="kn">import</span><span class="w"> </span><span class="nn">cantera</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ct</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pantera</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pt</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="n">MECH</span> <span class="o">=</span> <span class="s2">"gri30.yaml"</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Natural gas, the paper's Table 1, volume %; n-butane (1.4%) lumped into propane by carbon</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">FUEL</span> <span class="o">=</span> <span class="s2">"CH4:91.1, C2H6:4.7, C3H8:3.57, N2:0.6, CO2:0.5"</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">AIR</span> <span class="o">=</span> <span class="s2">"O2:0.21, N2:0.79"</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="n">PHI</span> <span class="o">=</span> <span class="mf">0.259</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># Volvo TD100, the paper's Table 1</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="n">BORE</span> <span class="o">=</span> <span class="mf">0.12065</span>  <span class="c1"># m</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="n">STROKE</span> <span class="o">=</span> <span class="mf">0.140</span>  <span class="c1"># m</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="n">ROD</span> <span class="o">=</span> <span class="mf">0.260</span>  <span class="c1"># m</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="n">CR</span> <span class="o">=</span> <span class="mf">21.0</span>  <span class="c1"># geometric compression ratio</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="n">RPM</span> <span class="o">=</span> <span class="mf">1000.0</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="n">THETA_IVC</span> <span class="o">=</span> <span class="o">-</span><span class="mf">167.0</span>  <span class="c1"># intake valve closing, 13 deg after bottom dead center</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="n">THETA_EVO</span> <span class="o">=</span> <span class="mf">141.0</span>  <span class="c1"># exhaust valve opening, 39 deg before bottom dead center</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="n">PISTON_AREA</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">BORE</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">4</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="n">V_DISP</span> <span class="o">=</span> <span class="n">PISTON_AREA</span> <span class="o">*</span> <span class="n">STROKE</span>
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="n">V_CLEAR</span> <span class="o">=</span> <span class="n">V_DISP</span> <span class="o">/</span> <span class="p">(</span><span class="n">CR</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="n">T_WALL</span> <span class="o">=</span> <span class="mf">454.0</span>  <span class="c1"># K, the paper's head, piston, and liner temperatures weighted by area at TDC</span>
+<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a>
+<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="c1"># Zones, the paper's Step 3 and Fig. 2: mass fraction and temperature [K] at 5 deg before TDC, coldest first</span>
+<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="n">THETA_SPLIT</span> <span class="o">=</span> <span class="o">-</span><span class="mf">5.0</span>
+<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="n">ZONE_MASS</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.17</span><span class="p">,</span> <span class="mf">0.30</span><span class="p">,</span> <span class="mf">0.40</span><span class="p">]</span>
+<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="n">ZONE_T</span> <span class="o">=</span> <span class="p">[</span><span class="mf">636.2</span><span class="p">,</span> <span class="mf">751.3</span><span class="p">,</span> <span class="mf">907.9</span><span class="p">,</span> <span class="mf">928.3</span><span class="p">,</span> <span class="mf">945.4</span><span class="p">,</span> <span class="mf">967.1</span><span class="p">,</span> <span class="mf">991.4</span><span class="p">,</span> <span class="mf">1019.1</span><span class="p">,</span> <span class="mf">1041.4</span><span class="p">,</span> <span class="mf">1060.5</span><span class="p">]</span>
+<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a><span class="c1"># Zones 1-7 sit in the crevice and boundary layer (the paper's Fig. 3) and share the wall heat loss by mass</span>
+<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="n">ZONE_WALL</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>
+<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a><span class="c1"># Fig. 6 readings, 2 bar boost experiment: crank angle [deg] and pressure [bar]</span>
+<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a><span class="n">FIGURE_6</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a>    <span class="p">(</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mf">52.8</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">25</span><span class="p">,</span> <span class="mf">68.3</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mf">88.5</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">15</span><span class="p">,</span> <span class="mf">113.2</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mf">139.1</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">6</span><span class="p">,</span> <span class="mf">156.6</span><span class="p">),</span>
+<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a>    <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mf">159.3</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mf">166.9</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mf">173.1</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mf">180.2</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">195.0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mf">209.8</span><span class="p">),</span>
+<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a>    <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mf">243.6</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">247.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mf">253.7</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">253.2</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">223.1</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mf">143.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mf">110.9</span><span class="p">),</span>
+<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a><span class="p">]</span>
+<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a><span class="c1"># Table 2, 2 bar boost</span>
+<a id="__codelineno-4-45" name="__codelineno-4-45" href="#__codelineno-4-45"></a><span class="n">TABLE_2</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"peak pressure [bar]"</span><span class="p">:</span> <span class="mf">251.0</span><span class="p">,</span> <span class="s2">"peak heat release [deg]"</span><span class="p">:</span> <span class="mf">3.0</span><span class="p">,</span>
+<a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a>           <span class="s2">"10-90% burn duration [deg]"</span><span class="p">:</span> <span class="mf">5.3</span><span class="p">,</span> <span class="s2">"combustion efficiency [%]"</span><span class="p">:</span> <span class="mf">92.0</span><span class="p">}</span>
+<a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a>
+<a id="__codelineno-4-48" name="__codelineno-4-48" href="#__codelineno-4-48"></a>
+<a id="__codelineno-4-49" name="__codelineno-4-49" href="#__codelineno-4-49"></a><span class="k">def</span><span class="w"> </span><span class="nf">cylinder_volume</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+<a id="__codelineno-4-50" name="__codelineno-4-50" href="#__codelineno-4-50"></a><span class="w">    </span><span class="sd">"""Slider-crank cylinder volume [m^3] at crank angle theta [deg], 0 at top dead center (TDC)."""</span>
+<a id="__codelineno-4-51" name="__codelineno-4-51" href="#__codelineno-4-51"></a>    <span class="n">a</span> <span class="o">=</span> <span class="n">STROKE</span> <span class="o">/</span> <span class="mi">2</span>
+<a id="__codelineno-4-52" name="__codelineno-4-52" href="#__codelineno-4-52"></a>    <span class="n">th</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+<a id="__codelineno-4-53" name="__codelineno-4-53" href="#__codelineno-4-53"></a>    <span class="n">s</span> <span class="o">=</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">th</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">ROD</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">th</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-4-54" name="__codelineno-4-54" href="#__codelineno-4-54"></a>    <span class="k">return</span> <span class="n">V_CLEAR</span> <span class="o">+</span> <span class="n">PISTON_AREA</span> <span class="o">*</span> <span class="p">(</span><span class="n">ROD</span> <span class="o">+</span> <span class="n">a</span> <span class="o">-</span> <span class="n">s</span><span class="p">)</span>
+<a id="__codelineno-4-55" name="__codelineno-4-55" href="#__codelineno-4-55"></a>
+<a id="__codelineno-4-56" name="__codelineno-4-56" href="#__codelineno-4-56"></a>
+<a id="__codelineno-4-57" name="__codelineno-4-57" href="#__codelineno-4-57"></a><span class="k">def</span><span class="w"> </span><span class="nf">wall_area</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+<a id="__codelineno-4-58" name="__codelineno-4-58" href="#__codelineno-4-58"></a><span class="w">    </span><span class="sd">"""Cylinder head, piston crown, and exposed liner [m^2]."""</span>
+<a id="__codelineno-4-59" name="__codelineno-4-59" href="#__codelineno-4-59"></a>    <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">PISTON_AREA</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">BORE</span> <span class="o">*</span> <span class="p">(</span><span class="n">cylinder_volume</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span> <span class="o">-</span> <span class="n">V_CLEAR</span><span class="p">)</span> <span class="o">/</span> <span class="n">PISTON_AREA</span>
+<a id="__codelineno-4-60" name="__codelineno-4-60" href="#__codelineno-4-60"></a>
+<a id="__codelineno-4-61" name="__codelineno-4-61" href="#__codelineno-4-61"></a>
+<a id="__codelineno-4-62" name="__codelineno-4-62" href="#__codelineno-4-62"></a><span class="k">def</span><span class="w"> </span><span class="nf">seconds</span><span class="p">(</span><span class="n">degrees</span><span class="p">):</span>
+<a id="__codelineno-4-63" name="__codelineno-4-63" href="#__codelineno-4-63"></a><span class="w">    </span><span class="sd">"""Time [s] for the crank to turn `degrees`."""</span>
+<a id="__codelineno-4-64" name="__codelineno-4-64" href="#__codelineno-4-64"></a>    <span class="k">return</span> <span class="n">degrees</span> <span class="o">/</span> <span class="p">(</span><span class="mf">6.0</span> <span class="o">*</span> <span class="n">RPM</span><span class="p">)</span>
+<a id="__codelineno-4-65" name="__codelineno-4-65" href="#__codelineno-4-65"></a>
+<a id="__codelineno-4-66" name="__codelineno-4-66" href="#__codelineno-4-66"></a>
+<a id="__codelineno-4-67" name="__codelineno-4-67" href="#__codelineno-4-67"></a><span class="k">def</span><span class="w"> </span><span class="nf">charge</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">P</span><span class="p">):</span>
+<a id="__codelineno-4-68" name="__codelineno-4-68" href="#__codelineno-4-68"></a>    <span class="n">gas</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span><span class="n">MECH</span><span class="p">)</span>
+<a id="__codelineno-4-69" name="__codelineno-4-69" href="#__codelineno-4-69"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">TP</span> <span class="o">=</span> <span class="n">T</span><span class="p">,</span> <span class="n">P</span>
+<a id="__codelineno-4-70" name="__codelineno-4-70" href="#__codelineno-4-70"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">set_equivalence_ratio</span><span class="p">(</span><span class="n">PHI</span><span class="p">,</span> <span class="n">FUEL</span><span class="p">,</span> <span class="n">AIR</span><span class="p">)</span>
+<a id="__codelineno-4-71" name="__codelineno-4-71" href="#__codelineno-4-71"></a>    <span class="k">return</span> <span class="n">gas</span>
+<a id="__codelineno-4-72" name="__codelineno-4-72" href="#__codelineno-4-72"></a>
+<a id="__codelineno-4-73" name="__codelineno-4-73" href="#__codelineno-4-73"></a>
+<a id="__codelineno-4-74" name="__codelineno-4-74" href="#__codelineno-4-74"></a><span class="k">class</span><span class="w"> </span><span class="nc">Woschni</span><span class="p">:</span>
+<a id="__codelineno-4-75" name="__codelineno-4-75" href="#__codelineno-4-75"></a><span class="w">    </span><span class="sd">"""Woschni's heat transfer coefficient [W/m^2/K], with the motored pressure taken from intake valve closing."""</span>
+<a id="__codelineno-4-76" name="__codelineno-4-76" href="#__codelineno-4-76"></a>
+<a id="__codelineno-4-77" name="__codelineno-4-77" href="#__codelineno-4-77"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">gas</span><span class="p">):</span>
+<a id="__codelineno-4-78" name="__codelineno-4-78" href="#__codelineno-4-78"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">P_ref</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">T_ref</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">V_ref</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">P</span><span class="p">,</span> <span class="n">gas</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">cylinder_volume</span><span class="p">(</span><span class="n">THETA_IVC</span><span class="p">)</span>
+<a id="__codelineno-4-79" name="__codelineno-4-79" href="#__codelineno-4-79"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">cp</span> <span class="o">/</span> <span class="n">gas</span><span class="o">.</span><span class="n">cv</span>
+<a id="__codelineno-4-80" name="__codelineno-4-80" href="#__codelineno-4-80"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">piston_speed</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">STROKE</span> <span class="o">*</span> <span class="n">RPM</span> <span class="o">/</span> <span class="mf">60.0</span>
+<a id="__codelineno-4-81" name="__codelineno-4-81" href="#__codelineno-4-81"></a>
+<a id="__codelineno-4-82" name="__codelineno-4-82" href="#__codelineno-4-82"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">theta</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">T</span><span class="p">):</span>
+<a id="__codelineno-4-83" name="__codelineno-4-83" href="#__codelineno-4-83"></a>        <span class="n">V</span> <span class="o">=</span> <span class="n">cylinder_volume</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+<a id="__codelineno-4-84" name="__codelineno-4-84" href="#__codelineno-4-84"></a>        <span class="n">P_motored</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">P_ref</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">V_ref</span> <span class="o">/</span> <span class="n">V</span><span class="p">)</span> <span class="o">**</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span>
+<a id="__codelineno-4-85" name="__codelineno-4-85" href="#__codelineno-4-85"></a>        <span class="n">C2</span> <span class="o">=</span> <span class="mf">3.24e-3</span> <span class="k">if</span> <span class="n">theta</span> <span class="o">&gt;</span> <span class="n">THETA_SPLIT</span> <span class="k">else</span> <span class="mf">0.0</span>  <span class="c1"># combustion term</span>
+<a id="__codelineno-4-86" name="__codelineno-4-86" href="#__codelineno-4-86"></a>        <span class="n">w</span> <span class="o">=</span> <span class="mf">2.28</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">piston_speed</span> <span class="o">+</span> <span class="n">C2</span> <span class="o">*</span> <span class="n">V_DISP</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">T_ref</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">P_ref</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">V_ref</span><span class="p">)</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="n">P</span> <span class="o">-</span> <span class="n">P_motored</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-4-87" name="__codelineno-4-87" href="#__codelineno-4-87"></a>        <span class="k">return</span> <span class="mf">3.26</span> <span class="o">*</span> <span class="n">BORE</span><span class="o">**-</span><span class="mf">0.2</span> <span class="o">*</span> <span class="p">(</span><span class="n">P</span> <span class="o">/</span> <span class="mf">1e3</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">T</span><span class="o">**-</span><span class="mf">0.55</span> <span class="o">*</span> <span class="n">w</span><span class="o">**</span><span class="mf">0.8</span>
+<a id="__codelineno-4-88" name="__codelineno-4-88" href="#__codelineno-4-88"></a>
+<a id="__codelineno-4-89" name="__codelineno-4-89" href="#__codelineno-4-89"></a>
+<a id="__codelineno-4-90" name="__codelineno-4-90" href="#__codelineno-4-90"></a><span class="k">class</span><span class="w"> </span><span class="nc">MultiZoneEngine</span><span class="p">(</span><span class="n">pt</span><span class="o">.</span><span class="n">PanteraReactorNet</span><span class="p">):</span>
+<a id="__codelineno-4-91" name="__codelineno-4-91" href="#__codelineno-4-91"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-4-92" name="__codelineno-4-92" href="#__codelineno-4-92"></a><span class="sd">    Cylinder split into zones of one shared pressure, starting at crank angle theta0.</span>
+<a id="__codelineno-4-93" name="__codelineno-4-93" href="#__codelineno-4-93"></a><span class="sd">    Each zone is a CompressionPC whose piston sweeps the zone's share of the cylinder</span>
+<a id="__codelineno-4-94" name="__codelineno-4-94" href="#__codelineno-4-94"></a><span class="sd">    volume; walls with expansion coefficient K tie every zone to the last zone, so</span>
+<a id="__codelineno-4-95" name="__codelineno-4-95" href="#__codelineno-4-95"></a><span class="sd">    the zones trade volume until their pressures match. Each zone loses heat to the</span>
+<a id="__codelineno-4-96" name="__codelineno-4-96" href="#__codelineno-4-96"></a><span class="sd">    wall through its share of Woschni's conductance h A.</span>
+<a id="__codelineno-4-97" name="__codelineno-4-97" href="#__codelineno-4-97"></a><span class="sd">    """</span>
+<a id="__codelineno-4-98" name="__codelineno-4-98" href="#__codelineno-4-98"></a>
+<a id="__codelineno-4-99" name="__codelineno-4-99" href="#__codelineno-4-99"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">zones</span><span class="p">,</span> <span class="n">wall_shares</span><span class="p">,</span> <span class="n">theta0</span><span class="p">,</span> <span class="n">woschni</span><span class="p">,</span> <span class="n">K</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">):</span>
+<a id="__codelineno-4-100" name="__codelineno-4-100" href="#__codelineno-4-100"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">theta0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">woschni</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">heat_share</span> <span class="o">=</span> <span class="n">theta0</span><span class="p">,</span> <span class="n">woschni</span><span class="p">,</span> <span class="n">wall_shares</span>
+<a id="__codelineno-4-101" name="__codelineno-4-101" href="#__codelineno-4-101"></a>        <span class="c1"># Zone volumes at theta0: mass times specific volume, scaled to fill the cylinder</span>
+<a id="__codelineno-4-102" name="__codelineno-4-102" href="#__codelineno-4-102"></a>        <span class="n">volumes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">m</span> <span class="o">*</span> <span class="n">g</span><span class="o">.</span><span class="n">v</span> <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">zones</span><span class="p">])</span>
+<a id="__codelineno-4-103" name="__codelineno-4-103" href="#__codelineno-4-103"></a>        <span class="n">fractions</span> <span class="o">=</span> <span class="n">volumes</span> <span class="o">/</span> <span class="n">volumes</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<a id="__codelineno-4-104" name="__codelineno-4-104" href="#__codelineno-4-104"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">zones</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-4-105" name="__codelineno-4-105" href="#__codelineno-4-105"></a>            <span class="n">pt</span><span class="o">.</span><span class="n">CompressionPC</span><span class="p">(</span>
+<a id="__codelineno-4-106" name="__codelineno-4-106" href="#__codelineno-4-106"></a>                <span class="n">g</span><span class="p">,</span>
+<a id="__codelineno-4-107" name="__codelineno-4-107" href="#__codelineno-4-107"></a>                <span class="n">volume</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="n">f</span><span class="p">:</span> <span class="n">f</span> <span class="o">*</span> <span class="n">cylinder_volume</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crank_angle</span><span class="p">(</span><span class="n">t</span><span class="p">)),</span>
+<a id="__codelineno-4-108" name="__codelineno-4-108" href="#__codelineno-4-108"></a>                <span class="n">heat_loss</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">h</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">area</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">T_wall</span><span class="o">=</span><span class="n">T_WALL</span><span class="p">),</span>
+<a id="__codelineno-4-109" name="__codelineno-4-109" href="#__codelineno-4-109"></a>            <span class="p">)</span>
+<a id="__codelineno-4-110" name="__codelineno-4-110" href="#__codelineno-4-110"></a>            <span class="k">for</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">g</span><span class="p">),</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">zones</span><span class="p">,</span> <span class="n">fractions</span><span class="p">)</span>
+<a id="__codelineno-4-111" name="__codelineno-4-111" href="#__codelineno-4-111"></a>        <span class="p">]</span>
+<a id="__codelineno-4-112" name="__codelineno-4-112" href="#__codelineno-4-112"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">ties</span> <span class="o">=</span> <span class="p">[</span><span class="n">ct</span><span class="o">.</span><span class="n">Wall</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">zones</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">z</span><span class="p">,</span> <span class="n">A</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">K</span><span class="o">=</span><span class="n">K</span><span class="p">)</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">zones</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+<a id="__codelineno-4-113" name="__codelineno-4-113" href="#__codelineno-4-113"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">zones</span><span class="p">)</span>
+<a id="__codelineno-4-114" name="__codelineno-4-114" href="#__codelineno-4-114"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">atol</span> <span class="o">=</span> <span class="mf">1e-12</span>
+<a id="__codelineno-4-115" name="__codelineno-4-115" href="#__codelineno-4-115"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">max_time_step</span> <span class="o">=</span> <span class="n">seconds</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-4-116" name="__codelineno-4-116" href="#__codelineno-4-116"></a>
+<a id="__codelineno-4-117" name="__codelineno-4-117" href="#__codelineno-4-117"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">crank_angle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-4-118" name="__codelineno-4-118" href="#__codelineno-4-118"></a>        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">theta0</span> <span class="o">+</span> <span class="mf">6.0</span> <span class="o">*</span> <span class="n">RPM</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">t</span><span class="p">)</span>
+<a id="__codelineno-4-119" name="__codelineno-4-119" href="#__codelineno-4-119"></a>
+<a id="__codelineno-4-120" name="__codelineno-4-120" href="#__codelineno-4-120"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">mean_temperature</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-4-121" name="__codelineno-4-121" href="#__codelineno-4-121"></a>        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">mass</span> <span class="o">*</span> <span class="n">z</span><span class="o">.</span><span class="n">T</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">zones</span><span class="p">)</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">mass</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">zones</span><span class="p">)</span>
+<a id="__codelineno-4-122" name="__codelineno-4-122" href="#__codelineno-4-122"></a>
+<a id="__codelineno-4-123" name="__codelineno-4-123" href="#__codelineno-4-123"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">update_heat_loss</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-4-124" name="__codelineno-4-124" href="#__codelineno-4-124"></a>        <span class="n">theta</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">crank_angle</span><span class="p">()</span>
+<a id="__codelineno-4-125" name="__codelineno-4-125" href="#__codelineno-4-125"></a>        <span class="n">hA</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">woschni</span><span class="p">(</span><span class="n">theta</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">zones</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">P</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">mean_temperature</span><span class="p">())</span> <span class="o">*</span> <span class="n">wall_area</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+<a id="__codelineno-4-126" name="__codelineno-4-126" href="#__codelineno-4-126"></a>        <span class="k">for</span> <span class="n">z</span><span class="p">,</span> <span class="n">share</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">zones</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">heat_share</span><span class="p">):</span>
+<a id="__codelineno-4-127" name="__codelineno-4-127" href="#__codelineno-4-127"></a>            <span class="n">z</span><span class="o">.</span><span class="n">heat_loss_wall</span><span class="o">.</span><span class="n">heat_transfer_coeff</span> <span class="o">=</span> <span class="n">share</span> <span class="o">*</span> <span class="n">hA</span>
+<a id="__codelineno-4-128" name="__codelineno-4-128" href="#__codelineno-4-128"></a>
+<a id="__codelineno-4-129" name="__codelineno-4-129" href="#__codelineno-4-129"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">heat_release_rate</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-4-130" name="__codelineno-4-130" href="#__codelineno-4-130"></a><span class="w">        </span><span class="sd">"""Chemical heat release rate [W] summed over the zones."""</span>
+<a id="__codelineno-4-131" name="__codelineno-4-131" href="#__codelineno-4-131"></a>        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span>
+<a id="__codelineno-4-132" name="__codelineno-4-132" href="#__codelineno-4-132"></a>            <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">phase</span><span class="o">.</span><span class="n">partial_molar_enthalpies</span><span class="p">,</span> <span class="n">z</span><span class="o">.</span><span class="n">phase</span><span class="o">.</span><span class="n">net_production_rates</span><span class="p">)</span> <span class="o">*</span> <span class="n">z</span><span class="o">.</span><span class="n">volume</span>
+<a id="__codelineno-4-133" name="__codelineno-4-133" href="#__codelineno-4-133"></a>            <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">zones</span>
+<a id="__codelineno-4-134" name="__codelineno-4-134" href="#__codelineno-4-134"></a>        <span class="p">)</span>
+<a id="__codelineno-4-135" name="__codelineno-4-135" href="#__codelineno-4-135"></a>
+<a id="__codelineno-4-136" name="__codelineno-4-136" href="#__codelineno-4-136"></a>
+<a id="__codelineno-4-137" name="__codelineno-4-137" href="#__codelineno-4-137"></a><span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">zones</span><span class="p">,</span> <span class="n">wall_shares</span><span class="p">,</span> <span class="n">theta0</span><span class="p">,</span> <span class="n">theta_end</span><span class="p">,</span> <span class="n">woschni</span><span class="p">):</span>
+<a id="__codelineno-4-138" name="__codelineno-4-138" href="#__codelineno-4-138"></a><span class="w">    </span><span class="sd">"""Run the zones from theta0 to theta_end. Return crank angle, pressure [Pa], mean T [K], heat release rate [W]."""</span>
+<a id="__codelineno-4-139" name="__codelineno-4-139" href="#__codelineno-4-139"></a>    <span class="n">net</span> <span class="o">=</span> <span class="n">MultiZoneEngine</span><span class="p">(</span><span class="n">zones</span><span class="p">,</span> <span class="n">wall_shares</span><span class="p">,</span> <span class="n">theta0</span><span class="p">,</span> <span class="n">woschni</span><span class="p">)</span>
+<a id="__codelineno-4-140" name="__codelineno-4-140" href="#__codelineno-4-140"></a>    <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-4-141" name="__codelineno-4-141" href="#__codelineno-4-141"></a>
+<a id="__codelineno-4-142" name="__codelineno-4-142" href="#__codelineno-4-142"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">record</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+<a id="__codelineno-4-143" name="__codelineno-4-143" href="#__codelineno-4-143"></a>        <span class="n">net</span><span class="o">.</span><span class="n">update_heat_loss</span><span class="p">()</span>
+<a id="__codelineno-4-144" name="__codelineno-4-144" href="#__codelineno-4-144"></a>        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">net</span><span class="o">.</span><span class="n">crank_angle</span><span class="p">(),</span> <span class="n">z</span><span class="o">.</span><span class="n">P</span><span class="p">,</span> <span class="n">net</span><span class="o">.</span><span class="n">mean_temperature</span><span class="p">(),</span> <span class="n">net</span><span class="o">.</span><span class="n">heat_release_rate</span><span class="p">()))</span>
+<a id="__codelineno-4-145" name="__codelineno-4-145" href="#__codelineno-4-145"></a>        <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-4-146" name="__codelineno-4-146" href="#__codelineno-4-146"></a>
+<a id="__codelineno-4-147" name="__codelineno-4-147" href="#__codelineno-4-147"></a>    <span class="n">net</span><span class="o">.</span><span class="n">update_heat_loss</span><span class="p">()</span>
+<a id="__codelineno-4-148" name="__codelineno-4-148" href="#__codelineno-4-148"></a>    <span class="n">net</span><span class="o">.</span><span class="n">advance_until</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">seconds</span><span class="p">(</span><span class="n">theta_end</span> <span class="o">-</span> <span class="n">theta0</span><span class="p">))</span>
+<a id="__codelineno-4-149" name="__codelineno-4-149" href="#__codelineno-4-149"></a>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">rows</span><span class="p">),</span> <span class="n">net</span>
+<a id="__codelineno-4-150" name="__codelineno-4-150" href="#__codelineno-4-150"></a>
+<a id="__codelineno-4-151" name="__codelineno-4-151" href="#__codelineno-4-151"></a>
+<a id="__codelineno-4-152" name="__codelineno-4-152" href="#__codelineno-4-152"></a><span class="k">def</span><span class="w"> </span><span class="nf">compression</span><span class="p">(</span><span class="n">T_ivc</span><span class="p">,</span> <span class="n">P_ivc</span><span class="p">):</span>
+<a id="__codelineno-4-153" name="__codelineno-4-153" href="#__codelineno-4-153"></a><span class="w">    </span><span class="sd">"""Single zone from intake valve closing to the zone split. Return the gas at the split, the trace, and Woschni."""</span>
+<a id="__codelineno-4-154" name="__codelineno-4-154" href="#__codelineno-4-154"></a>    <span class="n">gas</span> <span class="o">=</span> <span class="n">charge</span><span class="p">(</span><span class="n">T_ivc</span><span class="p">,</span> <span class="n">P_ivc</span><span class="p">)</span>
+<a id="__codelineno-4-155" name="__codelineno-4-155" href="#__codelineno-4-155"></a>    <span class="n">woschni</span> <span class="o">=</span> <span class="n">Woschni</span><span class="p">(</span><span class="n">gas</span><span class="p">)</span>
+<a id="__codelineno-4-156" name="__codelineno-4-156" href="#__codelineno-4-156"></a>    <span class="n">rows</span><span class="p">,</span> <span class="n">net</span> <span class="o">=</span> <span class="n">run</span><span class="p">([(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">gas</span><span class="p">)],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span> <span class="n">THETA_IVC</span><span class="p">,</span> <span class="n">THETA_SPLIT</span><span class="p">,</span> <span class="n">woschni</span><span class="p">)</span>
+<a id="__codelineno-4-157" name="__codelineno-4-157" href="#__codelineno-4-157"></a>    <span class="k">return</span> <span class="n">net</span><span class="o">.</span><span class="n">zones</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">phase</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">woschni</span>
+<a id="__codelineno-4-158" name="__codelineno-4-158" href="#__codelineno-4-158"></a>
+<a id="__codelineno-4-159" name="__codelineno-4-159" href="#__codelineno-4-159"></a>
+<a id="__codelineno-4-160" name="__codelineno-4-160" href="#__codelineno-4-160"></a><span class="k">def</span><span class="w"> </span><span class="nf">calibrate</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">6</span><span class="p">):</span>
+<a id="__codelineno-4-161" name="__codelineno-4-161" href="#__codelineno-4-161"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-4-162" name="__codelineno-4-162" href="#__codelineno-4-162"></a><span class="sd">    The paper's Step 7: adjust the temperature and pressure at intake valve closing so</span>
+<a id="__codelineno-4-163" name="__codelineno-4-163" href="#__codelineno-4-163"></a><span class="sd">    the compressed charge at the split matches the zones' mean temperature (Fig. 2) and</span>
+<a id="__codelineno-4-164" name="__codelineno-4-164" href="#__codelineno-4-164"></a><span class="sd">    the measured pressure (Fig. 6).</span>
+<a id="__codelineno-4-165" name="__codelineno-4-165" href="#__codelineno-4-165"></a><span class="sd">    """</span>
+<a id="__codelineno-4-166" name="__codelineno-4-166" href="#__codelineno-4-166"></a>    <span class="n">T_target</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">ZONE_MASS</span><span class="p">,</span> <span class="n">ZONE_T</span><span class="p">))</span>
+<a id="__codelineno-4-167" name="__codelineno-4-167" href="#__codelineno-4-167"></a>    <span class="n">P_target</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">FIGURE_6</span><span class="p">)[</span><span class="n">THETA_SPLIT</span><span class="p">]</span> <span class="o">*</span> <span class="mf">1e5</span>
+<a id="__codelineno-4-168" name="__codelineno-4-168" href="#__codelineno-4-168"></a>    <span class="n">T_ivc</span><span class="p">,</span> <span class="n">P_ivc</span> <span class="o">=</span> <span class="mf">400.0</span><span class="p">,</span> <span class="mf">3.0e5</span>
+<a id="__codelineno-4-169" name="__codelineno-4-169" href="#__codelineno-4-169"></a>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iterations</span><span class="p">):</span>
+<a id="__codelineno-4-170" name="__codelineno-4-170" href="#__codelineno-4-170"></a>        <span class="n">gas</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">compression</span><span class="p">(</span><span class="n">T_ivc</span><span class="p">,</span> <span class="n">P_ivc</span><span class="p">)</span>
+<a id="__codelineno-4-171" name="__codelineno-4-171" href="#__codelineno-4-171"></a>        <span class="n">T_ivc</span> <span class="o">*=</span> <span class="n">T_target</span> <span class="o">/</span> <span class="n">gas</span><span class="o">.</span><span class="n">T</span>
+<a id="__codelineno-4-172" name="__codelineno-4-172" href="#__codelineno-4-172"></a>        <span class="n">P_ivc</span> <span class="o">*=</span> <span class="n">P_target</span> <span class="o">/</span> <span class="n">gas</span><span class="o">.</span><span class="n">P</span>
+<a id="__codelineno-4-173" name="__codelineno-4-173" href="#__codelineno-4-173"></a>    <span class="k">return</span> <span class="n">T_ivc</span><span class="p">,</span> <span class="n">P_ivc</span>
+<a id="__codelineno-4-174" name="__codelineno-4-174" href="#__codelineno-4-174"></a>
+<a id="__codelineno-4-175" name="__codelineno-4-175" href="#__codelineno-4-175"></a>
+<a id="__codelineno-4-176" name="__codelineno-4-176" href="#__codelineno-4-176"></a><span class="k">def</span><span class="w"> </span><span class="nf">zones_at_split</span><span class="p">(</span><span class="n">gas</span><span class="p">):</span>
+<a id="__codelineno-4-177" name="__codelineno-4-177" href="#__codelineno-4-177"></a><span class="w">    </span><span class="sd">"""The paper's 10 zones: the split state's pressure and composition at each zone temperature."""</span>
+<a id="__codelineno-4-178" name="__codelineno-4-178" href="#__codelineno-4-178"></a>    <span class="n">zones</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-4-179" name="__codelineno-4-179" href="#__codelineno-4-179"></a>    <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">T</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ZONE_MASS</span><span class="p">,</span> <span class="n">ZONE_T</span><span class="p">):</span>
+<a id="__codelineno-4-180" name="__codelineno-4-180" href="#__codelineno-4-180"></a>        <span class="n">g</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span><span class="n">MECH</span><span class="p">)</span>
+<a id="__codelineno-4-181" name="__codelineno-4-181" href="#__codelineno-4-181"></a>        <span class="n">g</span><span class="o">.</span><span class="n">TPY</span> <span class="o">=</span> <span class="n">T</span><span class="p">,</span> <span class="n">gas</span><span class="o">.</span><span class="n">P</span><span class="p">,</span> <span class="n">gas</span><span class="o">.</span><span class="n">Y</span>
+<a id="__codelineno-4-182" name="__codelineno-4-182" href="#__codelineno-4-182"></a>        <span class="n">zones</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">m</span><span class="p">,</span> <span class="n">g</span><span class="p">))</span>
+<a id="__codelineno-4-183" name="__codelineno-4-183" href="#__codelineno-4-183"></a>    <span class="k">return</span> <span class="n">zones</span>
+<a id="__codelineno-4-184" name="__codelineno-4-184" href="#__codelineno-4-184"></a>
+<a id="__codelineno-4-185" name="__codelineno-4-185" href="#__codelineno-4-185"></a>
+<a id="__codelineno-4-186" name="__codelineno-4-186" href="#__codelineno-4-186"></a><span class="k">def</span><span class="w"> </span><span class="nf">chemical_enthalpy</span><span class="p">(</span><span class="n">phase</span><span class="p">,</span> <span class="n">mass</span><span class="p">):</span>
+<a id="__codelineno-4-187" name="__codelineno-4-187" href="#__codelineno-4-187"></a><span class="w">    </span><span class="sd">"""Enthalpy [J] the gas would release burning to CO2 and H2O, both taken at 298 K."""</span>
+<a id="__codelineno-4-188" name="__codelineno-4-188" href="#__codelineno-4-188"></a>    <span class="n">g</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span><span class="n">MECH</span><span class="p">)</span>
+<a id="__codelineno-4-189" name="__codelineno-4-189" href="#__codelineno-4-189"></a>    <span class="n">g</span><span class="o">.</span><span class="n">TPY</span> <span class="o">=</span> <span class="mf">298.15</span><span class="p">,</span> <span class="n">ct</span><span class="o">.</span><span class="n">one_atm</span><span class="p">,</span> <span class="n">phase</span><span class="o">.</span><span class="n">Y</span>
+<a id="__codelineno-4-190" name="__codelineno-4-190" href="#__codelineno-4-190"></a>    <span class="n">h</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">enthalpy_mass</span>
+<a id="__codelineno-4-191" name="__codelineno-4-191" href="#__codelineno-4-191"></a>    <span class="n">n</span> <span class="o">=</span> <span class="p">{</span><span class="n">e</span><span class="p">:</span> <span class="n">g</span><span class="o">.</span><span class="n">elemental_mole_fraction</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">,</span> <span class="s2">"N"</span><span class="p">)}</span>
+<a id="__codelineno-4-192" name="__codelineno-4-192" href="#__codelineno-4-192"></a>    <span class="n">g</span><span class="o">.</span><span class="n">TPX</span> <span class="o">=</span> <span class="mf">298.15</span><span class="p">,</span> <span class="n">ct</span><span class="o">.</span><span class="n">one_atm</span><span class="p">,</span> <span class="p">{</span><span class="s2">"CO2"</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"C"</span><span class="p">],</span> <span class="s2">"H2O"</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"H"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"N2"</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"N"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-4-193" name="__codelineno-4-193" href="#__codelineno-4-193"></a>                                 <span class="s2">"O2"</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"O"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">n</span><span class="p">[</span><span class="s2">"C"</span><span class="p">]</span> <span class="o">-</span> <span class="n">n</span><span class="p">[</span><span class="s2">"H"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">4</span><span class="p">}</span>
+<a id="__codelineno-4-194" name="__codelineno-4-194" href="#__codelineno-4-194"></a>    <span class="k">return</span> <span class="n">mass</span> <span class="o">*</span> <span class="p">(</span><span class="n">h</span> <span class="o">-</span> <span class="n">g</span><span class="o">.</span><span class="n">enthalpy_mass</span><span class="p">)</span>
+<a id="__codelineno-4-195" name="__codelineno-4-195" href="#__codelineno-4-195"></a>
+<a id="__codelineno-4-196" name="__codelineno-4-196" href="#__codelineno-4-196"></a>
+<a id="__codelineno-4-197" name="__codelineno-4-197" href="#__codelineno-4-197"></a><span class="k">def</span><span class="w"> </span><span class="nf">results</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">net</span><span class="p">,</span> <span class="n">gas</span><span class="p">):</span>
+<a id="__codelineno-4-198" name="__codelineno-4-198" href="#__codelineno-4-198"></a><span class="w">    </span><span class="sd">"""Peak pressure, crank angle of peak heat release, 10-90% burn duration, combustion efficiency."""</span>
+<a id="__codelineno-4-199" name="__codelineno-4-199" href="#__codelineno-4-199"></a>    <span class="n">theta</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">q</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">rows</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">rows</span><span class="p">[:,</span> <span class="mi">3</span><span class="p">]</span>
+<a id="__codelineno-4-200" name="__codelineno-4-200" href="#__codelineno-4-200"></a>    <span class="n">Q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([[</span><span class="mf">0.0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">+</span> <span class="n">q</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">seconds</span><span class="p">(</span><span class="n">theta</span><span class="p">)))])</span>
+<a id="__codelineno-4-201" name="__codelineno-4-201" href="#__codelineno-4-201"></a>    <span class="n">Q10</span><span class="p">,</span> <span class="n">Q90</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">([</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">],</span> <span class="n">Q</span> <span class="o">/</span> <span class="n">Q</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">theta</span><span class="p">)</span>
+<a id="__codelineno-4-202" name="__codelineno-4-202" href="#__codelineno-4-202"></a>    <span class="n">left</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">chemical_enthalpy</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">phase</span><span class="p">,</span> <span class="n">z</span><span class="o">.</span><span class="n">mass</span><span class="p">)</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">net</span><span class="o">.</span><span class="n">zones</span><span class="p">)</span>
+<a id="__codelineno-4-203" name="__codelineno-4-203" href="#__codelineno-4-203"></a>    <span class="n">total</span> <span class="o">=</span> <span class="n">chemical_enthalpy</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">z</span><span class="o">.</span><span class="n">mass</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">net</span><span class="o">.</span><span class="n">zones</span><span class="p">))</span>
+<a id="__codelineno-4-204" name="__codelineno-4-204" href="#__codelineno-4-204"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"peak pressure [bar]"</span><span class="p">:</span> <span class="n">P</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">/</span> <span class="mf">1e5</span><span class="p">,</span> <span class="s2">"peak heat release [deg]"</span><span class="p">:</span> <span class="n">theta</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">q</span><span class="p">)],</span>
+<a id="__codelineno-4-205" name="__codelineno-4-205" href="#__codelineno-4-205"></a>            <span class="s2">"10-90% burn duration [deg]"</span><span class="p">:</span> <span class="n">Q90</span> <span class="o">-</span> <span class="n">Q10</span><span class="p">,</span> <span class="s2">"combustion efficiency [%]"</span><span class="p">:</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">left</span> <span class="o">/</span> <span class="n">total</span><span class="p">)}</span>
+<a id="__codelineno-4-206" name="__codelineno-4-206" href="#__codelineno-4-206"></a>
+<a id="__codelineno-4-207" name="__codelineno-4-207" href="#__codelineno-4-207"></a>
+<a id="__codelineno-4-208" name="__codelineno-4-208" href="#__codelineno-4-208"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="n">single</span><span class="p">,</span> <span class="n">multi</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+<a id="__codelineno-4-209" name="__codelineno-4-209" href="#__codelineno-4-209"></a>    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<a id="__codelineno-4-210" name="__codelineno-4-210" href="#__codelineno-4-210"></a>
+<a id="__codelineno-4-211" name="__codelineno-4-211" href="#__codelineno-4-211"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<a id="__codelineno-4-212" name="__codelineno-4-212" href="#__codelineno-4-212"></a>    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">FIGURE_6</span><span class="p">)</span>
+<a id="__codelineno-4-213" name="__codelineno-4-213" href="#__codelineno-4-213"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">"0.15"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"paper, Fig. 6 experiment"</span><span class="p">)</span>
+<a id="__codelineno-4-214" name="__codelineno-4-214" href="#__codelineno-4-214"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">single</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">single</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1e5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">":"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"single zone"</span><span class="p">)</span>
+<a id="__codelineno-4-215" name="__codelineno-4-215" href="#__codelineno-4-215"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">multi</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">multi</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1e5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#f47230"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"10 zones"</span><span class="p">)</span>
+<a id="__codelineno-4-216" name="__codelineno-4-216" href="#__codelineno-4-216"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">"Crank angle [deg]"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Pressure [bar]"</span><span class="p">,</span>
+<a id="__codelineno-4-217" name="__codelineno-4-217" href="#__codelineno-4-217"></a>           <span class="n">title</span><span class="o">=</span><span class="s2">"Volvo TD100, natural gas, 2 bar boost"</span><span class="p">)</span>
+<a id="__codelineno-4-218" name="__codelineno-4-218" href="#__codelineno-4-218"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"0.9"</span><span class="p">)</span>
+<a id="__codelineno-4-219" name="__codelineno-4-219" href="#__codelineno-4-219"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-4-220" name="__codelineno-4-220" href="#__codelineno-4-220"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">)</span>
+<a id="__codelineno-4-221" name="__codelineno-4-221" href="#__codelineno-4-221"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<a id="__codelineno-4-222" name="__codelineno-4-222" href="#__codelineno-4-222"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<a id="__codelineno-4-223" name="__codelineno-4-223" href="#__codelineno-4-223"></a>
+<a id="__codelineno-4-224" name="__codelineno-4-224" href="#__codelineno-4-224"></a>
+<a id="__codelineno-4-225" name="__codelineno-4-225" href="#__codelineno-4-225"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">plot_file</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-4-226" name="__codelineno-4-226" href="#__codelineno-4-226"></a>    <span class="n">T_ivc</span><span class="p">,</span> <span class="n">P_ivc</span> <span class="o">=</span> <span class="n">calibrate</span><span class="p">()</span>
+<a id="__codelineno-4-227" name="__codelineno-4-227" href="#__codelineno-4-227"></a>    <span class="n">gas</span><span class="p">,</span> <span class="n">before</span><span class="p">,</span> <span class="n">woschni</span> <span class="o">=</span> <span class="n">compression</span><span class="p">(</span><span class="n">T_ivc</span><span class="p">,</span> <span class="n">P_ivc</span><span class="p">)</span>
+<a id="__codelineno-4-228" name="__codelineno-4-228" href="#__codelineno-4-228"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Intake valve closing: </span><span class="si">{</span><span class="n">T_ivc</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> K, </span><span class="si">{</span><span class="n">P_ivc</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e5</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> bar"</span><span class="p">)</span>
+<a id="__codelineno-4-229" name="__codelineno-4-229" href="#__codelineno-4-229"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"At </span><span class="si">{</span><span class="n">THETA_SPLIT</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> deg: </span><span class="si">{</span><span class="n">gas</span><span class="o">.</span><span class="n">T</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> K, </span><span class="si">{</span><span class="n">gas</span><span class="o">.</span><span class="n">P</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e5</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> bar"</span><span class="p">)</span>
+<a id="__codelineno-4-230" name="__codelineno-4-230" href="#__codelineno-4-230"></a>
+<a id="__codelineno-4-231" name="__codelineno-4-231" href="#__codelineno-4-231"></a>    <span class="n">one</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span><span class="n">MECH</span><span class="p">)</span>
+<a id="__codelineno-4-232" name="__codelineno-4-232" href="#__codelineno-4-232"></a>    <span class="n">one</span><span class="o">.</span><span class="n">TPY</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">TPY</span>
+<a id="__codelineno-4-233" name="__codelineno-4-233" href="#__codelineno-4-233"></a>    <span class="n">single</span><span class="p">,</span> <span class="n">single_net</span> <span class="o">=</span> <span class="n">run</span><span class="p">([(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">one</span><span class="p">)],</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">],</span> <span class="n">THETA_SPLIT</span><span class="p">,</span> <span class="n">THETA_EVO</span><span class="p">,</span> <span class="n">woschni</span><span class="p">)</span>
+<a id="__codelineno-4-234" name="__codelineno-4-234" href="#__codelineno-4-234"></a>    <span class="n">multi</span><span class="p">,</span> <span class="n">multi_net</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">zones_at_split</span><span class="p">(</span><span class="n">gas</span><span class="p">),</span> <span class="p">[</span><span class="n">w</span> <span class="o">*</span> <span class="n">m</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ZONE_WALL</span><span class="p">,</span> <span class="n">ZONE_MASS</span><span class="p">)],</span>
+<a id="__codelineno-4-235" name="__codelineno-4-235" href="#__codelineno-4-235"></a>                           <span class="n">THETA_SPLIT</span><span class="p">,</span> <span class="n">THETA_EVO</span><span class="p">,</span> <span class="n">woschni</span><span class="p">)</span>
+<a id="__codelineno-4-236" name="__codelineno-4-236" href="#__codelineno-4-236"></a>    <span class="n">single</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">before</span><span class="p">,</span> <span class="n">single</span><span class="p">])</span>
+<a id="__codelineno-4-237" name="__codelineno-4-237" href="#__codelineno-4-237"></a>    <span class="n">multi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">before</span><span class="p">,</span> <span class="n">multi</span><span class="p">])</span>
+<a id="__codelineno-4-238" name="__codelineno-4-238" href="#__codelineno-4-238"></a>
+<a id="__codelineno-4-239" name="__codelineno-4-239" href="#__codelineno-4-239"></a>    <span class="n">r1</span><span class="p">,</span> <span class="n">r10</span> <span class="o">=</span> <span class="n">results</span><span class="p">(</span><span class="n">single</span><span class="p">,</span> <span class="n">single_net</span><span class="p">,</span> <span class="n">gas</span><span class="p">),</span> <span class="n">results</span><span class="p">(</span><span class="n">multi</span><span class="p">,</span> <span class="n">multi_net</span><span class="p">,</span> <span class="n">gas</span><span class="p">)</span>
+<a id="__codelineno-4-240" name="__codelineno-4-240" href="#__codelineno-4-240"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">''</span><span class="si">:</span><span class="s2">28s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'Paper'</span><span class="si">:</span><span class="s2">&gt;8s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'1 zone'</span><span class="si">:</span><span class="s2">&gt;8s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="s1">'10 zones'</span><span class="si">:</span><span class="s2">&gt;8s</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-4-241" name="__codelineno-4-241" href="#__codelineno-4-241"></a>    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">paper</span> <span class="ow">in</span> <span class="n">TABLE_2</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-4-242" name="__codelineno-4-242" href="#__codelineno-4-242"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">:</span><span class="s2">28s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">paper</span><span class="si">:</span><span class="s2">8.1f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">r1</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="si">:</span><span class="s2">8.1f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">r10</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="si">:</span><span class="s2">8.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-4-243" name="__codelineno-4-243" href="#__codelineno-4-243"></a>
+<a id="__codelineno-4-244" name="__codelineno-4-244" href="#__codelineno-4-244"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Zones at exhaust valve opening"</span><span class="p">)</span>
+<a id="__codelineno-4-245" name="__codelineno-4-245" href="#__codelineno-4-245"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"zone  mass [%]  T [K]   CH4       CO        NO"</span><span class="p">)</span>
+<a id="__codelineno-4-246" name="__codelineno-4-246" href="#__codelineno-4-246"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">ZONE_MASS</span><span class="p">,</span> <span class="n">multi_net</span><span class="o">.</span><span class="n">zones</span><span class="p">)):</span>
+<a id="__codelineno-4-247" name="__codelineno-4-247" href="#__codelineno-4-247"></a>        <span class="n">X</span> <span class="o">=</span> <span class="p">[</span><span class="n">z</span><span class="o">.</span><span class="n">phase</span><span class="p">[</span><span class="n">s</span><span class="p">]</span><span class="o">.</span><span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"CH4"</span><span class="p">,</span> <span class="s2">"CO"</span><span class="p">,</span> <span class="s2">"NO"</span><span class="p">)]</span>
+<a id="__codelineno-4-248" name="__codelineno-4-248" href="#__codelineno-4-248"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">:</span><span class="s2">4d</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">m</span><span class="si">:</span><span class="s2">8.0f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">z</span><span class="o">.</span><span class="n">T</span><span class="si">:</span><span class="s2">5.0f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">X</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">8.1e</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">X</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">8.1e</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">X</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">:</span><span class="s2">8.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-4-249" name="__codelineno-4-249" href="#__codelineno-4-249"></a>
+<a id="__codelineno-4-250" name="__codelineno-4-250" href="#__codelineno-4-250"></a>    <span class="k">if</span> <span class="n">plot_file</span><span class="p">:</span>
+<a id="__codelineno-4-251" name="__codelineno-4-251" href="#__codelineno-4-251"></a>        <span class="n">plot</span><span class="p">(</span><span class="n">single</span><span class="p">,</span> <span class="n">multi</span><span class="p">,</span> <span class="n">plot_file</span><span class="p">)</span>
+<a id="__codelineno-4-252" name="__codelineno-4-252" href="#__codelineno-4-252"></a>    <span class="k">return</span> <span class="n">r1</span><span class="p">,</span> <span class="n">r10</span><span class="p">,</span> <span class="n">multi_net</span>
+<a id="__codelineno-4-253" name="__codelineno-4-253" href="#__codelineno-4-253"></a>
+<a id="__codelineno-4-254" name="__codelineno-4-254" href="#__codelineno-4-254"></a>
+<a id="__codelineno-4-255" name="__codelineno-4-255" href="#__codelineno-4-255"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<a id="__codelineno-4-256" name="__codelineno-4-256" href="#__codelineno-4-256"></a>    <span class="n">main</span><span class="p">(</span><span class="n">plot_file</span><span class="o">=</span><span class="s2">"hcci_engine.png"</span><span class="p">)</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.sections","navigation.top","navigation.indexes","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/graphviz.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

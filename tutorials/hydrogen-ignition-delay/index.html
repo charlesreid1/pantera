@@ -1,0 +1,2160 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A toolbox for using and extending Cantera in Python.">
+      
+      
+      
+      
+      
+      
+        <link rel="prev" href="../adiabatic-flame-temperature/">
+      
+      
+        <link rel="next" href="../ethylene-skeletal-mechanism/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/flame.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Hydrogen Ignition Delay - Pantera</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Pantera" class="md-header__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pantera
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Hydrogen Ignition Delay
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Pantera" class="md-nav__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    Pantera
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorials
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stirred-reactor-blowout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stirred Reactor Blowout Curve
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adiabatic-flame-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adiabatic Flame Temperature
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hydrogen Ignition Delay
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hydrogen Ignition Delay
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-and-figure" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Paper and figure
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pantera-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pantera model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chain-branching-and-termination" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Chain branching and termination
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hydrogen-mechanism" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hydrogen mechanism
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ignition-delay" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ignition delay
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#temperature-and-pressure-sweep" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Temperature and pressure sweep
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#crossover-temperature" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Crossover temperature
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#branching-sensitivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Branching sensitivity
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ethylene-skeletal-mechanism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skeletal Mechanism by Directed Relation Graph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rapid-compression-machine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rapid Compression Machine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hcci-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HCCI Engine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../oxidative-coupling-of-methane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Oxidative Coupling of Methane
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platinum-catalytic-combustion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Catalytic Ignition on Platinum
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../drgep-iso-octane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanism Reduction with Error Propagation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../iso-octane-low-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Low- and High-Temperature Iso-Octane Oxidation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aromatic-ring-formation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Routes to the First Aromatic Ring
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../steam-reforming-mechanism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methane Steam Reforming Kinetics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rates
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exceptions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-and-figure" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Paper and figure
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pantera-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pantera model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chain-branching-and-termination" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Chain branching and termination
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hydrogen-mechanism" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hydrogen mechanism
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ignition-delay" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ignition delay
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#temperature-and-pressure-sweep" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Temperature and pressure sweep
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#crossover-temperature" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Crossover temperature
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#branching-sensitivity" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Branching sensitivity
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="hydrogen-ignition-delay">Hydrogen Ignition Delay<a class="headerlink" href="#hydrogen-ignition-delay" title="Permanent link">&para;</a></h1>
+<p>This tutorial rebuilds the ignition delay of stoichiometric hydrogen-air against temperature at 1, 10, and 50 atm, with detailed and skeletal chemistry, after Figure 3 of Sánchez and Williams (2014). It then computes the crossover temperature, where chain branching overtakes chain termination, and finds the reactions that control the delay on each side of that temperature.</p>
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Python 3.9 or newer.</li>
+<li>Cantera 3.0 or newer.</li>
+<li>Pantera; see <a href="../../installation/">Installation</a>.</li>
+<li>Matplotlib, for the plot at the end: <code>pip install matplotlib</code>.</li>
+</ul>
+<h2 id="paper-and-figure">Paper and figure<a class="headerlink" href="#paper-and-figure" title="Permanent link">&para;</a></h2>
+<p>A. L. Sánchez and F. A. Williams, "<a href="https://doi.org/10.1016/j.pecs.2013.10.002">Recent advances in understanding of flammability characteristics of hydrogen</a>," Progress in Energy and Combustion Science 41:1-55, 2014.</p>
+<p>Figure 3 of the review plots the ignition time of a stoichiometric hydrogen-air mixture in an adiabatic, constant-pressure, homogeneous reactor, against <span class="arithmatex">\(1000/T\)</span> from 0.5 to 1.2 (2000 K down to 833 K), at 1, 10, and 50 atm. The ignition time is the time of the inflection point of the temperature history, where <span class="arithmatex">\(dT/dt\)</span> peaks. Solid curves use the review's detailed San Diego mechanism (Table 1, 20 reversible reactions among 8 reactive species), and dashed curves use its 12-step skeletal mechanism (Table 2). The two sets of curves lie almost on top of each other.</p>
+<h2 id="pantera-model">Pantera model<a class="headerlink" href="#pantera-model" title="Permanent link">&para;</a></h2>
+<p>The review's reactor is adiabatic, homogeneous, and held at constant pressure. Cantera holds the chemistry and integrates the reactor in time with CVODES, the stiff ODE solver from the SUNDIALS library. Pantera trims the mechanism, supplies the constant-pressure reactor, and steps the network until <span class="arithmatex">\(dT/dt\)</span> peaks. The tutorial script, in plain Python, builds the skeletal mechanism and the mixture, then runs the sweep, the crossover bisection, and the sensitivity loop. The crossover bisection runs no reactor: <code>crossover_temperature()</code> reads forward rate constants straight from the Cantera <code>Solution</code>.</p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph setup["tutorial script, setup: Python"]
+        direction TB
+        mech["mechanism(): detailed, or the 12 reactions of Table 2 as a skeletal Solution"]
+        delay["ignition_delay(): stoichiometric H2-air at T and P"]
+    end
+    subgraph pantera["Pantera"]
+        direction TB
+        subset["subset_mechanism(): San Diego mechanism, H2-O2 species, N2, Ar"]
+        reactor["AutoignitionReactor: constant pressure, adiabatic"]
+        ait["autoignition_time(): builds a PanteraReactorNet, steps to the dT/dt peak"]
+    end
+    subgraph cantera["Cantera"]
+        direction TB
+        gas["Solution: thermodynamics, kinetics, rate multipliers"]
+        cpr["ConstPressureReactor"]
+        cvodes["ReactorNet: CVODES integrates the reactor"]
+    end
+    subgraph analysis["tutorial script, analysis: Python and NumPy"]
+        direction TB
+        sweep["main(): 71 temperatures, 3 pressures, 2 mechanisms"]
+        sens["delay_sensitivity(): each rate constant times 1.05, rerun"]
+        cross["crossover_temperature(): bisection on 2 k_branching = k_termination"]
+    end
+    mech --&gt; subset
+    subset --&gt; gas
+    delay --&gt; reactor
+    gas --&gt; cpr
+    reactor --&gt; cpr
+    delay --&gt; ait
+    cpr --&gt; cvodes
+    ait --&gt; cvodes
+    cvodes --&gt;|"ignition delay"| sweep
+    cvodes --&gt;|"ignition delay"| sens
+    gas -.-&gt; cross</code></pre>
+<p><strong>Figure 1.</strong> Division of labor in the hydrogen ignition model: the tutorial script builds the mechanisms and the mixture and runs the analyses, Pantera supplies the trimmed mechanism, the constant-pressure reactor, and the stepping, and Cantera supplies the chemistry and the time integration. The dotted arrow marks the crossover bisection, which reads forward rate constants from the <code>Solution</code> and runs no reactor.</p>
+<ul>
+<li><strong>Mechanism:</strong> <code>pt.subset_mechanism()</code> cuts the hydrogen-oxygen species and their reactions out of the bundled San Diego mechanism, as on the <a href="../../mechanisms/#species-subsets">Species subsets</a> section of the Mechanisms page. The skeletal mechanism is a second <code>Solution</code> built from 12 of those reactions.</li>
+<li><strong>Reactor:</strong> <a href="../../reactors/#autoignitionreactor"><code>AutoignitionReactor</code></a> is a <code>PanteraReactor</code> built on Cantera's <code>ConstPressureReactor</code>, which holds the pressure fixed with no piston, wall, or reservoir. No heat leaves the reactor.</li>
+<li><strong>Network:</strong> <code>autoignition_time()</code> builds a <a href="../../reactor-networks/#panterareactornet"><code>PanteraReactorNet</code></a> around the reactor, steps the network until <span class="arithmatex">\(dT/dt\)</span> peaks, and returns the time of the peak.</li>
+<li><strong>Sensitivity runs:</strong> <code>gas.set_multiplier()</code> changes one rate constant on the <code>Solution</code> before the reactor is built, so every run in the sensitivity loop builds a fresh reactor and network.</li>
+</ul>
+<h2 id="chain-branching-and-termination">Chain branching and termination<a class="headerlink" href="#chain-branching-and-termination" title="Permanent link">&para;</a></h2>
+<p>Two reactions of the H atom with O2 compete. The branching reaction</p>
+<div class="arithmatex">\[
+\mathrm{H + O_2 \rightarrow OH + O}
+\]</div>
+<p>starts a chain: with the fast shuffle reactions H2 + O -&gt; OH + H and H2 + OH -&gt; H2O + H, it adds up to the review's Eq. (1), 3 H2 + O2 -&gt; 2 H2O + 2 H, two new H atoms for every H atom that reacts with O2. The termination reaction</p>
+<div class="arithmatex">\[
+\mathrm{H + O_2 + M \rightarrow HO_2 + M}
+\]</div>
+<p>removes the H atom into the far less reactive HO2. Above the crossover temperature <span class="arithmatex">\(T_c\)</span>, branching wins and the mixture explodes through radical growth. Below <span class="arithmatex">\(T_c\)</span>, termination wins and ignition waits on the slow chemistry of HO2 and H2O2. The review defines <span class="arithmatex">\(T_c\)</span> for ignition by its Eq. (31):</p>
+<div class="arithmatex">\[
+2 k_{1f} = k_{4f} \, C_M
+\]</div>
+<p>where <span class="arithmatex">\(k_{1f}\)</span> is the branching rate constant, <span class="arithmatex">\(k_{4f}\)</span> the termination rate constant, and <span class="arithmatex">\(C_M\)</span> the third-body concentration, which grows with pressure. The review gives <span class="arithmatex">\(T_c \approx 950\)</span> K at 1 atm and <span class="arithmatex">\(T_c \approx 1250\)</span> K at 20 atm.</p>
+<h2 id="hydrogen-mechanism">Hydrogen mechanism<a class="headerlink" href="#hydrogen-mechanism" title="Permanent link">&para;</a></h2>
+<p>Pantera bundles the San Diego mechanism as <code>SanDiego.yaml</code>. <code>pt.subset_mechanism()</code> keeps the hydrogen-oxygen species, nitrogen, and argon, and every reaction among them. The script names the file and the species list:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Mechanism file: species, thermo data, and reactions</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">MECH</span> <span class="o">=</span> <span class="s2">"SanDiego.yaml"</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Hydrogen-oxygen species of the San Diego mechanism, plus the diluents</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">SPECIES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"H2"</span><span class="p">,</span> <span class="s2">"O2"</span><span class="p">,</span> <span class="s2">"H2O"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">,</span> <span class="s2">"OH"</span><span class="p">,</span> <span class="s2">"HO2"</span><span class="p">,</span> <span class="s2">"H2O2"</span><span class="p">,</span> <span class="s2">"N2"</span><span class="p">,</span> <span class="s2">"AR"</span><span class="p">]</span>
+</code></pre></div>
+<p>The skeletal mechanism is the 12 reactions of the review's Table 2, listed in <code>SKELETAL</code> in the full script. <code>mechanism()</code> picks those reactions out of the detailed mechanism by equation and builds them into a new phase with the detailed mechanism's own thermodynamic model:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">mechanism</span><span class="p">(</span><span class="n">skeletal</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""The detailed hydrogen mechanism, or its 12-reaction skeletal subset."""</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">detailed</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">subset_mechanism</span><span class="p">(</span><span class="n">MECH</span><span class="p">,</span> <span class="n">SPECIES</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">skeletal</span><span class="p">:</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>        <span class="k">return</span> <span class="n">detailed</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">reactions</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">detailed</span><span class="o">.</span><span class="n">reactions</span><span class="p">()</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">equation</span> <span class="ow">in</span> <span class="n">SKELETAL</span><span class="p">]</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="k">return</span> <span class="n">pt</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>        <span class="n">thermo</span><span class="o">=</span><span class="n">detailed</span><span class="o">.</span><span class="n">thermo_model</span><span class="p">,</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>        <span class="n">kinetics</span><span class="o">=</span><span class="s2">"gas"</span><span class="p">,</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>        <span class="n">species</span><span class="o">=</span><span class="n">detailed</span><span class="o">.</span><span class="n">species</span><span class="p">(),</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>        <span class="n">reactions</span><span class="o">=</span><span class="n">reactions</span><span class="p">,</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="n">name</span><span class="o">=</span><span class="s2">"skeletal"</span><span class="p">,</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="p">)</span>
+</code></pre></div>
+<p>The detailed mechanism has 21 reactions.</p>
+<h2 id="ignition-delay">Ignition delay<a class="headerlink" href="#ignition-delay" title="Permanent link">&para;</a></h2>
+<p><code>pt.AutoignitionReactor</code> is a constant-pressure adiabatic reactor, and <code>autoignition_time()</code> returns the time at which <span class="arithmatex">\(dT/dt\)</span> peaks, the review's inflection-point criterion:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">):</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">TP</span> <span class="o">=</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span> <span class="o">*</span> <span class="n">pt</span><span class="o">.</span><span class="n">one_atm</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">set_equivalence_ratio</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"H2"</span><span class="p">,</span> <span class="s2">"O2:0.21, N2:0.79"</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="k">return</span> <span class="n">gas</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">):</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="sd">"""Time of peak dT/dt [s] in a constant-pressure reactor."""</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">reactor</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">AutoignitionReactor</span><span class="p">(</span><span class="n">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">))</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">return</span> <span class="n">reactor</span><span class="o">.</span><span class="n">autoignition_time</span><span class="p">(</span><span class="n">t_max</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
+</code></pre></div>
+<p>With the detailed mechanism at 1100 K and 1 atm, <code>ignition_delay()</code> returns 8.24e-05 s.</p>
+<div class="admonition note">
+<p class="admonition-title">Absolute tolerance for radicals</p>
+<p>The mixture starts with no radicals, and during the induction period the H, O, and OH mass fractions sit near <code>1e-16</code>. A mixture seeded with H atoms at a mass fraction below <code>1e-15</code> starts in the same range. Cantera's default absolute tolerance, <code>1e-15</code>, lets the integrator treat mass fractions below <code>1e-15</code> as noise, and it can take steps so large that the radicals stay pinned near <code>1e-16</code> instead of growing. Ignition is the growth of that radical pool, so pinned radicals delay ignition: this mixture started at exactly 1000 K and 1 atm ignites 11% late at the default tolerance. <code>autoignition_time()</code> sets <code>net.atol = 1e-18</code> on the network it builds. A network passed in with <code>autoignition_time(net=net)</code> keeps its own tolerance, so set <code>net.atol = 1e-18</code> on that network by hand.</p>
+</div>
+<h2 id="temperature-and-pressure-sweep">Temperature and pressure sweep<a class="headerlink" href="#temperature-and-pressure-sweep" title="Permanent link">&para;</a></h2>
+<p>The sweep runs 71 temperatures from <span class="arithmatex">\(1000/T = 0.5\)</span> to 1.2 at each pressure, with both mechanisms, 426 ignition runs in all:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>    <span class="n">inv_T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="n">n_points</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">delays</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>        <span class="p">(</span><span class="n">P</span><span class="p">,</span> <span class="n">skel</span><span class="p">):</span> <span class="p">[</span><span class="n">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="mi">1000</span> <span class="o">/</span> <span class="n">x</span><span class="p">,</span> <span class="n">P</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">inv_T</span><span class="p">]</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>        <span class="k">for</span> <span class="n">P</span> <span class="ow">in</span> <span class="n">PRESSURES_ATM</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>        <span class="k">for</span> <span class="n">skel</span><span class="p">,</span> <span class="n">gas</span> <span class="ow">in</span> <span class="p">[(</span><span class="kc">False</span><span class="p">,</span> <span class="n">detailed</span><span class="p">),</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">skeletal</span><span class="p">)]</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="p">}</span>
+</code></pre></div>
+<p><code>PRESSURES_ATM</code> is 1, 10, and 50 atm, and <code>main()</code> runs 71 points by default.</p>
+<p>Each curve has a steep step where the delay jumps by one to two orders of magnitude over a narrow temperature range. The step sits at the crossover temperature for that pressure: near <span class="arithmatex">\(1000/T = 1.06\)</span> at 1 atm, 0.84 at 10 atm, and 0.70 at 50 atm. Above the step, a higher pressure ignites faster because the bimolecular branching chemistry speeds up with concentration. Below the step, the HO2 and H2O2 chemistry takes over.</p>
+<h2 id="crossover-temperature">Crossover temperature<a class="headerlink" href="#crossover-temperature" title="Permanent link">&para;</a></h2>
+<p>The script solves the review's Eq. (31) by bisection, with the forward rate constants of the two reactions taken from the mechanism at each trial temperature. Cantera's rate constant for the falloff reaction H + O2 (+M) &lt;=&gt; HO2 (+M) already includes the third-body concentration, so the condition reads <code>2 * k[branching] == k[termination]</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">BRANCHING</span> <span class="o">=</span> <span class="s2">"H + O2 &lt;=&gt; O + OH"</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">TERMINATION</span> <span class="o">=</span> <span class="s2">"H + O2 (+M) &lt;=&gt; HO2 (+M)"</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">crossover_temperature</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">):</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="sd">"""Temperature [K] where 2 k_branching equals k_termination, the paper's Eq. (31)."""</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">i_b</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">reaction_equations</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">BRANCHING</span><span class="p">)</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">i_t</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">reaction_equations</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">TERMINATION</span><span class="p">)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="mf">700.0</span><span class="p">,</span> <span class="mf">2000.0</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="k">while</span> <span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">:</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>        <span class="n">T</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>        <span class="n">k</span> <span class="o">=</span> <span class="n">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">)</span><span class="o">.</span><span class="n">forward_rate_constants</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>        <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span> <span class="k">if</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">[</span><span class="n">i_b</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">k</span><span class="p">[</span><span class="n">i_t</span><span class="p">]</span> <span class="k">else</span> <span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span>
+</code></pre></div>
+<p>The crossover temperature comes out at 942.9 K at 1 atm and 1281.9 K at 20 atm, against the review's 950 K and 1250 K. At 10 atm it is 1186.0 K, and at 50 atm 1430.9 K, which match the steps in the sweep at <span class="arithmatex">\(1000/T\)</span> = 0.84 and 0.70.</p>
+<h2 id="branching-sensitivity">Branching sensitivity<a class="headerlink" href="#branching-sensitivity" title="Permanent link">&para;</a></h2>
+<p>The ignition-delay sensitivity of reaction <span class="arithmatex">\(i\)</span> is <span class="arithmatex">\(d \ln \tau / d \ln k_i\)</span>: the fractional change in delay <span class="arithmatex">\(\tau\)</span> per fractional change in rate constant <span class="arithmatex">\(k_i\)</span>. The script multiplies each rate constant by 1.05 with Cantera's <code>gas.set_multiplier()</code>, reruns the ignition, and puts the reaction back:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">delay_sensitivity</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mf">1.05</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="sd">"""d ln(delay) / d ln(k) for each reaction, the `top` largest in magnitude."""</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">tau</span> <span class="o">=</span> <span class="n">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">)</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="n">S</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">gas</span><span class="o">.</span><span class="n">n_reactions</span><span class="p">):</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>        <span class="n">gas</span><span class="o">.</span><span class="n">set_multiplier</span><span class="p">(</span><span class="n">factor</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>        <span class="n">S</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">)</span> <span class="o">/</span> <span class="n">tau</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">factor</span><span class="p">))</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>        <span class="n">gas</span><span class="o">.</span><span class="n">set_multiplier</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">S</span><span class="p">))[:</span><span class="n">top</span><span class="p">]</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="k">return</span> <span class="p">[(</span><span class="n">gas</span><span class="o">.</span><span class="n">reaction</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="o">.</span><span class="n">equation</span><span class="p">,</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">order</span><span class="p">]</span>
+</code></pre></div>
+<p>At 1100 K the two pressures sit on opposite sides of their crossover temperatures, 943 K at 1 atm and 1186 K at 10 atm. The top reactions at 1 atm, above crossover:</p>
+<ul>
+<li><strong>H + O2 &lt;=&gt; O + OH:</strong> -0.87.</li>
+<li><strong>H + O2 (+M) &lt;=&gt; HO2 (+M):</strong> +0.16.</li>
+<li><strong>H2 + O &lt;=&gt; H + OH:</strong> -0.16.</li>
+</ul>
+<p>At 10 atm, below crossover:</p>
+<ul>
+<li><strong>H + O2 (+M) &lt;=&gt; HO2 (+M):</strong> +1.25.</li>
+<li><strong>H + O2 &lt;=&gt; O + OH:</strong> -1.22.</li>
+<li><strong>H + H2O2 &lt;=&gt; H2 + HO2:</strong> -0.61.</li>
+</ul>
+<p>At 1 atm the branching reaction controls the delay: a faster branching rate shortens the delay almost one for one. At 10 atm the termination reaction takes the lead, and a faster termination rate lengthens the delay. The H2O2 reaction enters the list once HO2 builds up.</p>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>The full script below runs the comparison, the crossover temperatures, the sensitivities, and the sweep in about 17 s. The table compares Pantera's delays with values read off the review's Figure 3, with the review as the baseline, (Pantera - paper) / paper:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Pressure</th>
+<th style="text-align: right;">1000/T</th>
+<th style="text-align: right;">T [K]</th>
+<th style="text-align: right;">Paper [s]</th>
+<th style="text-align: right;">Pantera [s]</th>
+<th style="text-align: right;">Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1 atm</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">1666.7</td>
+<td style="text-align: right;">8.78e-06</td>
+<td style="text-align: right;">8.68e-06</td>
+<td style="text-align: right;">-1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">1 atm</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">1250.0</td>
+<td style="text-align: right;">3.37e-05</td>
+<td style="text-align: right;">3.46e-05</td>
+<td style="text-align: right;">+3%</td>
+</tr>
+<tr>
+<td style="text-align: right;">1 atm</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1000.0</td>
+<td style="text-align: right;">2.30e-04</td>
+<td style="text-align: right;">2.28e-04</td>
+<td style="text-align: right;">-1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">1 atm</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">909.1</td>
+<td style="text-align: right;">6.29e-02</td>
+<td style="text-align: right;">6.65e-02</td>
+<td style="text-align: right;">+6%</td>
+</tr>
+<tr>
+<td style="text-align: right;">10 atm</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">1666.7</td>
+<td style="text-align: right;">8.69e-07</td>
+<td style="text-align: right;">8.59e-07</td>
+<td style="text-align: right;">-1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">10 atm</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">1250.0</td>
+<td style="text-align: right;">6.33e-06</td>
+<td style="text-align: right;">6.13e-06</td>
+<td style="text-align: right;">-3%</td>
+</tr>
+<tr>
+<td style="text-align: right;">10 atm</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1000.0</td>
+<td style="text-align: right;">6.42e-03</td>
+<td style="text-align: right;">5.65e-03</td>
+<td style="text-align: right;">-12%</td>
+</tr>
+<tr>
+<td style="text-align: right;">50 atm</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">1666.7</td>
+<td style="text-align: right;">2.06e-07</td>
+<td style="text-align: right;">2.05e-07</td>
+<td style="text-align: right;">-1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">50 atm</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">1428.6</td>
+<td style="text-align: right;">1.33e-06</td>
+<td style="text-align: right;">1.47e-06</td>
+<td style="text-align: right;">+11%</td>
+</tr>
+<tr>
+<td style="text-align: right;">50 atm</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1000.0</td>
+<td style="text-align: right;">2.99e-03</td>
+<td style="text-align: right;">1.80e-03</td>
+<td style="text-align: right;">-40%</td>
+</tr>
+</tbody>
+</table>
+<p>The paper values come from reading the curves of Figure 3 pixel by pixel from the published PDF, to within about 10%, the width of the printed lines. Above the crossover temperature the delays agree within 3% at every pressure. Below crossover at high pressure the delays differ by up to 40%; the Limits section lists where those differences come from.</p>
+<p>The script also saves the sweep to <code>hydrogen_ignition_delay.png</code>. Solid curves use the detailed mechanism, dashed curves the skeletal mechanism, and open circles mark the values read off Figure 3:</p>
+<p><img alt="Ignition delay against 1000/T from 0.5 to 1.2 for stoichiometric hydrogen-air at 1, 10, and 50 atm. Each curve has a steep step at its crossover temperature, near 1000/T of 1.06, 0.84, and 0.70. The skeletal curves lie on the detailed curves except at 1 atm and the highest temperatures. The values read off the paper's figure lie on the curves except at 1000/T of 1.0 for 10 and 50 atm." src="../img/hydrogen-ignition-delay.png" /></p>
+<p><strong>Figure 2.</strong> Ignition delay against 1000/T at 1, 10, and 50 atm with the detailed and skeletal mechanisms, against readings of the paper's Figure 3.</p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p>This tutorial is for teaching and demonstration only. It shows how to set up the review's calculation in Pantera: the mixture, the reactor, the ignition criterion, the sweep, the crossover condition, and the sensitivity runs. It does not compare the mechanisms rigorously, and the differences from Figure 3 are not findings about which mechanism is right. The differences below are starting points for anyone who wants to analyze the disagreement:</p>
+<ul>
+<li><strong>Mechanism release:</strong> the script runs Pantera's bundled <code>SanDiego.yaml</code> (San Diego release 2014-02-17), not the review's Table 1. The two agree on every rate constant except HO2 + OH, HO2 + HO2, and H2O2 + OH. Table 1 gives each of those three as the sum of two Arrhenius terms, while <code>SanDiego.yaml</code> encodes each as a falloff reaction. Those three reactions control ignition at low temperature and high pressure, where the 10 atm and 50 atm delays at 1000 K differ from Figure 3 by 12% and 40%.</li>
+<li><strong>Skeletal reverse rates:</strong> the review writes the skeletal steps as separate forward and backward reactions, six of them irreversible. The script keeps the detailed mechanism's reversible reactions, so its skeletal mechanism differs from Table 2 in the reverse rates. At 1 atm and 2000 K the skeletal delay comes out 19% shorter than the detailed delay.</li>
+<li><strong>Figure values:</strong> the paper values come from reading Figure 3's printed curves, to within about 10%. The caption says the curves are based on Ref. [50] of the review, whose mechanism may differ from Table 1.</li>
+<li><strong>Crossover condition:</strong> Eq. (31) uses only the two H + O2 rate constants, so the crossover temperature marks where the step in each curve sits without predicting the delay on either side.</li>
+</ul>
+<h2 id="full-script">Full script<a class="headerlink" href="#full-script" title="Permanent link">&para;</a></h2>
+<p>The script lives at <code>docs/tutorials/hydrogen_ignition_delay.py</code> in the Pantera repository. Run <code>python hydrogen_ignition_delay.py</code> to print the comparison, the crossover temperatures, and the sensitivities, and to save the plot.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="sd">"""</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="sd">Hydrogen-air autoignition: ignition delay against temperature at 1, 10,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="sd">and 50 atm with detailed and skeletal chemistry (Sanchez and Williams 2014,</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="sd">Fig. 3), the crossover temperature, and branching sensitivity.</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="sd">"""</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pantera</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pt</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Mechanism file: species, thermo data, and reactions</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="n">MECH</span> <span class="o">=</span> <span class="s2">"SanDiego.yaml"</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="c1"># Hydrogen-oxygen species of the San Diego mechanism, plus the diluents</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="n">SPECIES</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"H2"</span><span class="p">,</span> <span class="s2">"O2"</span><span class="p">,</span> <span class="s2">"H2O"</span><span class="p">,</span> <span class="s2">"H"</span><span class="p">,</span> <span class="s2">"O"</span><span class="p">,</span> <span class="s2">"OH"</span><span class="p">,</span> <span class="s2">"HO2"</span><span class="p">,</span> <span class="s2">"H2O2"</span><span class="p">,</span> <span class="s2">"N2"</span><span class="p">,</span> <span class="s2">"AR"</span><span class="p">]</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="c1"># Skeletal mechanism of the paper's Table 2: 12 of the 21 detailed reactions</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="n">SKELETAL</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>    <span class="s2">"H + O2 &lt;=&gt; O + OH"</span><span class="p">,</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    <span class="s2">"H2 + O &lt;=&gt; H + OH"</span><span class="p">,</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    <span class="s2">"H2 + OH &lt;=&gt; H + H2O"</span><span class="p">,</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>    <span class="s2">"H + O2 (+M) &lt;=&gt; HO2 (+M)"</span><span class="p">,</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>    <span class="s2">"H + HO2 &lt;=&gt; 2 OH"</span><span class="p">,</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>    <span class="s2">"H + HO2 &lt;=&gt; H2 + O2"</span><span class="p">,</span>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>    <span class="s2">"HO2 + OH (+M) &lt;=&gt; H2O + O2 (+M)"</span><span class="p">,</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>    <span class="s2">"H + OH + M &lt;=&gt; H2O + M"</span><span class="p">,</span>
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>    <span class="s2">"2 H + M &lt;=&gt; H2 + M"</span><span class="p">,</span>
+<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>    <span class="s2">"2 OH (+M) &lt;=&gt; H2O2 (+M)"</span><span class="p">,</span>
+<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>    <span class="s2">"2 HO2 (+M) &lt;=&gt; H2O2 + O2 (+M)"</span><span class="p">,</span>
+<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>    <span class="s2">"H + H2O2 &lt;=&gt; H2 + HO2"</span><span class="p">,</span>
+<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a><span class="p">]</span>
+<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="n">BRANCHING</span> <span class="o">=</span> <span class="s2">"H + O2 &lt;=&gt; O + OH"</span>
+<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="n">TERMINATION</span> <span class="o">=</span> <span class="s2">"H + O2 (+M) &lt;=&gt; HO2 (+M)"</span>
+<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="n">PRESSURES_ATM</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">]</span>
+<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a><span class="c1"># Ignition times [s] read off the paper's Fig. 3, keyed by pressure [atm] and 1000/T [1/K]</span>
+<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a><span class="n">FIGURE_3</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>    <span class="mf">1.0</span><span class="p">:</span> <span class="p">{</span><span class="mf">0.6</span><span class="p">:</span> <span class="mf">8.78e-6</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">:</span> <span class="mf">3.37e-5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">:</span> <span class="mf">2.30e-4</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">:</span> <span class="mf">6.29e-2</span><span class="p">},</span>
+<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>    <span class="mf">10.0</span><span class="p">:</span> <span class="p">{</span><span class="mf">0.6</span><span class="p">:</span> <span class="mf">8.69e-7</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">:</span> <span class="mf">6.33e-6</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">:</span> <span class="mf">6.42e-3</span><span class="p">},</span>
+<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>    <span class="mf">50.0</span><span class="p">:</span> <span class="p">{</span><span class="mf">0.6</span><span class="p">:</span> <span class="mf">2.06e-7</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">:</span> <span class="mf">1.33e-6</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">:</span> <span class="mf">2.99e-3</span><span class="p">},</span>
+<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a><span class="p">}</span>
+<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>
+<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>
+<a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">mechanism</span><span class="p">(</span><span class="n">skeletal</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a><span class="w">    </span><span class="sd">"""The detailed hydrogen mechanism, or its 12-reaction skeletal subset."""</span>
+<a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a>    <span class="n">detailed</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">subset_mechanism</span><span class="p">(</span><span class="n">MECH</span><span class="p">,</span> <span class="n">SPECIES</span><span class="p">)</span>
+<a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">skeletal</span><span class="p">:</span>
+<a id="__codelineno-7-45" name="__codelineno-7-45" href="#__codelineno-7-45"></a>        <span class="k">return</span> <span class="n">detailed</span>
+<a id="__codelineno-7-46" name="__codelineno-7-46" href="#__codelineno-7-46"></a>    <span class="n">reactions</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">detailed</span><span class="o">.</span><span class="n">reactions</span><span class="p">()</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">equation</span> <span class="ow">in</span> <span class="n">SKELETAL</span><span class="p">]</span>
+<a id="__codelineno-7-47" name="__codelineno-7-47" href="#__codelineno-7-47"></a>    <span class="k">return</span> <span class="n">pt</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span>
+<a id="__codelineno-7-48" name="__codelineno-7-48" href="#__codelineno-7-48"></a>        <span class="n">thermo</span><span class="o">=</span><span class="n">detailed</span><span class="o">.</span><span class="n">thermo_model</span><span class="p">,</span>
+<a id="__codelineno-7-49" name="__codelineno-7-49" href="#__codelineno-7-49"></a>        <span class="n">kinetics</span><span class="o">=</span><span class="s2">"gas"</span><span class="p">,</span>
+<a id="__codelineno-7-50" name="__codelineno-7-50" href="#__codelineno-7-50"></a>        <span class="n">species</span><span class="o">=</span><span class="n">detailed</span><span class="o">.</span><span class="n">species</span><span class="p">(),</span>
+<a id="__codelineno-7-51" name="__codelineno-7-51" href="#__codelineno-7-51"></a>        <span class="n">reactions</span><span class="o">=</span><span class="n">reactions</span><span class="p">,</span>
+<a id="__codelineno-7-52" name="__codelineno-7-52" href="#__codelineno-7-52"></a>        <span class="n">name</span><span class="o">=</span><span class="s2">"skeletal"</span><span class="p">,</span>
+<a id="__codelineno-7-53" name="__codelineno-7-53" href="#__codelineno-7-53"></a>    <span class="p">)</span>
+<a id="__codelineno-7-54" name="__codelineno-7-54" href="#__codelineno-7-54"></a>
+<a id="__codelineno-7-55" name="__codelineno-7-55" href="#__codelineno-7-55"></a>
+<a id="__codelineno-7-56" name="__codelineno-7-56" href="#__codelineno-7-56"></a><span class="k">def</span><span class="w"> </span><span class="nf">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">):</span>
+<a id="__codelineno-7-57" name="__codelineno-7-57" href="#__codelineno-7-57"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">TP</span> <span class="o">=</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span> <span class="o">*</span> <span class="n">pt</span><span class="o">.</span><span class="n">one_atm</span>
+<a id="__codelineno-7-58" name="__codelineno-7-58" href="#__codelineno-7-58"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">set_equivalence_ratio</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="s2">"H2"</span><span class="p">,</span> <span class="s2">"O2:0.21, N2:0.79"</span><span class="p">)</span>
+<a id="__codelineno-7-59" name="__codelineno-7-59" href="#__codelineno-7-59"></a>    <span class="k">return</span> <span class="n">gas</span>
+<a id="__codelineno-7-60" name="__codelineno-7-60" href="#__codelineno-7-60"></a>
+<a id="__codelineno-7-61" name="__codelineno-7-61" href="#__codelineno-7-61"></a>
+<a id="__codelineno-7-62" name="__codelineno-7-62" href="#__codelineno-7-62"></a><span class="k">def</span><span class="w"> </span><span class="nf">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">):</span>
+<a id="__codelineno-7-63" name="__codelineno-7-63" href="#__codelineno-7-63"></a><span class="w">    </span><span class="sd">"""Time of peak dT/dt [s] in a constant-pressure reactor."""</span>
+<a id="__codelineno-7-64" name="__codelineno-7-64" href="#__codelineno-7-64"></a>    <span class="n">reactor</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">AutoignitionReactor</span><span class="p">(</span><span class="n">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">))</span>
+<a id="__codelineno-7-65" name="__codelineno-7-65" href="#__codelineno-7-65"></a>    <span class="k">return</span> <span class="n">reactor</span><span class="o">.</span><span class="n">autoignition_time</span><span class="p">(</span><span class="n">t_max</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
+<a id="__codelineno-7-66" name="__codelineno-7-66" href="#__codelineno-7-66"></a>
+<a id="__codelineno-7-67" name="__codelineno-7-67" href="#__codelineno-7-67"></a>
+<a id="__codelineno-7-68" name="__codelineno-7-68" href="#__codelineno-7-68"></a><span class="k">def</span><span class="w"> </span><span class="nf">crossover_temperature</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">):</span>
+<a id="__codelineno-7-69" name="__codelineno-7-69" href="#__codelineno-7-69"></a><span class="w">    </span><span class="sd">"""Temperature [K] where 2 k_branching equals k_termination, the paper's Eq. (31)."""</span>
+<a id="__codelineno-7-70" name="__codelineno-7-70" href="#__codelineno-7-70"></a>    <span class="n">i_b</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">reaction_equations</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">BRANCHING</span><span class="p">)</span>
+<a id="__codelineno-7-71" name="__codelineno-7-71" href="#__codelineno-7-71"></a>    <span class="n">i_t</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">reaction_equations</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">TERMINATION</span><span class="p">)</span>
+<a id="__codelineno-7-72" name="__codelineno-7-72" href="#__codelineno-7-72"></a>    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="mf">700.0</span><span class="p">,</span> <span class="mf">2000.0</span>
+<a id="__codelineno-7-73" name="__codelineno-7-73" href="#__codelineno-7-73"></a>    <span class="k">while</span> <span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span> <span class="o">&gt;</span> <span class="mf">0.1</span><span class="p">:</span>
+<a id="__codelineno-7-74" name="__codelineno-7-74" href="#__codelineno-7-74"></a>        <span class="n">T</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span>
+<a id="__codelineno-7-75" name="__codelineno-7-75" href="#__codelineno-7-75"></a>        <span class="n">k</span> <span class="o">=</span> <span class="n">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">)</span><span class="o">.</span><span class="n">forward_rate_constants</span>
+<a id="__codelineno-7-76" name="__codelineno-7-76" href="#__codelineno-7-76"></a>        <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span> <span class="k">if</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">[</span><span class="n">i_b</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">k</span><span class="p">[</span><span class="n">i_t</span><span class="p">]</span> <span class="k">else</span> <span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>
+<a id="__codelineno-7-77" name="__codelineno-7-77" href="#__codelineno-7-77"></a>    <span class="k">return</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span>
+<a id="__codelineno-7-78" name="__codelineno-7-78" href="#__codelineno-7-78"></a>
+<a id="__codelineno-7-79" name="__codelineno-7-79" href="#__codelineno-7-79"></a>
+<a id="__codelineno-7-80" name="__codelineno-7-80" href="#__codelineno-7-80"></a><span class="k">def</span><span class="w"> </span><span class="nf">delay_sensitivity</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">,</span> <span class="n">factor</span><span class="o">=</span><span class="mf">1.05</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+<a id="__codelineno-7-81" name="__codelineno-7-81" href="#__codelineno-7-81"></a><span class="w">    </span><span class="sd">"""d ln(delay) / d ln(k) for each reaction, the `top` largest in magnitude."""</span>
+<a id="__codelineno-7-82" name="__codelineno-7-82" href="#__codelineno-7-82"></a>    <span class="n">tau</span> <span class="o">=</span> <span class="n">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">)</span>
+<a id="__codelineno-7-83" name="__codelineno-7-83" href="#__codelineno-7-83"></a>    <span class="n">S</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-7-84" name="__codelineno-7-84" href="#__codelineno-7-84"></a>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">gas</span><span class="o">.</span><span class="n">n_reactions</span><span class="p">):</span>
+<a id="__codelineno-7-85" name="__codelineno-7-85" href="#__codelineno-7-85"></a>        <span class="n">gas</span><span class="o">.</span><span class="n">set_multiplier</span><span class="p">(</span><span class="n">factor</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+<a id="__codelineno-7-86" name="__codelineno-7-86" href="#__codelineno-7-86"></a>        <span class="n">S</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">)</span> <span class="o">/</span> <span class="n">tau</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">factor</span><span class="p">))</span>
+<a id="__codelineno-7-87" name="__codelineno-7-87" href="#__codelineno-7-87"></a>        <span class="n">gas</span><span class="o">.</span><span class="n">set_multiplier</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+<a id="__codelineno-7-88" name="__codelineno-7-88" href="#__codelineno-7-88"></a>    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">S</span><span class="p">))[:</span><span class="n">top</span><span class="p">]</span>
+<a id="__codelineno-7-89" name="__codelineno-7-89" href="#__codelineno-7-89"></a>    <span class="k">return</span> <span class="p">[(</span><span class="n">gas</span><span class="o">.</span><span class="n">reaction</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span><span class="p">))</span><span class="o">.</span><span class="n">equation</span><span class="p">,</span> <span class="n">S</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">order</span><span class="p">]</span>
+<a id="__codelineno-7-90" name="__codelineno-7-90" href="#__codelineno-7-90"></a>
+<a id="__codelineno-7-91" name="__codelineno-7-91" href="#__codelineno-7-91"></a>
+<a id="__codelineno-7-92" name="__codelineno-7-92" href="#__codelineno-7-92"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="n">inv_T</span><span class="p">,</span> <span class="n">delays</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+<a id="__codelineno-7-93" name="__codelineno-7-93" href="#__codelineno-7-93"></a>    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<a id="__codelineno-7-94" name="__codelineno-7-94" href="#__codelineno-7-94"></a>
+<a id="__codelineno-7-95" name="__codelineno-7-95" href="#__codelineno-7-95"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<a id="__codelineno-7-96" name="__codelineno-7-96" href="#__codelineno-7-96"></a>    <span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="s2">"#f47230"</span><span class="p">,</span> <span class="s2">"#00b894"</span><span class="p">]</span>
+<a id="__codelineno-7-97" name="__codelineno-7-97" href="#__codelineno-7-97"></a>    <span class="k">for</span> <span class="n">P</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">PRESSURES_ATM</span><span class="p">,</span> <span class="n">colors</span><span class="p">):</span>
+<a id="__codelineno-7-98" name="__codelineno-7-98" href="#__codelineno-7-98"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">inv_T</span><span class="p">,</span> <span class="n">delays</span><span class="p">[</span><span class="n">P</span><span class="p">,</span> <span class="kc">False</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">P</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> atm"</span><span class="p">)</span>
+<a id="__codelineno-7-99" name="__codelineno-7-99" href="#__codelineno-7-99"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">inv_T</span><span class="p">,</span> <span class="n">delays</span><span class="p">[</span><span class="n">P</span><span class="p">,</span> <span class="kc">True</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.15"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+<a id="__codelineno-7-100" name="__codelineno-7-100" href="#__codelineno-7-100"></a>        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">FIGURE_3</span><span class="p">[</span><span class="n">P</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+<a id="__codelineno-7-101" name="__codelineno-7-101" href="#__codelineno-7-101"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="n">color</span><span class="p">)</span>
+<a id="__codelineno-7-102" name="__codelineno-7-102" href="#__codelineno-7-102"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"0.15"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"skeletal"</span><span class="p">)</span>
+<a id="__codelineno-7-103" name="__codelineno-7-103" href="#__codelineno-7-103"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+<a id="__codelineno-7-104" name="__codelineno-7-104" href="#__codelineno-7-104"></a>        <span class="p">[],</span> <span class="p">[],</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">"0.15"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"paper, Fig. 3"</span>
+<a id="__codelineno-7-105" name="__codelineno-7-105" href="#__codelineno-7-105"></a>    <span class="p">)</span>
+<a id="__codelineno-7-106" name="__codelineno-7-106" href="#__codelineno-7-106"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">"log"</span><span class="p">)</span>
+<a id="__codelineno-7-107" name="__codelineno-7-107" href="#__codelineno-7-107"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+<a id="__codelineno-7-108" name="__codelineno-7-108" href="#__codelineno-7-108"></a>        <span class="n">xlabel</span><span class="o">=</span><span class="s2">"1000/T [1/K]"</span><span class="p">,</span>
+<a id="__codelineno-7-109" name="__codelineno-7-109" href="#__codelineno-7-109"></a>        <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Ignition delay [s]"</span><span class="p">,</span>
+<a id="__codelineno-7-110" name="__codelineno-7-110" href="#__codelineno-7-110"></a>        <span class="n">title</span><span class="o">=</span><span class="s2">"Stoichiometric hydrogen-air, constant pressure"</span><span class="p">,</span>
+<a id="__codelineno-7-111" name="__codelineno-7-111" href="#__codelineno-7-111"></a>    <span class="p">)</span>
+<a id="__codelineno-7-112" name="__codelineno-7-112" href="#__codelineno-7-112"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"0.9"</span><span class="p">)</span>
+<a id="__codelineno-7-113" name="__codelineno-7-113" href="#__codelineno-7-113"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-7-114" name="__codelineno-7-114" href="#__codelineno-7-114"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">)</span>
+<a id="__codelineno-7-115" name="__codelineno-7-115" href="#__codelineno-7-115"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<a id="__codelineno-7-116" name="__codelineno-7-116" href="#__codelineno-7-116"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<a id="__codelineno-7-117" name="__codelineno-7-117" href="#__codelineno-7-117"></a>
+<a id="__codelineno-7-118" name="__codelineno-7-118" href="#__codelineno-7-118"></a>
+<a id="__codelineno-7-119" name="__codelineno-7-119" href="#__codelineno-7-119"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">n_points</span><span class="o">=</span><span class="mi">71</span><span class="p">,</span> <span class="n">plot_file</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-7-120" name="__codelineno-7-120" href="#__codelineno-7-120"></a>    <span class="n">detailed</span><span class="p">,</span> <span class="n">skeletal</span> <span class="o">=</span> <span class="n">mechanism</span><span class="p">(),</span> <span class="n">mechanism</span><span class="p">(</span><span class="n">skeletal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-7-121" name="__codelineno-7-121" href="#__codelineno-7-121"></a>    <span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-7-122" name="__codelineno-7-122" href="#__codelineno-7-122"></a>        <span class="sa">f</span><span class="s2">"Detailed: </span><span class="si">{</span><span class="n">detailed</span><span class="o">.</span><span class="n">n_reactions</span><span class="si">}</span><span class="s2"> reactions, skeletal: </span><span class="si">{</span><span class="n">skeletal</span><span class="o">.</span><span class="n">n_reactions</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-7-123" name="__codelineno-7-123" href="#__codelineno-7-123"></a>    <span class="p">)</span>
+<a id="__codelineno-7-124" name="__codelineno-7-124" href="#__codelineno-7-124"></a>
+<a id="__codelineno-7-125" name="__codelineno-7-125" href="#__codelineno-7-125"></a>    <span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-7-126" name="__codelineno-7-126" href="#__codelineno-7-126"></a>        <span class="s2">"Ignition delay against the paper's Fig. 3, difference = (Pantera - paper) / paper"</span>
+<a id="__codelineno-7-127" name="__codelineno-7-127" href="#__codelineno-7-127"></a>    <span class="p">)</span>
+<a id="__codelineno-7-128" name="__codelineno-7-128" href="#__codelineno-7-128"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"P [atm]  1000/T    T [K]  Paper [s]  Pantera [s]  Difference"</span><span class="p">)</span>
+<a id="__codelineno-7-129" name="__codelineno-7-129" href="#__codelineno-7-129"></a>    <span class="k">for</span> <span class="n">P</span><span class="p">,</span> <span class="n">points</span> <span class="ow">in</span> <span class="n">FIGURE_3</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-7-130" name="__codelineno-7-130" href="#__codelineno-7-130"></a>        <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">tau_paper</span> <span class="ow">in</span> <span class="n">points</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-7-131" name="__codelineno-7-131" href="#__codelineno-7-131"></a>            <span class="n">tau</span> <span class="o">=</span> <span class="n">ignition_delay</span><span class="p">(</span><span class="n">detailed</span><span class="p">,</span> <span class="mi">1000</span> <span class="o">/</span> <span class="n">x</span><span class="p">,</span> <span class="n">P</span><span class="p">)</span>
+<a id="__codelineno-7-132" name="__codelineno-7-132" href="#__codelineno-7-132"></a>            <span class="n">diff</span> <span class="o">=</span> <span class="p">(</span><span class="n">tau</span> <span class="o">-</span> <span class="n">tau_paper</span><span class="p">)</span> <span class="o">/</span> <span class="n">tau_paper</span>
+<a id="__codelineno-7-133" name="__codelineno-7-133" href="#__codelineno-7-133"></a>            <span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-7-134" name="__codelineno-7-134" href="#__codelineno-7-134"></a>                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">P</span><span class="si">:</span><span class="s2">7.0f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="mi">1000</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">x</span><span class="si">:</span><span class="s2">7.1f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">tau_paper</span><span class="si">:</span><span class="s2">9.2e</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">tau</span><span class="si">:</span><span class="s2">11.2e</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">diff</span><span class="si">:</span><span class="s2">+10.0%</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-7-135" name="__codelineno-7-135" href="#__codelineno-7-135"></a>            <span class="p">)</span>
+<a id="__codelineno-7-136" name="__codelineno-7-136" href="#__codelineno-7-136"></a>
+<a id="__codelineno-7-137" name="__codelineno-7-137" href="#__codelineno-7-137"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Crossover temperature, 2 k_branching = k_termination"</span><span class="p">)</span>
+<a id="__codelineno-7-138" name="__codelineno-7-138" href="#__codelineno-7-138"></a>    <span class="k">for</span> <span class="n">P</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">20.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">]:</span>
+<a id="__codelineno-7-139" name="__codelineno-7-139" href="#__codelineno-7-139"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">P</span><span class="si">:</span><span class="s2">5.0f</span><span class="si">}</span><span class="s2"> atm: </span><span class="si">{</span><span class="n">crossover_temperature</span><span class="p">(</span><span class="n">detailed</span><span class="p">,</span><span class="w"> </span><span class="n">P</span><span class="p">)</span><span class="si">:</span><span class="s2">6.1f</span><span class="si">}</span><span class="s2"> K"</span><span class="p">)</span>
+<a id="__codelineno-7-140" name="__codelineno-7-140" href="#__codelineno-7-140"></a>
+<a id="__codelineno-7-141" name="__codelineno-7-141" href="#__codelineno-7-141"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Ignition-delay sensitivity at 1100 K, d ln(delay) / d ln(k)"</span><span class="p">)</span>
+<a id="__codelineno-7-142" name="__codelineno-7-142" href="#__codelineno-7-142"></a>    <span class="k">for</span> <span class="n">P</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">]:</span>
+<a id="__codelineno-7-143" name="__codelineno-7-143" href="#__codelineno-7-143"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">P</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> atm"</span><span class="p">)</span>
+<a id="__codelineno-7-144" name="__codelineno-7-144" href="#__codelineno-7-144"></a>        <span class="k">for</span> <span class="n">equation</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">delay_sensitivity</span><span class="p">(</span><span class="n">detailed</span><span class="p">,</span> <span class="mf">1100.0</span><span class="p">,</span> <span class="n">P</span><span class="p">):</span>
+<a id="__codelineno-7-145" name="__codelineno-7-145" href="#__codelineno-7-145"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">s</span><span class="si">:</span><span class="s2">+6.2f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">equation</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-7-146" name="__codelineno-7-146" href="#__codelineno-7-146"></a>
+<a id="__codelineno-7-147" name="__codelineno-7-147" href="#__codelineno-7-147"></a>    <span class="n">inv_T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="n">n_points</span><span class="p">)</span>
+<a id="__codelineno-7-148" name="__codelineno-7-148" href="#__codelineno-7-148"></a>    <span class="n">delays</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-7-149" name="__codelineno-7-149" href="#__codelineno-7-149"></a>        <span class="p">(</span><span class="n">P</span><span class="p">,</span> <span class="n">skel</span><span class="p">):</span> <span class="p">[</span><span class="n">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="mi">1000</span> <span class="o">/</span> <span class="n">x</span><span class="p">,</span> <span class="n">P</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">inv_T</span><span class="p">]</span>
+<a id="__codelineno-7-150" name="__codelineno-7-150" href="#__codelineno-7-150"></a>        <span class="k">for</span> <span class="n">P</span> <span class="ow">in</span> <span class="n">PRESSURES_ATM</span>
+<a id="__codelineno-7-151" name="__codelineno-7-151" href="#__codelineno-7-151"></a>        <span class="k">for</span> <span class="n">skel</span><span class="p">,</span> <span class="n">gas</span> <span class="ow">in</span> <span class="p">[(</span><span class="kc">False</span><span class="p">,</span> <span class="n">detailed</span><span class="p">),</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="n">skeletal</span><span class="p">)]</span>
+<a id="__codelineno-7-152" name="__codelineno-7-152" href="#__codelineno-7-152"></a>    <span class="p">}</span>
+<a id="__codelineno-7-153" name="__codelineno-7-153" href="#__codelineno-7-153"></a>    <span class="k">if</span> <span class="n">plot_file</span><span class="p">:</span>
+<a id="__codelineno-7-154" name="__codelineno-7-154" href="#__codelineno-7-154"></a>        <span class="n">plot</span><span class="p">(</span><span class="n">inv_T</span><span class="p">,</span> <span class="n">delays</span><span class="p">,</span> <span class="n">plot_file</span><span class="p">)</span>
+<a id="__codelineno-7-155" name="__codelineno-7-155" href="#__codelineno-7-155"></a>    <span class="k">return</span> <span class="n">delays</span>
+<a id="__codelineno-7-156" name="__codelineno-7-156" href="#__codelineno-7-156"></a>
+<a id="__codelineno-7-157" name="__codelineno-7-157" href="#__codelineno-7-157"></a>
+<a id="__codelineno-7-158" name="__codelineno-7-158" href="#__codelineno-7-158"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<a id="__codelineno-7-159" name="__codelineno-7-159" href="#__codelineno-7-159"></a>    <span class="n">main</span><span class="p">(</span><span class="n">plot_file</span><span class="o">=</span><span class="s2">"hydrogen_ignition_delay.png"</span><span class="p">)</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.sections","navigation.top","navigation.indexes","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/graphviz.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

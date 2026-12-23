@@ -1,0 +1,2103 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A toolbox for using and extending Cantera in Python.">
+      
+      
+      
+      
+      
+      
+        <link rel="prev" href="../iso-octane-low-temperature/">
+      
+      
+        <link rel="next" href="../steam-reforming-mechanism/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/flame.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Routes to the First Aromatic Ring - Pantera</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Pantera" class="md-header__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pantera
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Routes to the First Aromatic Ring
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Pantera" class="md-nav__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    Pantera
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorials
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stirred-reactor-blowout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stirred Reactor Blowout Curve
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adiabatic-flame-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adiabatic Flame Temperature
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hydrogen-ignition-delay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hydrogen Ignition Delay
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ethylene-skeletal-mechanism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skeletal Mechanism by Directed Relation Graph
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rapid-compression-machine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rapid Compression Machine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hcci-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HCCI Engine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../oxidative-coupling-of-methane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Oxidative Coupling of Methane
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platinum-catalytic-combustion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Catalytic Ignition on Platinum
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../drgep-iso-octane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanism Reduction with Error Propagation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../iso-octane-low-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Low- and High-Temperature Iso-Octane Oxidation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Routes to the First Aromatic Ring
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Routes to the First Aromatic Ring
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#papers-and-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Papers and figures
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pantera-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pantera model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mechanism-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mechanism files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flame" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flame
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-ring-formation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        First-ring formation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#carbon-routes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Carbon routes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../steam-reforming-mechanism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methane Steam Reforming Kinetics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rates
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exceptions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#papers-and-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Papers and figures
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pantera-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pantera model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mechanism-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mechanism files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#flame" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flame
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-ring-formation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        First-ring formation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#carbon-routes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Carbon routes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="routes-to-the-first-aromatic-ring">Routes to the First Aromatic Ring<a class="headerlink" href="#routes-to-the-first-aromatic-ring" title="Permanent link">&para;</a></h1>
+<p>Benzene is the first aromatic ring on the way to soot, and a flame of an aliphatic fuel has to build it from smaller pieces. Miller and Melius (1992) weighed two candidate routes against measurements in a rich, lightly sooting acetylene flame: two propargyl radicals (C3H3) combining, or a C4 radical (n-C4H3 or n-C4H5) adding acetylene. This tutorial runs the same flame with USC Mech II, compares the benzene and C4 radical profiles with the measurements, and follows the carbon from acetylene to the first ring with Pantera's carbon flux graphs.</p>
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Python 3.9 or newer.</li>
+<li>Cantera 3.0 or newer.</li>
+<li>Pantera; see <a href="../../installation/">Installation</a>.</li>
+<li>Matplotlib, for the plot at the end: <code>pip install matplotlib</code>.</li>
+<li>About 30 seconds on one processor core for the full script, and an internet connection to download the mechanism.</li>
+</ul>
+<h2 id="papers-and-figures">Papers and figures<a class="headerlink" href="#papers-and-figures" title="Permanent link">&para;</a></h2>
+<p>J. A. Miller and C. F. Melius, "Kinetic and thermodynamic issues in the formation of aromatic compounds in flames of aliphatic fuels," <em>Combustion and Flame</em> 91:21-39, 1992, <a href="https://doi.org/10.1016/0010-2180(92)90124-8">doi:10.1016/0010-2180(92)90124-8</a>.</p>
+<p>E. Bastin, J.-L. Delfau, M. Reuillon, C. Vovelle, and J. Warnatz, "Experimental and computational investigation of the structure of a sooting C2H2-O2-Ar flame," <em>Twenty-Second Symposium (International) on Combustion</em>, 313-322, 1989, <a href="https://doi.org/10.1016/S0082-0784(89)80037-2">doi:10.1016/S0082-0784(89)80037-2</a>.</p>
+<p>Bastin et al. measured mole fraction profiles in a flat C2H2/O2/Ar flame, 27.5%, 27.5%, and 45%, at an equivalence ratio of 2.5 and 2.6 kPa, with an unburnt gas velocity of 0.97 m/s, using a molecular beam mass spectrometer (MBMS), which samples the flame through a quartz cone. Their Figure 2a gives two thermocouple profiles; profile II, measured with the bead 5 x 10^-4 m from the cone aperture, is the one they impose in their own flame calculations, and Miller and Melius use the same profile.</p>
+<p>Miller and Melius model the flame with their own mechanism and compare it with the measurements of Bastin et al. This tutorial rebuilds two of their figures:</p>
+<ul>
+<li><strong>Figure 6 of Miller and Melius:</strong> benzene mole fraction against distance from the burner, 0 to 3 cm. The measurements rise to a peak near 0.6 cm and fall to a low level in the post-flame gas. The paper's six model variants add or speed up the candidate ring-forming reactions.</li>
+<li><strong>Figure 5 of Miller and Melius:</strong> the C4H3 and C4H5 mole fractions. The mass spectrometer cannot tell the n- and i- isomers apart, so the paper compares the sum of the two isomers with the measurement.</li>
+</ul>
+<p>Miller and Melius conclude that "the C3H3 + C3H3 reaction is a likely source of benzene in these flames," and their theoretical analysis finds n-C4H3 and n-C4H5 thermodynamically less stable than their i- isomers, so that "the available concentration of these species is very small."</p>
+<h2 id="pantera-model">Pantera model<a class="headerlink" href="#pantera-model" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TB
+    subgraph script["tutorial script: Python and NumPy"]
+        direction TB
+        files["download(), patch(), convert(): USC Mech II files to Cantera YAML"]
+        flame["flame(): the flame of Bastin et al. with profile II imposed"]
+        rings["ring_formation(): ring-forming reactions summed over the flame"]
+        routes["carbon_routes(): strongest routes from C2H2"]
+    end
+    subgraph pantera["Pantera"]
+        direction TB
+        imp["import_chemkin(permissive=True)"]
+        integ["pt.graphs.integrated_flux_graph(): carbon flux summed over the grid"]
+        paths["pt.graphs.branching() and strongest_path()"]
+        dot["Graph.to_dot(): Graphviz DOT text for the page"]
+    end
+    subgraph cantera["Cantera"]
+        direction TB
+        ck["ck2yaml converter"]
+        sol["Solution: 111 species, 784 reactions"]
+        burner["BurnerFlame: burner-stabilized flame, energy equation off"]
+    end
+    files --&gt; imp
+    imp --&gt; ck
+    ck --&gt; sol
+    flame --&gt; burner
+    rings --&gt;|"net rates of progress"| sol
+    routes --&gt; integ
+    integ --&gt; paths
+    paths --&gt; dot
+    integ --&gt;|"net rates of progress"| sol
+    sol --&gt; burner</code></pre>
+<p><strong>Figure 1.</strong> Division of labor: the tutorial script sets up the flame and sums the ring-forming reactions, Pantera builds and searches the carbon flux graph, and Cantera holds the mechanism and solves the flame.</p>
+<h2 id="mechanism-files">Mechanism files<a class="headerlink" href="#mechanism-files" title="Permanent link">&para;</a></h2>
+<p>USC Mech II is H. Wang, X. You, A. V. Joshi, S. G. Davis, A. Laskin, F. Egolfopoulos, and C. K. Law, "USC Mech Version II. High-Temperature Combustion Reaction Model of H2/CO/C1-C4 Compounds," May 2007. The Wang lab's page at ignis.usc.edu no longer serves the files, so the script downloads the mechanism, thermodynamic, and transport files from Wayback Machine snapshots and checks their SHA-256 checksums. The mechanism carries benzene, propargyl, and both isomers of C4H3 and C4H5, along with the candidate ring-forming reactions: 2 C3H3 =&gt; C6H6, 2 C3H3 =&gt; C6H5 + H, C2H2 + nC4H5 &lt;=&gt; C6H6 + H, and C2H2 + nC4H3 &lt;=&gt; C6H5.</p>
+<p>Cantera's <code>ck2yaml</code> converter stops on four parts of the files as published, and <code>patch()</code> fixes each one:</p>
+<ul>
+<li><strong>Notes after the reactions:</strong> a section of references and notes follows the last END of the mechanism file.</li>
+<li><strong>Commas in one falloff line:</strong> the TROE parameters of C6H5 (+M) = o-C6H4 + H (+M) are separated by commas.</li>
+<li><strong>Thermodynamic file:</strong> the file starts with a UTF-8 byte-order mark, which hides the THERMO keyword, and ends with ENDOFDATA in place of END, as the Qin et al. files do in the <a href="../ethylene-skeletal-mechanism/">Skeletal Mechanism by Directed Relation Graph</a> tutorial.</li>
+<li><strong>Transport file:</strong> a block of binary diffusion fits follows the END of the species transport data.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">patch</span><span class="p">(</span><span class="n">work_dir</span><span class="p">):</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="sd">"""Write copies of the files that Cantera's ck2yaml reads to work_dir/patched."""</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">work_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">patched</span> <span class="o">=</span> <span class="n">work_dir</span> <span class="o">/</span> <span class="s2">"patched"</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">patched</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">read</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">key</span><span class="p">:</span> <span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="n">key</span><span class="p">])</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8-sig"</span><span class="p">)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">mech</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"mech"</span><span class="p">)</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="c1"># Notes follow the last END of the reactions</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">mech</span> <span class="o">=</span> <span class="n">mech</span><span class="p">[:[</span><span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?m)^END\s*$"</span><span class="p">,</span> <span class="n">mech</span><span class="p">)][</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">+</span> <span class="s2">"END</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="c1"># One falloff line separates its TROE parameters with commas</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">mech</span> <span class="o">=</span> <span class="n">mech</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"TROE/ 0.902, 696., 358., 3856.     /"</span><span class="p">,</span> <span class="s2">"TROE/ 0.902 696. 358. 3856. /"</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"mech"</span><span class="p">])</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">mech</span><span class="p">)</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="c1"># The thermodynamic file starts with a byte-order mark (dropped by utf-8-sig) and ends with ENDOFDATA</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"thermo"</span><span class="p">])</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="s2">"thermo"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"ENDOFDATA"</span><span class="p">,</span> <span class="s2">"END"</span><span class="p">))</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="c1"># A block of binary diffusion fits follows the END of the species transport data</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">transport</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"transport"</span><span class="p">)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"transport"</span><span class="p">])</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">transport</span><span class="p">[:</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?m)^END\s*$"</span><span class="p">,</span> <span class="n">transport</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()])</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="k">return</span> <span class="n">patched</span>
+</code></pre></div>
+<p>The transport file also lists seven species twice, among them C4H6 three times; <code>pt.import_chemkin(permissive=True)</code> keeps the first entry for each species. The converted mechanism has 111 species and 784 reactions.</p>
+<h2 id="flame">Flame<a class="headerlink" href="#flame" title="Permanent link">&para;</a></h2>
+<p>Cantera's <code>BurnerFlame</code> solves the one-dimensional flame above the burner. The burner's mass flux is the fresh gas density at 300 K times 0.97 m/s; Bastin et al. give no unburnt gas temperature, so 300 K is this tutorial's choice. As Bastin et al. and Miller and Melius do, the script turns the energy equation off and imposes the measured temperature profile II, read from Figure 2a of Bastin et al.:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">flame</span><span class="p">(</span><span class="n">gas</span><span class="p">):</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""Burner-stabilized flame of Bastin et al. with profile II imposed and the energy equation off."""</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">TPX</span> <span class="o">=</span> <span class="n">T_UNBURNT</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">FRESH</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">f</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">BurnerFlame</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">WIDTH</span><span class="p">)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">f</span><span class="o">.</span><span class="n">burner</span><span class="o">.</span><span class="n">mdot</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">density</span> <span class="o">*</span> <span class="n">U_UNBURNT</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">z</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">PROFILE_II</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    <span class="c1"># Below the first measured point the profile holds its first value</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="n">pos</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z</span> <span class="o">/</span> <span class="mf">100.0</span> <span class="o">/</span> <span class="n">WIDTH</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">T</span><span class="p">]</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">f</span><span class="o">.</span><span class="n">set_initial_guess</span><span class="p">()</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="n">f</span><span class="o">.</span><span class="n">energy_enabled</span> <span class="o">=</span> <span class="kc">False</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="n">f</span><span class="o">.</span><span class="n">flame</span><span class="o">.</span><span class="n">set_profile</span><span class="p">(</span><span class="s2">"T"</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>    <span class="n">f</span><span class="o">.</span><span class="n">flame</span><span class="o">.</span><span class="n">set_fixed_temp_profile</span><span class="p">(</span><span class="n">pos</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    <span class="n">f</span><span class="o">.</span><span class="n">transport_model</span> <span class="o">=</span> <span class="s2">"mixture-averaged"</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>    <span class="n">f</span><span class="o">.</span><span class="n">set_refine_criteria</span><span class="p">(</span><span class="n">ratio</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">slope</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">curve</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">f</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">loglevel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">refine_grid</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="k">return</span> <span class="n">f</span>
+</code></pre></div>
+<h2 id="first-ring-formation">First-ring formation<a class="headerlink" href="#first-ring-formation" title="Permanent link">&para;</a></h2>
+<p><code>ring_formation()</code> picks every reaction that joins species of five or fewer carbon atoms into benzene or phenyl (C6H5), sums each one's net rate over the flame, and counts a reaction that runs the other way, breaking a ring apart, as negative:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">ring_formation</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">):</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="sd">"""{equation: first-ring formation [kmol/m^2/s]} over the flame, for each reaction that joins species</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="sd">    of five or fewer carbon atoms into C6H6 or C6H5; negative when the reaction runs toward the smaller species."""</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">rings</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"C6H6"</span><span class="p">,</span> <span class="s2">"C6H5"</span><span class="p">}</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">small</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">side</span><span class="p">:</span> <span class="nb">all</span><span class="p">(</span><span class="n">gas</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">6</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">side</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">picks</span> <span class="o">=</span> <span class="p">{}</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">gas</span><span class="o">.</span><span class="n">reactions</span><span class="p">()):</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        <span class="k">if</span> <span class="n">rings</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">products</span><span class="p">)</span> <span class="ow">and</span> <span class="n">small</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">reactants</span><span class="p">):</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>            <span class="n">picks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="k">elif</span> <span class="n">rings</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">reactants</span><span class="p">)</span> <span class="ow">and</span> <span class="n">small</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">products</span><span class="p">):</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>            <span class="n">picks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">total</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">picks</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="k">for</span> <span class="n">state</span><span class="p">,</span> <span class="n">dz</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">grid_states</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">)):</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="n">gas</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">state</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="n">q</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">net_rates_of_progress</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">sign</span> <span class="ow">in</span> <span class="n">picks</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>            <span class="n">total</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">q</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">dz</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="k">return</span> <span class="p">{</span><span class="n">gas</span><span class="o">.</span><span class="n">reaction</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">equation</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">total</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="o">-</span><span class="nb">abs</span><span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="mi">1</span><span class="p">]))}</span>
+</code></pre></div>
+<h2 id="carbon-routes">Carbon routes<a class="headerlink" href="#carbon-routes" title="Permanent link">&para;</a></h2>
+<p><code>carbon_routes()</code> sums the carbon flux graph over the grid with <code>pt.graphs.integrated_flux_graph()</code>, each grid point weighted by its spacing, and scales the result to a percentage of the carbon entering with the fresh gas. <code>pt.graphs.branching()</code> turns each edge into the fraction of its source's carbon that takes the edge, and <code>pt.graphs.strongest_path()</code> finds, for each of the C3, C4, and C6 species of interest, the route from acetylene that carries the largest share of acetylene's carbon:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">carbon_routes</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">):</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span><span class="sd">"""Carbon flux integrated over the flame, in percent of the carbon entering, restricted to the strongest</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="sd">    routes from C2H2 to ROUTE_TARGETS; and those routes."""</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="n">states</span><span class="p">,</span> <span class="n">spans</span> <span class="o">=</span> <span class="n">grid_states</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">integrated_flux_graph</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">states</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">,</span> <span class="n">spans</span><span class="p">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">TPX</span> <span class="o">=</span> <span class="n">T_UNBURNT</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">FRESH</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">carbon_in</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">burner</span><span class="o">.</span><span class="n">mdot</span> <span class="o">*</span> <span class="n">gas</span><span class="o">.</span><span class="n">elemental_mass_fraction</span><span class="p">(</span><span class="s2">"C"</span><span class="p">)</span> <span class="o">/</span> <span class="n">gas</span><span class="o">.</span><span class="n">atomic_weight</span><span class="p">(</span><span class="s2">"C"</span><span class="p">)</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">share</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">branching</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">routes</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="p">:</span> <span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">strongest_path</span><span class="p">(</span><span class="n">share</span><span class="p">,</span> <span class="s2">"C2H2"</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ROUTE_TARGETS</span><span class="p">}</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">s</span> <span class="k">for</span> <span class="n">route</span> <span class="ow">in</span> <span class="n">routes</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">route</span><span class="p">))</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>    <span class="n">sub</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="k">return</span> <span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">Graph</span><span class="p">(</span><span class="n">sub</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">sub</span><span class="o">.</span><span class="n">weights</span> <span class="o">/</span> <span class="n">carbon_in</span><span class="p">),</span> <span class="n">routes</span>
+</code></pre></div>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>The full script below converts the mechanism, solves the flame on about 116 grid points, sums the ring-forming reactions, and finds the carbon routes, in about 30 seconds. The script saves the profile plot to <code>aromatic_ring_formation.png</code> and the route graph to <code>aromatic-ring-routes.dot</code>.</p>
+<p><img alt="Four panels against distance from the burner, 0 to 3 cm. Temperature: the imposed profile rises from 488 K to 1860 K at 1 cm and passes through every measured point. Benzene, mole fraction times 1e4: the measured points rise to 0.59 at 0.59 cm and fall to about 0.05 at 3 cm; the model follows the rise to 0.55 cm and keeps climbing to 1.8 at 3 cm. C4H3 times 1e4: the model peaks at 0.75 near 0.5 cm, ahead of and above the measured peak of 0.31 near 0.75 cm, and falls below the measured tail. C4H5 times 1e5: the model peaks at 0.26 near 0.35 cm, ahead of and below the measured peak of 0.44 near 0.6 cm." src="../img/aromatic-ring-formation.png" /></p>
+<p><strong>Figure 2.</strong> Temperature and mole fractions of benzene, C4H3 (n + i), and C4H5 (n + i) against distance from the burner in the flame of Bastin et al.: USC Mech II with temperature profile II imposed (lines), and the measurements of Bastin et al. read from Figure 2a of Bastin et al. and Figures 5 and 6 of Miller and Melius (markers).</p>
+<ul>
+<li><strong>Benzene:</strong> up to 0.55 cm the model follows the measurements, 0.57 x 10^-4 at 0.55 cm against 0.56 x 10^-4 measured at 0.54 cm. Past the measured peak of 0.59 x 10^-4 at 0.59 cm, the measured benzene falls to 0.054 x 10^-4 at 3 cm, while the model keeps rising, to 1.17 x 10^-4 at 1 cm and 1.82 x 10^-4 at 3 cm. USC Mech II stops at one aromatic ring: its largest species, phenylacetylene (C6H5C2H), has eight carbon atoms, so the mechanism has no reactions from benzene to larger aromatics or soot.</li>
+<li><strong>C4H3 and C4H5:</strong> the model's C4 radicals peak earlier than the measured ones. C4H3 peaks at 0.75 x 10^-4 at 0.51 cm, against a measured 0.31 x 10^-4 at 0.74 cm; C4H5 peaks at 0.26 x 10^-5 at 0.35 cm, against a measured 0.44 x 10^-5 at 0.58 cm. Past 1 cm, both model profiles fall below the measured tails.</li>
+</ul>
+<p>The ring-forming reactions, summed over the flame, settle the question the paper asks for USC Mech II:</p>
+<ul>
+<li><strong>Propargyl recombination:</strong> 2 C3H3 =&gt; C6H5 + H forms 71.4% of the first rings and 2 C3H3 =&gt; C6H6 forms the other 28.6%.</li>
+<li><strong>C4 routes:</strong> C2H2 + nC4H5 &lt;=&gt; C6H6 + H and C2H2 + nC4H3 &lt;=&gt; C6H5 contribute less than 0.01% forward or run net in reverse, breaking rings apart: C2H2 + nC4H3 &lt;=&gt; C6H5 runs in reverse at 0.31% of the ring formation, and C2H2 + C4H5-2 &lt;=&gt; C6H6 + H, with the C4H5 isomer that USC Mech II names C4H5-2, at 3.4%.</li>
+</ul>
+<p>The route graph draws the carbon flux between the species on the strongest routes from acetylene, as a percentage of the carbon entering with the fresh gas, with edges below 0.01% left out:</p>
+<pre class="graphviz"><code>digraph reactions {
+  "C2H2" -&gt; "C3H3" [label="8.5", penwidth=6.00];
+  "C2H2" -&gt; "C4H4" [label="0.0412", penwidth=1.02];
+  "C3H3" -&gt; "C4H4" [label="3.81", penwidth=3.24];
+  "C3H3" -&gt; "iC4H3" [label="0.229", penwidth=1.13];
+  "C3H3" -&gt; "C6H6" [label="1", penwidth=1.59];
+  "C3H3" -&gt; "C6H5" [label="2.5", penwidth=2.47];
+  "C4H4" -&gt; "C2H2" [label="0.415", penwidth=1.24];
+  "C4H4" -&gt; "nC4H3" [label="2.62", penwidth=2.54];
+  "C4H4" -&gt; "iC4H3" [label="2.86", penwidth=2.68];
+  "C4H4" -&gt; "nC4H5" [label="0.0187", penwidth=1.01];
+  "C4H4" -&gt; "iC4H5" [label="0.0326", penwidth=1.02];
+  "nC4H3" -&gt; "C2H2" [label="0.0137", penwidth=1.01];
+  "nC4H3" -&gt; "C4H4" [label="0.0108", penwidth=1.01];
+  "nC4H3" -&gt; "iC4H3" [label="0.0544", penwidth=1.03];
+  "iC4H3" -&gt; "C2H2" [label="0.673", penwidth=1.40];
+  "iC4H3" -&gt; "C4H4" [label="0.204", penwidth=1.12];
+  "C6H6" -&gt; "C2H2" [label="0.0408", penwidth=1.02];
+  "C6H6" -&gt; "C4H5-2" [label="0.0814", penwidth=1.05];
+  "C6H6" -&gt; "C6H5" [label="0.615", penwidth=1.36];
+  "C4H5-2" -&gt; "iC4H5" [label="0.0787", penwidth=1.05];
+  "iC4H5" -&gt; "C4H4" [label="0.0907", penwidth=1.05];
+  "iC4H5" -&gt; "C4H5-2" [label="0.0252", penwidth=1.01];
+  "C6H5" -&gt; "nC4H3" [label="0.0147", penwidth=1.01];
+  "C6H5" -&gt; "C6H6" [label="0.0132", penwidth=1.01];
+}
+</code></pre>
+<p><strong>Figure 3.</strong> Carbon flux, integrated over the flame, between the species on the strongest carbon routes from acetylene to C3H3, the C4 radicals, phenyl, and benzene, in percent of the carbon entering with the fresh gas.</p>
+<ul>
+<li><strong>Acetylene to propargyl:</strong> 8.5% of the carbon entering moves from acetylene to propargyl, and 3.5% of the carbon entering moves on from propargyl to phenyl and benzene. The strongest routes to both rings are C2H2 -&gt; C3H3 -&gt; C6H5 and C2H2 -&gt; C3H3 -&gt; C6H6.</li>
+<li><strong>C4 radicals:</strong> the strongest routes to nC4H3 and iC4H3 run through propargyl and vinylacetylene (C4H4). No edge from a C4 radical to a ring reaches 0.01% of the carbon entering; the edges between the C4 radicals and the rings above that level run from the rings, phenyl to nC4H3 and benzene to C4H5-2.</li>
+<li><strong>Benzene and phenyl:</strong> the large flux from benzene to phenyl, 0.62% of the carbon entering, is hydrogen abstraction by H and OH running against the recombination of phenyl with H.</li>
+</ul>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Mechanism:</strong> the tutorial uses USC Mech II in place of the mechanism of Miller and Melius, whose reactions the paper lists in its Table 1. The share of each route belongs to USC Mech II and its rate constants.</li>
+<li><strong>Benzene growth:</strong> USC Mech II has no species with two aromatic rings, so benzene in the model has no sink to larger aromatics or soot, and the model's benzene keeps rising in the post-flame gas.</li>
+<li><strong>Digitized measurements:</strong> the measured points and temperature profile II are read from 300 dpi and 600 dpi renders of the figures, with reading errors of a few percent in distance and in mole fraction.</li>
+<li><strong>Burner boundary:</strong> Bastin et al. give no unburnt gas temperature; the script takes 300 K for the mass flux. Below the first measured temperature, 488 K at 0.075 cm, the imposed profile holds 488 K. Bastin et al. model the burner surface with hydrogen atom recombination, which Cantera's <code>BurnerFlame</code> does not have.</li>
+<li><strong>Flux at reactions with several carbon species:</strong> <code>pt.graphs.flux_graph()</code> assigns each reactant's carbon to the product closest to it in composition first; an atom-mapping method, which traces each carbon atom through the reaction, could split a reaction such as CH2(S) + C2H2 =&gt; C3H3 + H differently.</li>
+</ul>
+<h2 id="full-script">Full script<a class="headerlink" href="#full-script" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="sd">"""</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="sd">Routes to the first aromatic ring in the sooting C2H2/O2/Ar flame of Bastin et al. (1989), after</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="sd">Miller and Melius (1992), Figs. 5 and 6, with USC Mech II and carbon flux graphs.</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="sd">"""</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="kn">import</span><span class="w"> </span><span class="nn">cantera</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ct</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pantera</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pt</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="c1"># USC Mech II (Wang et al. 2007), from Wayback Machine snapshots of the Wang lab page at ignis.usc.edu</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">ARCHIVE</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="s2">"USC_Mech_ver_II.txt"</span><span class="p">:</span> <span class="s2">"https://web.archive.org/web/20170201191216id_/http://ignis.usc.edu/Mechanisms/USC-Mech%20II/USC_Mech_ver_II.txt"</span><span class="p">,</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="s2">"thermdat.txt"</span><span class="p">:</span> <span class="s2">"https://web.archive.org/web/20170202000354id_/http://ignis.usc.edu/Mechanisms/USC-Mech%20II/thermdat.txt"</span><span class="p">,</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>    <span class="s2">"trandat.txt"</span><span class="p">:</span> <span class="s2">"https://web.archive.org/web/20170202004417id_/http://ignis.usc.edu/Mechanisms/USC-Mech%20II/trandat.txt"</span><span class="p">,</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="p">}</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="n">FILES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"mech"</span><span class="p">:</span> <span class="s2">"USC_Mech_ver_II.txt"</span><span class="p">,</span> <span class="s2">"thermo"</span><span class="p">:</span> <span class="s2">"thermdat.txt"</span><span class="p">,</span> <span class="s2">"transport"</span><span class="p">:</span> <span class="s2">"trandat.txt"</span><span class="p">}</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="c1"># SHA-256 of the files as downloaded on 2026-12-22</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="n">SHA256</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>    <span class="s2">"USC_Mech_ver_II.txt"</span><span class="p">:</span> <span class="s2">"1f999b6523cb4a7f5790582ce6d85901a70f6b7e2bfa68a32b7becf1340d6f1c"</span><span class="p">,</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a>    <span class="s2">"thermdat.txt"</span><span class="p">:</span> <span class="s2">"2fbed6c4c5362dc8e9f46a04c9325a3db0c992de9754e777c32626a5df45afed"</span><span class="p">,</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>    <span class="s2">"trandat.txt"</span><span class="p">:</span> <span class="s2">"35c110cd2275845c4f4e4d57325cb59e4065ac7403b641cbd1cb7a3e1f6ca783"</span><span class="p">,</span>
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="p">}</span>
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="c1"># The flame of Bastin et al.: fresh gas, pressure [Pa], unburnt gas velocity [m/s] and temperature [K]</span>
+<a id="__codelineno-4-30" name="__codelineno-4-30" href="#__codelineno-4-30"></a><span class="n">FRESH</span> <span class="o">=</span> <span class="s2">"C2H2:0.275, O2:0.275, AR:0.45"</span>
+<a id="__codelineno-4-31" name="__codelineno-4-31" href="#__codelineno-4-31"></a><span class="n">P</span> <span class="o">=</span> <span class="mf">2.6e3</span>
+<a id="__codelineno-4-32" name="__codelineno-4-32" href="#__codelineno-4-32"></a><span class="n">U_UNBURNT</span><span class="p">,</span> <span class="n">T_UNBURNT</span> <span class="o">=</span> <span class="mf">0.97</span><span class="p">,</span> <span class="mf">300.0</span>
+<a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="n">WIDTH</span> <span class="o">=</span> <span class="mf">0.03</span>
+<a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="c1"># Temperature profile II (thermocouple 5e-4 m from the sampling cone) of Bastin et al., Fig. 2a,</span>
+<a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a><span class="c1"># (z [cm], T [K]), read from a 600 dpi render of the figure</span>
+<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="n">PROFILE_II</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a>    <span class="p">(</span><span class="mf">0.075</span><span class="p">,</span> <span class="mi">488</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.129</span><span class="p">,</span> <span class="mi">533</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.185</span><span class="p">,</span> <span class="mi">612</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.238</span><span class="p">,</span> <span class="mi">704</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.285</span><span class="p">,</span> <span class="mi">771</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.338</span><span class="p">,</span> <span class="mi">856</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.392</span><span class="p">,</span> <span class="mi">991</span><span class="p">),</span>
+<a id="__codelineno-4-38" name="__codelineno-4-38" href="#__codelineno-4-38"></a>    <span class="p">(</span><span class="mf">0.438</span><span class="p">,</span> <span class="mi">1113</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.508</span><span class="p">,</span> <span class="mi">1232</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.540</span><span class="p">,</span> <span class="mi">1304</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.604</span><span class="p">,</span> <span class="mi">1444</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.704</span><span class="p">,</span> <span class="mi">1699</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.804</span><span class="p">,</span> <span class="mi">1801</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.008</span><span class="p">,</span> <span class="mi">1860</span><span class="p">),</span>
+<a id="__codelineno-4-39" name="__codelineno-4-39" href="#__codelineno-4-39"></a>    <span class="p">(</span><span class="mf">1.200</span><span class="p">,</span> <span class="mi">1848</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.508</span><span class="p">,</span> <span class="mi">1810</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mi">1801</span><span class="p">),</span> <span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mi">1777</span><span class="p">),</span>
+<a id="__codelineno-4-40" name="__codelineno-4-40" href="#__codelineno-4-40"></a><span class="p">]</span>
+<a id="__codelineno-4-41" name="__codelineno-4-41" href="#__codelineno-4-41"></a><span class="c1"># Measurements of Bastin et al. as plotted in Miller and Melius, (z [cm], mole fraction),</span>
+<a id="__codelineno-4-42" name="__codelineno-4-42" href="#__codelineno-4-42"></a><span class="c1"># read from 300 dpi renders of Figs. 5 and 6</span>
+<a id="__codelineno-4-43" name="__codelineno-4-43" href="#__codelineno-4-43"></a><span class="n">FIGURE_6_C6H6</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-4-44" name="__codelineno-4-44" href="#__codelineno-4-44"></a>    <span class="p">(</span><span class="mf">0.105</span><span class="p">,</span> <span class="mf">5.2e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.155</span><span class="p">,</span> <span class="mf">1.4e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.201</span><span class="p">,</span> <span class="mf">2.1e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.259</span><span class="p">,</span> <span class="mf">3.1e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.31</span><span class="p">,</span> <span class="mf">5.4e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.352</span><span class="p">,</span> <span class="mf">9.2e-06</span><span class="p">),</span>
+<a id="__codelineno-4-45" name="__codelineno-4-45" href="#__codelineno-4-45"></a>    <span class="p">(</span><span class="mf">0.403</span><span class="p">,</span> <span class="mf">1.4e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.445</span><span class="p">,</span> <span class="mf">2.5e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.499</span><span class="p">,</span> <span class="mf">4e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.542</span><span class="p">,</span> <span class="mf">5.6e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.592</span><span class="p">,</span> <span class="mf">5.9e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.643</span><span class="p">,</span> <span class="mf">5.4e-05</span><span class="p">),</span>
+<a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a>    <span class="p">(</span><span class="mf">0.697</span><span class="p">,</span> <span class="mf">4.2e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.751</span><span class="p">,</span> <span class="mf">3.4e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.798</span><span class="p">,</span> <span class="mf">2.8e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.84</span><span class="p">,</span> <span class="mf">2.4e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.89</span><span class="p">,</span> <span class="mf">2.2e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.941</span><span class="p">,</span> <span class="mf">2e-05</span><span class="p">),</span>
+<a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a>    <span class="p">(</span><span class="mf">0.995</span><span class="p">,</span> <span class="mf">1.8e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.053</span><span class="p">,</span> <span class="mf">1.7e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.146</span><span class="p">,</span> <span class="mf">1.5e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.239</span><span class="p">,</span> <span class="mf">1.3e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.336</span><span class="p">,</span> <span class="mf">1.2e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.432</span><span class="p">,</span> <span class="mf">1.1e-05</span><span class="p">),</span>
+<a id="__codelineno-4-48" name="__codelineno-4-48" href="#__codelineno-4-48"></a>    <span class="p">(</span><span class="mf">1.521</span><span class="p">,</span> <span class="mf">1e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.607</span><span class="p">,</span> <span class="mf">9.8e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.696</span><span class="p">,</span> <span class="mf">9.2e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.773</span><span class="p">,</span> <span class="mf">8.7e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.858</span><span class="p">,</span> <span class="mf">8.4e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.943</span><span class="p">,</span> <span class="mf">8e-06</span><span class="p">),</span>
+<a id="__codelineno-4-49" name="__codelineno-4-49" href="#__codelineno-4-49"></a>    <span class="p">(</span><span class="mf">2.033</span><span class="p">,</span> <span class="mf">7.8e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.207</span><span class="p">,</span> <span class="mf">7.1e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.393</span><span class="p">,</span> <span class="mf">7e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.598</span><span class="p">,</span> <span class="mf">6.6e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.795</span><span class="p">,</span> <span class="mf">6.3e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">5.4e-06</span><span class="p">),</span>
+<a id="__codelineno-4-50" name="__codelineno-4-50" href="#__codelineno-4-50"></a><span class="p">]</span>
+<a id="__codelineno-4-51" name="__codelineno-4-51" href="#__codelineno-4-51"></a><span class="n">FIGURE_5_C4H3</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-4-52" name="__codelineno-4-52" href="#__codelineno-4-52"></a>    <span class="p">(</span><span class="mf">0.194</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.248</span><span class="p">,</span> <span class="mf">3.1e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.298</span><span class="p">,</span> <span class="mf">8.4e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.348</span><span class="p">,</span> <span class="mf">1.5e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.399</span><span class="p">,</span> <span class="mf">3.1e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.445</span><span class="p">,</span> <span class="mf">6.2e-06</span><span class="p">),</span>
+<a id="__codelineno-4-53" name="__codelineno-4-53" href="#__codelineno-4-53"></a>    <span class="p">(</span><span class="mf">0.496</span><span class="p">,</span> <span class="mf">1e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.546</span><span class="p">,</span> <span class="mf">1.6e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.639</span><span class="p">,</span> <span class="mf">2.9e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.693</span><span class="p">,</span> <span class="mf">3e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.739</span><span class="p">,</span> <span class="mf">3.1e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.79</span><span class="p">,</span> <span class="mf">3.1e-05</span><span class="p">),</span>
+<a id="__codelineno-4-54" name="__codelineno-4-54" href="#__codelineno-4-54"></a>    <span class="p">(</span><span class="mf">0.836</span><span class="p">,</span> <span class="mf">2.9e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.887</span><span class="p">,</span> <span class="mf">2.7e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.937</span><span class="p">,</span> <span class="mf">2.5e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.987</span><span class="p">,</span> <span class="mf">2.2e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.038</span><span class="p">,</span> <span class="mf">1.8e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.138</span><span class="p">,</span> <span class="mf">1.4e-05</span><span class="p">),</span>
+<a id="__codelineno-4-55" name="__codelineno-4-55" href="#__codelineno-4-55"></a>    <span class="p">(</span><span class="mf">1.239</span><span class="p">,</span> <span class="mf">1.2e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.336</span><span class="p">,</span> <span class="mf">1.2e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.432</span><span class="p">,</span> <span class="mf">1.2e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.537</span><span class="p">,</span> <span class="mf">1.2e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.634</span><span class="p">,</span> <span class="mf">1.1e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.731</span><span class="p">,</span> <span class="mf">1.1e-05</span><span class="p">),</span>
+<a id="__codelineno-4-56" name="__codelineno-4-56" href="#__codelineno-4-56"></a>    <span class="p">(</span><span class="mf">1.827</span><span class="p">,</span> <span class="mf">1.1e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.932</span><span class="p">,</span> <span class="mf">1.1e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.029</span><span class="p">,</span> <span class="mf">1e-05</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.187</span><span class="p">,</span> <span class="mf">9.9e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.393</span><span class="p">,</span> <span class="mf">9.6e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.594</span><span class="p">,</span> <span class="mf">8.9e-06</span><span class="p">),</span>
+<a id="__codelineno-4-57" name="__codelineno-4-57" href="#__codelineno-4-57"></a>    <span class="p">(</span><span class="mf">2.791</span><span class="p">,</span> <span class="mf">8.2e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.989</span><span class="p">,</span> <span class="mf">7.6e-06</span><span class="p">),</span>
+<a id="__codelineno-4-58" name="__codelineno-4-58" href="#__codelineno-4-58"></a><span class="p">]</span>
+<a id="__codelineno-4-59" name="__codelineno-4-59" href="#__codelineno-4-59"></a><span class="n">FIGURE_5_C4H5</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-4-60" name="__codelineno-4-60" href="#__codelineno-4-60"></a>    <span class="p">(</span><span class="mf">0.097</span><span class="p">,</span> <span class="mf">1.7e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.151</span><span class="p">,</span> <span class="mf">2.8e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.201</span><span class="p">,</span> <span class="mf">3.9e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.248</span><span class="p">,</span> <span class="mf">6.5e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.298</span><span class="p">,</span> <span class="mf">9.4e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.345</span><span class="p">,</span> <span class="mf">1.4e-06</span><span class="p">),</span>
+<a id="__codelineno-4-61" name="__codelineno-4-61" href="#__codelineno-4-61"></a>    <span class="p">(</span><span class="mf">0.395</span><span class="p">,</span> <span class="mf">2.1e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.437</span><span class="p">,</span> <span class="mf">2.7e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.488</span><span class="p">,</span> <span class="mf">3.6e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.534</span><span class="p">,</span> <span class="mf">4.1e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.581</span><span class="p">,</span> <span class="mf">4.4e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.639</span><span class="p">,</span> <span class="mf">4.3e-06</span><span class="p">),</span>
+<a id="__codelineno-4-62" name="__codelineno-4-62" href="#__codelineno-4-62"></a>    <span class="p">(</span><span class="mf">0.689</span><span class="p">,</span> <span class="mf">3.6e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.739</span><span class="p">,</span> <span class="mf">2.9e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.786</span><span class="p">,</span> <span class="mf">2e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.844</span><span class="p">,</span> <span class="mf">1.6e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.887</span><span class="p">,</span> <span class="mf">1.3e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.941</span><span class="p">,</span> <span class="mf">1.2e-06</span><span class="p">),</span>
+<a id="__codelineno-4-63" name="__codelineno-4-63" href="#__codelineno-4-63"></a>    <span class="p">(</span><span class="mf">0.987</span><span class="p">,</span> <span class="mf">1.1e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.041</span><span class="p">,</span> <span class="mf">1e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.142</span><span class="p">,</span> <span class="mf">1e-06</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.235</span><span class="p">,</span> <span class="mf">9.7e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.332</span><span class="p">,</span> <span class="mf">9.3e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.429</span><span class="p">,</span> <span class="mf">9.2e-07</span><span class="p">),</span>
+<a id="__codelineno-4-64" name="__codelineno-4-64" href="#__codelineno-4-64"></a>    <span class="p">(</span><span class="mf">1.533</span><span class="p">,</span> <span class="mf">9e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.634</span><span class="p">,</span> <span class="mf">8.8e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.734</span><span class="p">,</span> <span class="mf">8.4e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.827</span><span class="p">,</span> <span class="mf">8.3e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.928</span><span class="p">,</span> <span class="mf">8e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.025</span><span class="p">,</span> <span class="mf">7.8e-07</span><span class="p">),</span>
+<a id="__codelineno-4-65" name="__codelineno-4-65" href="#__codelineno-4-65"></a>    <span class="p">(</span><span class="mf">2.187</span><span class="p">,</span> <span class="mf">7.1e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.393</span><span class="p">,</span> <span class="mf">6.7e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.594</span><span class="p">,</span> <span class="mf">6.8e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.791</span><span class="p">,</span> <span class="mf">7.1e-07</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.981</span><span class="p">,</span> <span class="mf">7.3e-07</span><span class="p">),</span>
+<a id="__codelineno-4-66" name="__codelineno-4-66" href="#__codelineno-4-66"></a><span class="p">]</span>
+<a id="__codelineno-4-67" name="__codelineno-4-67" href="#__codelineno-4-67"></a><span class="c1"># The C3, C4, and C6 species whose strongest carbon routes from acetylene the route graph draws</span>
+<a id="__codelineno-4-68" name="__codelineno-4-68" href="#__codelineno-4-68"></a><span class="n">ROUTE_TARGETS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"C3H3"</span><span class="p">,</span> <span class="s2">"nC4H3"</span><span class="p">,</span> <span class="s2">"iC4H3"</span><span class="p">,</span> <span class="s2">"nC4H5"</span><span class="p">,</span> <span class="s2">"iC4H5"</span><span class="p">,</span> <span class="s2">"C6H5"</span><span class="p">,</span> <span class="s2">"C6H6"</span><span class="p">]</span>
+<a id="__codelineno-4-69" name="__codelineno-4-69" href="#__codelineno-4-69"></a>
+<a id="__codelineno-4-70" name="__codelineno-4-70" href="#__codelineno-4-70"></a>
+<a id="__codelineno-4-71" name="__codelineno-4-71" href="#__codelineno-4-71"></a><span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="n">work_dir</span><span class="p">):</span>
+<a id="__codelineno-4-72" name="__codelineno-4-72" href="#__codelineno-4-72"></a><span class="w">    </span><span class="sd">"""Download the three files once and check their checksums."""</span>
+<a id="__codelineno-4-73" name="__codelineno-4-73" href="#__codelineno-4-73"></a>    <span class="n">work_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span>
+<a id="__codelineno-4-74" name="__codelineno-4-74" href="#__codelineno-4-74"></a>    <span class="n">work_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-75" name="__codelineno-4-75" href="#__codelineno-4-75"></a>    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">url</span> <span class="ow">in</span> <span class="n">ARCHIVE</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-4-76" name="__codelineno-4-76" href="#__codelineno-4-76"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+<a id="__codelineno-4-77" name="__codelineno-4-77" href="#__codelineno-4-77"></a>            <span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"User-Agent"</span><span class="p">:</span> <span class="s2">"pantera-tutorial"</span><span class="p">})</span>
+<a id="__codelineno-4-78" name="__codelineno-4-78" href="#__codelineno-4-78"></a>            <span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+<a id="__codelineno-4-79" name="__codelineno-4-79" href="#__codelineno-4-79"></a>        <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">((</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+<a id="__codelineno-4-80" name="__codelineno-4-80" href="#__codelineno-4-80"></a>        <span class="k">assert</span> <span class="n">digest</span> <span class="o">==</span> <span class="n">SHA256</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> differs from the version this tutorial was written for"</span>
+<a id="__codelineno-4-81" name="__codelineno-4-81" href="#__codelineno-4-81"></a>    <span class="k">return</span> <span class="n">work_dir</span>
+<a id="__codelineno-4-82" name="__codelineno-4-82" href="#__codelineno-4-82"></a>
+<a id="__codelineno-4-83" name="__codelineno-4-83" href="#__codelineno-4-83"></a>
+<a id="__codelineno-4-84" name="__codelineno-4-84" href="#__codelineno-4-84"></a><span class="k">def</span><span class="w"> </span><span class="nf">patch</span><span class="p">(</span><span class="n">work_dir</span><span class="p">):</span>
+<a id="__codelineno-4-85" name="__codelineno-4-85" href="#__codelineno-4-85"></a><span class="w">    </span><span class="sd">"""Write copies of the files that Cantera's ck2yaml reads to work_dir/patched."""</span>
+<a id="__codelineno-4-86" name="__codelineno-4-86" href="#__codelineno-4-86"></a>    <span class="n">work_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span>
+<a id="__codelineno-4-87" name="__codelineno-4-87" href="#__codelineno-4-87"></a>    <span class="n">patched</span> <span class="o">=</span> <span class="n">work_dir</span> <span class="o">/</span> <span class="s2">"patched"</span>
+<a id="__codelineno-4-88" name="__codelineno-4-88" href="#__codelineno-4-88"></a>    <span class="n">patched</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-89" name="__codelineno-4-89" href="#__codelineno-4-89"></a>    <span class="n">read</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">key</span><span class="p">:</span> <span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="n">key</span><span class="p">])</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8-sig"</span><span class="p">)</span>
+<a id="__codelineno-4-90" name="__codelineno-4-90" href="#__codelineno-4-90"></a>    <span class="n">mech</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"mech"</span><span class="p">)</span>
+<a id="__codelineno-4-91" name="__codelineno-4-91" href="#__codelineno-4-91"></a>    <span class="c1"># Notes follow the last END of the reactions</span>
+<a id="__codelineno-4-92" name="__codelineno-4-92" href="#__codelineno-4-92"></a>    <span class="n">mech</span> <span class="o">=</span> <span class="n">mech</span><span class="p">[:[</span><span class="n">m</span><span class="o">.</span><span class="n">start</span><span class="p">()</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?m)^END\s*$"</span><span class="p">,</span> <span class="n">mech</span><span class="p">)][</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">+</span> <span class="s2">"END</span><span class="se">\n</span><span class="s2">"</span>
+<a id="__codelineno-4-93" name="__codelineno-4-93" href="#__codelineno-4-93"></a>    <span class="c1"># One falloff line separates its TROE parameters with commas</span>
+<a id="__codelineno-4-94" name="__codelineno-4-94" href="#__codelineno-4-94"></a>    <span class="n">mech</span> <span class="o">=</span> <span class="n">mech</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"TROE/ 0.902, 696., 358., 3856.     /"</span><span class="p">,</span> <span class="s2">"TROE/ 0.902 696. 358. 3856. /"</span><span class="p">)</span>
+<a id="__codelineno-4-95" name="__codelineno-4-95" href="#__codelineno-4-95"></a>    <span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"mech"</span><span class="p">])</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">mech</span><span class="p">)</span>
+<a id="__codelineno-4-96" name="__codelineno-4-96" href="#__codelineno-4-96"></a>    <span class="c1"># The thermodynamic file starts with a byte-order mark (dropped by utf-8-sig) and ends with ENDOFDATA</span>
+<a id="__codelineno-4-97" name="__codelineno-4-97" href="#__codelineno-4-97"></a>    <span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"thermo"</span><span class="p">])</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="s2">"thermo"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"ENDOFDATA"</span><span class="p">,</span> <span class="s2">"END"</span><span class="p">))</span>
+<a id="__codelineno-4-98" name="__codelineno-4-98" href="#__codelineno-4-98"></a>    <span class="c1"># A block of binary diffusion fits follows the END of the species transport data</span>
+<a id="__codelineno-4-99" name="__codelineno-4-99" href="#__codelineno-4-99"></a>    <span class="n">transport</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="s2">"transport"</span><span class="p">)</span>
+<a id="__codelineno-4-100" name="__codelineno-4-100" href="#__codelineno-4-100"></a>    <span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"transport"</span><span class="p">])</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">transport</span><span class="p">[:</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?m)^END\s*$"</span><span class="p">,</span> <span class="n">transport</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()])</span>
+<a id="__codelineno-4-101" name="__codelineno-4-101" href="#__codelineno-4-101"></a>    <span class="k">return</span> <span class="n">patched</span>
+<a id="__codelineno-4-102" name="__codelineno-4-102" href="#__codelineno-4-102"></a>
+<a id="__codelineno-4-103" name="__codelineno-4-103" href="#__codelineno-4-103"></a>
+<a id="__codelineno-4-104" name="__codelineno-4-104" href="#__codelineno-4-104"></a><span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="n">work_dir</span><span class="p">):</span>
+<a id="__codelineno-4-105" name="__codelineno-4-105" href="#__codelineno-4-105"></a><span class="w">    </span><span class="sd">"""Convert the patched files to Cantera YAML; permissive keeps the first of repeated transport entries."""</span>
+<a id="__codelineno-4-106" name="__codelineno-4-106" href="#__codelineno-4-106"></a>    <span class="n">patched</span> <span class="o">=</span> <span class="n">patch</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span>
+<a id="__codelineno-4-107" name="__codelineno-4-107" href="#__codelineno-4-107"></a>    <span class="k">return</span> <span class="n">pt</span><span class="o">.</span><span class="n">import_chemkin</span><span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"mech"</span><span class="p">],</span> <span class="n">thermo</span><span class="o">=</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"thermo"</span><span class="p">],</span>
+<a id="__codelineno-4-108" name="__codelineno-4-108" href="#__codelineno-4-108"></a>                             <span class="n">transport</span><span class="o">=</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"transport"</span><span class="p">],</span> <span class="n">name</span><span class="o">=</span><span class="s2">"usc_mech_ii"</span><span class="p">,</span>
+<a id="__codelineno-4-109" name="__codelineno-4-109" href="#__codelineno-4-109"></a>                             <span class="n">directory</span><span class="o">=</span><span class="n">work_dir</span><span class="p">,</span> <span class="n">permissive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-110" name="__codelineno-4-110" href="#__codelineno-4-110"></a>
+<a id="__codelineno-4-111" name="__codelineno-4-111" href="#__codelineno-4-111"></a>
+<a id="__codelineno-4-112" name="__codelineno-4-112" href="#__codelineno-4-112"></a><span class="k">def</span><span class="w"> </span><span class="nf">flame</span><span class="p">(</span><span class="n">gas</span><span class="p">):</span>
+<a id="__codelineno-4-113" name="__codelineno-4-113" href="#__codelineno-4-113"></a><span class="w">    </span><span class="sd">"""Burner-stabilized flame of Bastin et al. with profile II imposed and the energy equation off."""</span>
+<a id="__codelineno-4-114" name="__codelineno-4-114" href="#__codelineno-4-114"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">TPX</span> <span class="o">=</span> <span class="n">T_UNBURNT</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">FRESH</span>
+<a id="__codelineno-4-115" name="__codelineno-4-115" href="#__codelineno-4-115"></a>    <span class="n">f</span> <span class="o">=</span> <span class="n">ct</span><span class="o">.</span><span class="n">BurnerFlame</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">WIDTH</span><span class="p">)</span>
+<a id="__codelineno-4-116" name="__codelineno-4-116" href="#__codelineno-4-116"></a>    <span class="n">f</span><span class="o">.</span><span class="n">burner</span><span class="o">.</span><span class="n">mdot</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">density</span> <span class="o">*</span> <span class="n">U_UNBURNT</span>
+<a id="__codelineno-4-117" name="__codelineno-4-117" href="#__codelineno-4-117"></a>    <span class="n">z</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">PROFILE_II</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<a id="__codelineno-4-118" name="__codelineno-4-118" href="#__codelineno-4-118"></a>    <span class="c1"># Below the first measured point the profile holds its first value</span>
+<a id="__codelineno-4-119" name="__codelineno-4-119" href="#__codelineno-4-119"></a>    <span class="n">pos</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z</span> <span class="o">/</span> <span class="mf">100.0</span> <span class="o">/</span> <span class="n">WIDTH</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">T</span><span class="p">]</span>
+<a id="__codelineno-4-120" name="__codelineno-4-120" href="#__codelineno-4-120"></a>    <span class="n">f</span><span class="o">.</span><span class="n">set_initial_guess</span><span class="p">()</span>
+<a id="__codelineno-4-121" name="__codelineno-4-121" href="#__codelineno-4-121"></a>    <span class="n">f</span><span class="o">.</span><span class="n">energy_enabled</span> <span class="o">=</span> <span class="kc">False</span>
+<a id="__codelineno-4-122" name="__codelineno-4-122" href="#__codelineno-4-122"></a>    <span class="n">f</span><span class="o">.</span><span class="n">flame</span><span class="o">.</span><span class="n">set_profile</span><span class="p">(</span><span class="s2">"T"</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
+<a id="__codelineno-4-123" name="__codelineno-4-123" href="#__codelineno-4-123"></a>    <span class="n">f</span><span class="o">.</span><span class="n">flame</span><span class="o">.</span><span class="n">set_fixed_temp_profile</span><span class="p">(</span><span class="n">pos</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span>
+<a id="__codelineno-4-124" name="__codelineno-4-124" href="#__codelineno-4-124"></a>    <span class="n">f</span><span class="o">.</span><span class="n">transport_model</span> <span class="o">=</span> <span class="s2">"mixture-averaged"</span>
+<a id="__codelineno-4-125" name="__codelineno-4-125" href="#__codelineno-4-125"></a>    <span class="n">f</span><span class="o">.</span><span class="n">set_refine_criteria</span><span class="p">(</span><span class="n">ratio</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">slope</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">curve</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<a id="__codelineno-4-126" name="__codelineno-4-126" href="#__codelineno-4-126"></a>    <span class="n">f</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">loglevel</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">refine_grid</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-127" name="__codelineno-4-127" href="#__codelineno-4-127"></a>    <span class="k">return</span> <span class="n">f</span>
+<a id="__codelineno-4-128" name="__codelineno-4-128" href="#__codelineno-4-128"></a>
+<a id="__codelineno-4-129" name="__codelineno-4-129" href="#__codelineno-4-129"></a>
+<a id="__codelineno-4-130" name="__codelineno-4-130" href="#__codelineno-4-130"></a><span class="k">def</span><span class="w"> </span><span class="nf">grid_states</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">):</span>
+<a id="__codelineno-4-131" name="__codelineno-4-131" href="#__codelineno-4-131"></a><span class="w">    </span><span class="sd">"""The gas state at each grid point, and the grid spacing each state stands for."""</span>
+<a id="__codelineno-4-132" name="__codelineno-4-132" href="#__codelineno-4-132"></a>    <span class="n">states</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-4-133" name="__codelineno-4-133" href="#__codelineno-4-133"></a>    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">grid</span><span class="p">)):</span>
+<a id="__codelineno-4-134" name="__codelineno-4-134" href="#__codelineno-4-134"></a>        <span class="n">gas</span><span class="o">.</span><span class="n">TPY</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">f</span><span class="o">.</span><span class="n">P</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">Y</span><span class="p">[:,</span> <span class="n">j</span><span class="p">]</span>
+<a id="__codelineno-4-135" name="__codelineno-4-135" href="#__codelineno-4-135"></a>        <span class="n">states</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">gas</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+<a id="__codelineno-4-136" name="__codelineno-4-136" href="#__codelineno-4-136"></a>    <span class="k">return</span> <span class="n">states</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">grid</span><span class="p">)</span>
+<a id="__codelineno-4-137" name="__codelineno-4-137" href="#__codelineno-4-137"></a>
+<a id="__codelineno-4-138" name="__codelineno-4-138" href="#__codelineno-4-138"></a>
+<a id="__codelineno-4-139" name="__codelineno-4-139" href="#__codelineno-4-139"></a><span class="k">def</span><span class="w"> </span><span class="nf">ring_formation</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">):</span>
+<a id="__codelineno-4-140" name="__codelineno-4-140" href="#__codelineno-4-140"></a><span class="w">    </span><span class="sd">"""{equation: first-ring formation [kmol/m^2/s]} over the flame, for each reaction that joins species</span>
+<a id="__codelineno-4-141" name="__codelineno-4-141" href="#__codelineno-4-141"></a><span class="sd">    of five or fewer carbon atoms into C6H6 or C6H5; negative when the reaction runs toward the smaller species."""</span>
+<a id="__codelineno-4-142" name="__codelineno-4-142" href="#__codelineno-4-142"></a>    <span class="n">rings</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"C6H6"</span><span class="p">,</span> <span class="s2">"C6H5"</span><span class="p">}</span>
+<a id="__codelineno-4-143" name="__codelineno-4-143" href="#__codelineno-4-143"></a>    <span class="n">small</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">side</span><span class="p">:</span> <span class="nb">all</span><span class="p">(</span><span class="n">gas</span><span class="o">.</span><span class="n">n_atoms</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">6</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">side</span><span class="p">)</span>
+<a id="__codelineno-4-144" name="__codelineno-4-144" href="#__codelineno-4-144"></a>    <span class="n">picks</span> <span class="o">=</span> <span class="p">{}</span>
+<a id="__codelineno-4-145" name="__codelineno-4-145" href="#__codelineno-4-145"></a>    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">gas</span><span class="o">.</span><span class="n">reactions</span><span class="p">()):</span>
+<a id="__codelineno-4-146" name="__codelineno-4-146" href="#__codelineno-4-146"></a>        <span class="k">if</span> <span class="n">rings</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">products</span><span class="p">)</span> <span class="ow">and</span> <span class="n">small</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">reactants</span><span class="p">):</span>
+<a id="__codelineno-4-147" name="__codelineno-4-147" href="#__codelineno-4-147"></a>            <span class="n">picks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="mf">1.0</span>
+<a id="__codelineno-4-148" name="__codelineno-4-148" href="#__codelineno-4-148"></a>        <span class="k">elif</span> <span class="n">rings</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">reactants</span><span class="p">)</span> <span class="ow">and</span> <span class="n">small</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">products</span><span class="p">):</span>
+<a id="__codelineno-4-149" name="__codelineno-4-149" href="#__codelineno-4-149"></a>            <span class="n">picks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+<a id="__codelineno-4-150" name="__codelineno-4-150" href="#__codelineno-4-150"></a>    <span class="n">total</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">picks</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-4-151" name="__codelineno-4-151" href="#__codelineno-4-151"></a>    <span class="k">for</span> <span class="n">state</span><span class="p">,</span> <span class="n">dz</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">grid_states</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">)):</span>
+<a id="__codelineno-4-152" name="__codelineno-4-152" href="#__codelineno-4-152"></a>        <span class="n">gas</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">state</span>
+<a id="__codelineno-4-153" name="__codelineno-4-153" href="#__codelineno-4-153"></a>        <span class="n">q</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">net_rates_of_progress</span>
+<a id="__codelineno-4-154" name="__codelineno-4-154" href="#__codelineno-4-154"></a>        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">sign</span> <span class="ow">in</span> <span class="n">picks</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-4-155" name="__codelineno-4-155" href="#__codelineno-4-155"></a>            <span class="n">total</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">q</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="n">dz</span>
+<a id="__codelineno-4-156" name="__codelineno-4-156" href="#__codelineno-4-156"></a>    <span class="k">return</span> <span class="p">{</span><span class="n">gas</span><span class="o">.</span><span class="n">reaction</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">.</span><span class="n">equation</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">total</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="o">-</span><span class="nb">abs</span><span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="mi">1</span><span class="p">]))}</span>
+<a id="__codelineno-4-157" name="__codelineno-4-157" href="#__codelineno-4-157"></a>
+<a id="__codelineno-4-158" name="__codelineno-4-158" href="#__codelineno-4-158"></a>
+<a id="__codelineno-4-159" name="__codelineno-4-159" href="#__codelineno-4-159"></a><span class="k">def</span><span class="w"> </span><span class="nf">carbon_routes</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">):</span>
+<a id="__codelineno-4-160" name="__codelineno-4-160" href="#__codelineno-4-160"></a><span class="w">    </span><span class="sd">"""Carbon flux integrated over the flame, in percent of the carbon entering, restricted to the strongest</span>
+<a id="__codelineno-4-161" name="__codelineno-4-161" href="#__codelineno-4-161"></a><span class="sd">    routes from C2H2 to ROUTE_TARGETS; and those routes."""</span>
+<a id="__codelineno-4-162" name="__codelineno-4-162" href="#__codelineno-4-162"></a>    <span class="n">states</span><span class="p">,</span> <span class="n">spans</span> <span class="o">=</span> <span class="n">grid_states</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+<a id="__codelineno-4-163" name="__codelineno-4-163" href="#__codelineno-4-163"></a>    <span class="n">graph</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">integrated_flux_graph</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">states</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">,</span> <span class="n">spans</span><span class="p">)</span>
+<a id="__codelineno-4-164" name="__codelineno-4-164" href="#__codelineno-4-164"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">TPX</span> <span class="o">=</span> <span class="n">T_UNBURNT</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">FRESH</span>
+<a id="__codelineno-4-165" name="__codelineno-4-165" href="#__codelineno-4-165"></a>    <span class="n">carbon_in</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">burner</span><span class="o">.</span><span class="n">mdot</span> <span class="o">*</span> <span class="n">gas</span><span class="o">.</span><span class="n">elemental_mass_fraction</span><span class="p">(</span><span class="s2">"C"</span><span class="p">)</span> <span class="o">/</span> <span class="n">gas</span><span class="o">.</span><span class="n">atomic_weight</span><span class="p">(</span><span class="s2">"C"</span><span class="p">)</span>
+<a id="__codelineno-4-166" name="__codelineno-4-166" href="#__codelineno-4-166"></a>    <span class="n">share</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">branching</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+<a id="__codelineno-4-167" name="__codelineno-4-167" href="#__codelineno-4-167"></a>    <span class="n">routes</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="p">:</span> <span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">strongest_path</span><span class="p">(</span><span class="n">share</span><span class="p">,</span> <span class="s2">"C2H2"</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ROUTE_TARGETS</span><span class="p">}</span>
+<a id="__codelineno-4-168" name="__codelineno-4-168" href="#__codelineno-4-168"></a>    <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">s</span> <span class="k">for</span> <span class="n">route</span> <span class="ow">in</span> <span class="n">routes</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">route</span><span class="p">))</span>
+<a id="__codelineno-4-169" name="__codelineno-4-169" href="#__codelineno-4-169"></a>    <span class="n">sub</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">subgraph</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+<a id="__codelineno-4-170" name="__codelineno-4-170" href="#__codelineno-4-170"></a>    <span class="k">return</span> <span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">Graph</span><span class="p">(</span><span class="n">sub</span><span class="o">.</span><span class="n">names</span><span class="p">,</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">sub</span><span class="o">.</span><span class="n">weights</span> <span class="o">/</span> <span class="n">carbon_in</span><span class="p">),</span> <span class="n">routes</span>
+<a id="__codelineno-4-171" name="__codelineno-4-171" href="#__codelineno-4-171"></a>
+<a id="__codelineno-4-172" name="__codelineno-4-172" href="#__codelineno-4-172"></a>
+<a id="__codelineno-4-173" name="__codelineno-4-173" href="#__codelineno-4-173"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+<a id="__codelineno-4-174" name="__codelineno-4-174" href="#__codelineno-4-174"></a>    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<a id="__codelineno-4-175" name="__codelineno-4-175" href="#__codelineno-4-175"></a>
+<a id="__codelineno-4-176" name="__codelineno-4-176" href="#__codelineno-4-176"></a>    <span class="n">z</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">f</span><span class="o">.</span><span class="n">grid</span>
+<a id="__codelineno-4-177" name="__codelineno-4-177" href="#__codelineno-4-177"></a>    <span class="n">X</span> <span class="o">=</span> <span class="k">lambda</span> <span class="o">*</span><span class="n">names</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">X</span><span class="p">[</span><span class="n">gas</span><span class="o">.</span><span class="n">species_index</span><span class="p">(</span><span class="n">s</span><span class="p">)]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">names</span><span class="p">)</span>
+<a id="__codelineno-4-178" name="__codelineno-4-178" href="#__codelineno-4-178"></a>    <span class="n">panels</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-4-179" name="__codelineno-4-179" href="#__codelineno-4-179"></a>        <span class="p">(</span><span class="s2">"Temperature [K]"</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">PROFILE_II</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span>
+<a id="__codelineno-4-180" name="__codelineno-4-180" href="#__codelineno-4-180"></a>        <span class="p">(</span><span class="s2">"C6H6 mole fraction x 1e4"</span><span class="p">,</span> <span class="n">X</span><span class="p">(</span><span class="s2">"C6H6"</span><span class="p">),</span> <span class="n">FIGURE_6_C6H6</span><span class="p">,</span> <span class="mf">1e4</span><span class="p">),</span>
+<a id="__codelineno-4-181" name="__codelineno-4-181" href="#__codelineno-4-181"></a>        <span class="p">(</span><span class="s2">"C4H3 mole fraction x 1e4 (n + i)"</span><span class="p">,</span> <span class="n">X</span><span class="p">(</span><span class="s2">"nC4H3"</span><span class="p">,</span> <span class="s2">"iC4H3"</span><span class="p">),</span> <span class="n">FIGURE_5_C4H3</span><span class="p">,</span> <span class="mf">1e4</span><span class="p">),</span>
+<a id="__codelineno-4-182" name="__codelineno-4-182" href="#__codelineno-4-182"></a>        <span class="p">(</span><span class="s2">"C4H5 mole fraction x 1e5 (n + i)"</span><span class="p">,</span> <span class="n">X</span><span class="p">(</span><span class="s2">"nC4H5"</span><span class="p">,</span> <span class="s2">"iC4H5"</span><span class="p">),</span> <span class="n">FIGURE_5_C4H5</span><span class="p">,</span> <span class="mf">1e5</span><span class="p">),</span>
+<a id="__codelineno-4-183" name="__codelineno-4-183" href="#__codelineno-4-183"></a>    <span class="p">]</span>
+<a id="__codelineno-4-184" name="__codelineno-4-184" href="#__codelineno-4-184"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-4-185" name="__codelineno-4-185" href="#__codelineno-4-185"></a>    <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="o">.</span><span class="n">flat</span><span class="p">,</span> <span class="n">panels</span><span class="p">):</span>
+<a id="__codelineno-4-186" name="__codelineno-4-186" href="#__codelineno-4-186"></a>        <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<a id="__codelineno-4-187" name="__codelineno-4-187" href="#__codelineno-4-187"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">model</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.8</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"USC Mech II"</span><span class="p">)</span>
+<a id="__codelineno-4-188" name="__codelineno-4-188" href="#__codelineno-4-188"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">scale</span> <span class="o">*</span> <span class="n">data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">"0.25"</span><span class="p">,</span>
+<a id="__codelineno-4-189" name="__codelineno-4-189" href="#__codelineno-4-189"></a>                <span class="n">label</span><span class="o">=</span><span class="s2">"Bastin et al."</span><span class="p">)</span>
+<a id="__codelineno-4-190" name="__codelineno-4-190" href="#__codelineno-4-190"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">ylabel</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<a id="__codelineno-4-191" name="__codelineno-4-191" href="#__codelineno-4-191"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"0.9"</span><span class="p">)</span>
+<a id="__codelineno-4-192" name="__codelineno-4-192" href="#__codelineno-4-192"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"lower right"</span><span class="p">)</span>
+<a id="__codelineno-4-193" name="__codelineno-4-193" href="#__codelineno-4-193"></a>    <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+<a id="__codelineno-4-194" name="__codelineno-4-194" href="#__codelineno-4-194"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Distance from the burner [cm]"</span><span class="p">)</span>
+<a id="__codelineno-4-195" name="__codelineno-4-195" href="#__codelineno-4-195"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">suptitle</span><span class="p">(</span><span class="s2">"C2H2/O2/Ar, equivalence ratio 2.5, 2.6 kPa"</span><span class="p">)</span>
+<a id="__codelineno-4-196" name="__codelineno-4-196" href="#__codelineno-4-196"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<a id="__codelineno-4-197" name="__codelineno-4-197" href="#__codelineno-4-197"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<a id="__codelineno-4-198" name="__codelineno-4-198" href="#__codelineno-4-198"></a>
+<a id="__codelineno-4-199" name="__codelineno-4-199" href="#__codelineno-4-199"></a>
+<a id="__codelineno-4-200" name="__codelineno-4-200" href="#__codelineno-4-200"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">work_dir</span><span class="o">=</span><span class="s2">"usc_mech_ii"</span><span class="p">,</span> <span class="n">plot_file</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dot_file</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-4-201" name="__codelineno-4-201" href="#__codelineno-4-201"></a>    <span class="n">path</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">download</span><span class="p">(</span><span class="n">work_dir</span><span class="p">))</span>
+<a id="__codelineno-4-202" name="__codelineno-4-202" href="#__codelineno-4-202"></a>    <span class="n">pt</span><span class="o">.</span><span class="n">suppress_thermo_warnings</span><span class="p">()</span>
+<a id="__codelineno-4-203" name="__codelineno-4-203" href="#__codelineno-4-203"></a>    <span class="n">gas</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+<a id="__codelineno-4-204" name="__codelineno-4-204" href="#__codelineno-4-204"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"USC Mech II: </span><span class="si">{</span><span class="n">gas</span><span class="o">.</span><span class="n">n_species</span><span class="si">}</span><span class="s2"> species, </span><span class="si">{</span><span class="n">gas</span><span class="o">.</span><span class="n">n_reactions</span><span class="si">}</span><span class="s2"> reactions"</span><span class="p">)</span>
+<a id="__codelineno-4-205" name="__codelineno-4-205" href="#__codelineno-4-205"></a>
+<a id="__codelineno-4-206" name="__codelineno-4-206" href="#__codelineno-4-206"></a>    <span class="n">f</span> <span class="o">=</span> <span class="n">flame</span><span class="p">(</span><span class="n">gas</span><span class="p">)</span>
+<a id="__codelineno-4-207" name="__codelineno-4-207" href="#__codelineno-4-207"></a>    <span class="n">k</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">species_index</span><span class="p">(</span><span class="s2">"C6H6"</span><span class="p">)</span>
+<a id="__codelineno-4-208" name="__codelineno-4-208" href="#__codelineno-4-208"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Flame: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">grid</span><span class="p">)</span><span class="si">}</span><span class="s2"> grid points; C6H6 </span><span class="si">{</span><span class="n">f</span><span class="o">.</span><span class="n">X</span><span class="p">[</span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">f</span><span class="o">.</span><span class="n">grid</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> cm"</span><span class="p">)</span>
+<a id="__codelineno-4-209" name="__codelineno-4-209" href="#__codelineno-4-209"></a>
+<a id="__codelineno-4-210" name="__codelineno-4-210" href="#__codelineno-4-210"></a>    <span class="n">rings</span> <span class="o">=</span> <span class="n">ring_formation</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+<a id="__codelineno-4-211" name="__codelineno-4-211" href="#__codelineno-4-211"></a>    <span class="n">formed</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">rings</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-4-212" name="__codelineno-4-212" href="#__codelineno-4-212"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"First-ring formation, percent of the total formed:"</span><span class="p">)</span>
+<a id="__codelineno-4-213" name="__codelineno-4-213" href="#__codelineno-4-213"></a>    <span class="k">for</span> <span class="n">eq</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">rings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-4-214" name="__codelineno-4-214" href="#__codelineno-4-214"></a>        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="n">formed</span><span class="p">:</span>
+<a id="__codelineno-4-215" name="__codelineno-4-215" href="#__codelineno-4-215"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">eq</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">formed</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-4-216" name="__codelineno-4-216" href="#__codelineno-4-216"></a>
+<a id="__codelineno-4-217" name="__codelineno-4-217" href="#__codelineno-4-217"></a>    <span class="n">graph</span><span class="p">,</span> <span class="n">routes</span> <span class="o">=</span> <span class="n">carbon_routes</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+<a id="__codelineno-4-218" name="__codelineno-4-218" href="#__codelineno-4-218"></a>    <span class="k">for</span> <span class="n">target</span><span class="p">,</span> <span class="n">route</span> <span class="ow">in</span> <span class="n">routes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-4-219" name="__codelineno-4-219" href="#__codelineno-4-219"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Strongest route to </span><span class="si">{</span><span class="n">target</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="s1">' -&gt; '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">route</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-4-220" name="__codelineno-4-220" href="#__codelineno-4-220"></a>    <span class="k">if</span> <span class="n">dot_file</span><span class="p">:</span>
+<a id="__codelineno-4-221" name="__codelineno-4-221" href="#__codelineno-4-221"></a>        <span class="n">Path</span><span class="p">(</span><span class="n">dot_file</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">graph</span><span class="o">.</span><span class="n">to_dot</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">digits</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">max_width</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-4-222" name="__codelineno-4-222" href="#__codelineno-4-222"></a>    <span class="k">if</span> <span class="n">plot_file</span><span class="p">:</span>
+<a id="__codelineno-4-223" name="__codelineno-4-223" href="#__codelineno-4-223"></a>        <span class="n">plot</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">plot_file</span><span class="p">)</span>
+<a id="__codelineno-4-224" name="__codelineno-4-224" href="#__codelineno-4-224"></a>    <span class="k">return</span> <span class="n">f</span><span class="p">,</span> <span class="n">rings</span><span class="p">,</span> <span class="n">graph</span><span class="p">,</span> <span class="n">routes</span>
+<a id="__codelineno-4-225" name="__codelineno-4-225" href="#__codelineno-4-225"></a>
+<a id="__codelineno-4-226" name="__codelineno-4-226" href="#__codelineno-4-226"></a>
+<a id="__codelineno-4-227" name="__codelineno-4-227" href="#__codelineno-4-227"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<a id="__codelineno-4-228" name="__codelineno-4-228" href="#__codelineno-4-228"></a>    <span class="n">main</span><span class="p">(</span><span class="n">plot_file</span><span class="o">=</span><span class="s2">"aromatic_ring_formation.png"</span><span class="p">,</span> <span class="n">dot_file</span><span class="o">=</span><span class="s2">"aromatic-ring-routes.dot"</span><span class="p">)</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.sections","navigation.top","navigation.indexes","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/graphviz.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,2214 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A toolbox for using and extending Cantera in Python.">
+      
+      
+      
+      
+      
+      
+        <link rel="prev" href="../hydrogen-ignition-delay/">
+      
+      
+        <link rel="next" href="../rapid-compression-machine/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/flame.svg">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Skeletal Mechanism by Directed Relation Graph - Pantera</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Pantera" class="md-header__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pantera
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Skeletal Mechanism by Directed Relation Graph
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Pantera" class="md-nav__button md-logo" aria-label="Pantera" data-md-component="logo">
+      
+  <img src="../../assets/flame-logo.svg" alt="Pantera">
+
+    </a>
+    Pantera
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://git.charlesreid1.com/charlesreid1/pantera" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    charlesreid1/pantera
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorials
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stirred-reactor-blowout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stirred Reactor Blowout Curve
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adiabatic-flame-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adiabatic Flame Temperature
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hydrogen-ignition-delay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hydrogen Ignition Delay
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skeletal Mechanism by Directed Relation Graph
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Skeletal Mechanism by Directed Relation Graph
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-and-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Paper and figures
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pantera-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pantera model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#directed-relation-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Directed relation graph
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mechanism-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mechanism files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patching-the-published-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Patching the published files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#converting-with-import_chemkin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Converting with <code>import_chemkin</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sampling-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sampling states
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relation-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Relation graph
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#skeletal-mechanism" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Skeletal mechanism
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rapid-compression-machine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rapid Compression Machine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hcci-engine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HCCI Engine
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../oxidative-coupling-of-methane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Oxidative Coupling of Methane
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platinum-catalytic-combustion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Catalytic Ignition on Platinum
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../drgep-iso-octane/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanism Reduction with Error Propagation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../iso-octane-low-temperature/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Low- and High-Temperature Iso-Octane Oxidation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aromatic-ring-formation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Routes to the First Aromatic Ring
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../steam-reforming-mechanism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methane Steam Reforming Kinetics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../api/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/gases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reactors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/reactor-networks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reactor Networks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/mechanisms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mechanisms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/graphs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Graphs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rates/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rates
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cantera-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cantera Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/exceptions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exceptions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#prerequisites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Prerequisites
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paper-and-figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Paper and figures
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pantera-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pantera model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#directed-relation-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Directed relation graph
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mechanism-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mechanism files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#patching-the-published-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Patching the published files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#converting-with-import_chemkin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Converting with <code>import_chemkin</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sampling-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sampling states
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relation-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Relation graph
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#skeletal-mechanism" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Skeletal mechanism
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Limits
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full script
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+
+<h1 id="skeletal-mechanism-by-directed-relation-graph">Skeletal Mechanism by Directed Relation Graph<a class="headerlink" href="#skeletal-mechanism-by-directed-relation-graph" title="Permanent link">&para;</a></h1>
+<p>This tutorial reduces a 70-species ethylene mechanism to a skeletal mechanism with the directed relation graph method of Lu and Law (2005), and compares the ignition delays of the two mechanisms. Before any reduction can start, the published mechanism files have to be patched: as downloaded, Cantera cannot read them, and one species' thermodynamic data carries a sign error that converts without complaint.</p>
+<h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Python 3.9 or newer.</li>
+<li>Cantera 3.0 or newer.</li>
+<li>Pantera; see <a href="../../installation/">Installation</a>.</li>
+<li>Matplotlib, for the plot at the end: <code>pip install matplotlib</code>.</li>
+<li>Network access, to download the mechanism files the first time the script runs.</li>
+</ul>
+<h2 id="paper-and-figures">Paper and figures<a class="headerlink" href="#paper-and-figures" title="Permanent link">&para;</a></h2>
+<p>T. Lu and C. K. Law, "<a href="https://doi.org/10.1016/j.proci.2004.08.145">A directed relation graph method for mechanism reduction</a>," Proceedings of the Combustion Institute 30:1333-1341, 2005.</p>
+<p>The paper reduces the ethylene-air mechanism of Z. Qin, V. V. Lissianski, H. Yang, W. C. Gardiner, S. G. Davis, and H. Wang, "<a href="https://web.archive.org/web/20240421071413/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/c3_opt.pdf">Combustion chemistry of propane: a case study of detailed reaction mechanism optimization</a>," Proceedings of the Combustion Institute 28:1663-1669, 2000: 70 species and 463 reactions. Two figures of the paper are rebuilt here:</p>
+<ul>
+<li><strong>The paper's Figure 2:</strong> the number of species in the skeletal mechanism against the threshold <span class="arithmatex">\(\varepsilon\)</span>, from 0.01 to 1. The paper picks <span class="arithmatex">\(\varepsilon = 0.16\)</span>, which gives 33 species and 205 reactions.</li>
+<li><strong>The paper's Figure 6:</strong> ignition time against initial temperature, 1000 to 1800 K, at constant pressure and enthalpy, for 0.1, 1, and 30 atm and equivalence ratios 0.6, 1.0, and 1.5, with the detailed and skeletal mechanisms.</li>
+</ul>
+<p>The paper samples its reduction states from perfectly stirred reactors and from autoignition, at 0.1 to 30 atm, equivalence ratios 0.7 to 1.3, and initial temperatures 1000 to 1800 K for autoignition.</p>
+<h2 id="pantera-model">Pantera model<a class="headerlink" href="#pantera-model" title="Permanent link">&para;</a></h2>
+<p>The tutorial has two parts: a pipeline that turns the published Chemkin files into a detailed and a skeletal mechanism, and the ignition reactor that samples states for the reduction and compares the two mechanisms. Cantera converts the files, holds both mechanisms, and integrates the ignition in time with CVODES, the stiff ODE solver from the SUNDIALS library. Pantera wraps the conversion, the cut to the kept species, and the ignition reactor, and its <code>pt.graphs</code> module builds the directed relation graph and runs the graph search. The tutorial script, in Python and NumPy, fixes the published files, samples the states, and calls <code>pt.graphs</code> at each state. The script's numbered steps run in order.</p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph script["tutorial script: Python and NumPy"]
+        direction TB
+        s1["1. download(), patch(): fetch and fix the Qin et al. 2000 Chemkin files"]
+        s2["2. sample_states(): autoignition states at 0.1-30 atm"]
+        s3["3. relation_graphs(): a directed relation graph at each sampled state"]
+        s4["4. skeletal_species(): union of the species reached from C2H4, N2, and Ar"]
+        s5["5. ignition_delay(): detailed and skeletal mechanisms against temperature"]
+        s1 --&gt; s2 --&gt; s3 --&gt; s4 --&gt; s5
+    end
+    subgraph pantera["Pantera"]
+        direction TB
+        imp["import_chemkin(): Chemkin files to Cantera YAML"]
+        auto["AutoignitionReactor, PanteraReactorNet, autoignition_time()"]
+        sub["subset_mechanism(): kept species and every reaction among them"]
+        graphs["pt.graphs: drg_graph() for the paper's r_AB, reachable() for the search"]
+    end
+    subgraph cantera["Cantera"]
+        direction TB
+        ck["ck2yaml converter"]
+        sol["Solution: the 70-species detailed mechanism and the skeletal mechanism"]
+        net["ConstPressureReactor and ReactorNet: CVODES integrates the ignition"]
+    end
+    s1 --&gt; imp
+    s2 --&gt; auto
+    s5 --&gt; auto
+    s4 --&gt; sub
+    s3 --&gt; graphs
+    s4 --&gt; graphs
+    imp --&gt; ck
+    auto --&gt; net
+    sub --&gt; sol
+    ck --&gt; sol
+    graphs -.-&gt; sol</code></pre>
+<p><strong>Figure 1.</strong> Division of labor in the reduction: the tutorial script fixes the files and writes the reduction steps, Pantera supplies the conversion, the cut to the kept species, the ignition reactor, and the graphs, and Cantera supplies the converter, the mechanisms, and the time integration. The dotted arrow marks <code>drg_graph()</code> reading the stoichiometric coefficients and net rates of progress from the detailed mechanism.</p>
+<ul>
+<li><strong>Mechanism pipeline:</strong> <code>pt.import_chemkin()</code> converts the patched files to Cantera YAML, and <code>pt.subset_mechanism()</code> keeps the species the directed relation graph picks, with every reaction among them. The <a href="../../mechanisms/#importing-a-chemkin-mechanism">Mechanisms</a> page covers both functions.</li>
+<li><strong>Reactor:</strong> <a href="../../reactors/#autoignitionreactor"><code>AutoignitionReactor</code></a>, a constant-pressure adiabatic reactor built on Cantera's <code>ConstPressureReactor</code>, with no wall or reservoir.</li>
+<li><strong>Network:</strong> <code>autoignition_time()</code> builds its own <a href="../../reactor-networks/#panterareactornet"><code>PanteraReactorNet</code></a> for each ignition delay. <code>sample_states()</code> builds the network by hand, steps the network through ignition with <code>net.advance()</code> and <code>net.step()</code>, and copies the gas state at each sample point.</li>
+</ul>
+<h2 id="directed-relation-graph">Directed relation graph<a class="headerlink" href="#directed-relation-graph" title="Permanent link">&para;</a></h2>
+<p>Each species is a node. Species <span class="arithmatex">\(A\)</span> depends on species <span class="arithmatex">\(B\)</span> when removing <span class="arithmatex">\(B\)</span> would change the production rate of <span class="arithmatex">\(A\)</span>. The paper measures that dependence by the share of <span class="arithmatex">\(A\)</span>'s production that runs through reactions involving <span class="arithmatex">\(B\)</span>, its Eqs. (4) and (5):</p>
+<div class="arithmatex">\[
+r_{AB} = \frac{\sum_i \left| \nu_{A,i} \, \omega_i \, \delta_{B,i} \right|}{\sum_i \left| \nu_{A,i} \, \omega_i \right|},
+\qquad
+\delta_{B,i} =
+\begin{cases}
+1 &amp; \text{if reaction } i \text{ involves } B \\
+0 &amp; \text{otherwise}
+\end{cases}
+\]</div>
+<p>where <span class="arithmatex">\(\nu_{A,i}\)</span> is the net stoichiometric coefficient of <span class="arithmatex">\(A\)</span> in reaction <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(\omega_i\)</span> is the net rate of reaction <span class="arithmatex">\(i\)</span>. A species that appears only as a third body does not count as involved. The graph has an edge from <span class="arithmatex">\(A\)</span> to <span class="arithmatex">\(B\)</span> when <span class="arithmatex">\(r_{AB} \ge \varepsilon\)</span>. The skeletal mechanism keeps every species reachable along edges from a starting set: here the fuel, C2H4, and the inert species N2 and AR. The paper builds the graph and searches it at each sample point separately, and the skeletal mechanism is the union of the species kept at every point.</p>
+<h2 id="mechanism-files">Mechanism files<a class="headerlink" href="#mechanism-files" title="Permanent link">&para;</a></h2>
+<p>The Wang lab publishes the Qin et al. mechanism at <a href="https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/">https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/</a> as three Chemkin files: the reactions in <code>Mech.txt</code>, the thermodynamic data in <code>thermo.txt</code>, and the transport data in <code>trandat.txt</code>. The script downloads the Wayback Machine snapshots of the three files, listed with their checksums in Patching the published files, once into a working directory:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">ARCHIVE</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="s2">"Mech.txt"</span><span class="p">:</span> <span class="s2">"https://web.archive.org/web/20261220233725id_/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/Mech.txt"</span><span class="p">,</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="s2">"thermo.txt"</span><span class="p">:</span> <span class="s2">"https://web.archive.org/web/20261220233732id_/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/thermo.txt"</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="s2">"trandat.txt"</span><span class="p">:</span> <span class="s2">"https://web.archive.org/web/20261220233821id_/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/trandat.txt"</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="n">work_dir</span><span class="p">):</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="sd">"""Download the three Chemkin files into work_dir/original, once, and check their checksums."""</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">original</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"original"</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">original</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">FILES</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">original</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>            <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="n">ARCHIVE</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">original</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">((</span><span class="n">original</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        <span class="k">assert</span> <span class="n">digest</span> <span class="o">==</span> <span class="n">SHA256</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="p">(</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> differs from the version the patches were written for"</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        <span class="p">)</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>    <span class="k">return</span> <span class="n">original</span>
+</code></pre></div>
+<p>The <code>id_</code> after each timestamp asks the Wayback Machine for the file's original bytes, without its page banner.</p>
+<h2 id="patching-the-published-files">Patching the published files<a class="headerlink" href="#patching-the-published-files" title="Permanent link">&para;</a></h2>
+<p>The patches below were worked out with these versions:</p>
+<ul>
+<li><strong>Cantera:</strong> 3.2.0, whose <code>ck2yaml</code> gives the error messages quoted below.</li>
+<li><strong>Pantera:</strong> 3.5.1.</li>
+<li><strong>Mechanism files:</strong> downloaded from the Wang lab page on 2026-12-20 and archived the same day. The server dates all three files 2013-10-23 (<code>Last-Modified</code> header). Wayback Machine snapshots of the same day hold byte-identical copies, with these SHA-256 checksums:<ul>
+<li><a href="https://web.archive.org/web/20261220233725/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/Mech.txt"><code>Mech.txt</code></a>: <code>cf77e5338094c4b2288d16e75f8f4bac322bad698b108a4a0a229fe9a208cbb0</code></li>
+<li><a href="https://web.archive.org/web/20261220233732/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/thermo.txt"><code>thermo.txt</code></a>: <code>216e730a98dc1804ffcff1d2335464946e9c78507a1a5d7c40f1cd73938bfacb</code></li>
+<li><a href="https://web.archive.org/web/20261220233821/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/trandat.txt"><code>trandat.txt</code></a>: <code>753370e761ddb566d48613652473b80aac15500e9a25da89798ab96815b28322</code></li>
+</ul>
+</li>
+</ul>
+<p>The script checks each download against the checksums above and stops before any patch runs if a file differs.</p>
+<p>Cantera's Chemkin converter, <code>ck2yaml</code>, cannot convert the files as published. Each fix below uncovers the next problem:</p>
+<ol>
+<li><strong>Byte-order mark:</strong> <code>thermo.txt</code> starts with a UTF-8 byte-order mark, three invisible bytes in front of the <code>THERMO</code> keyword. <code>ck2yaml</code> does not see the keyword, reads no thermodynamic data at all, and reports <code>No thermo data found for species 'H2'</code>, and the same for every one of the 70 species.</li>
+<li><strong>End marker:</strong> the thermodynamic data ends with <code>ENDOFDATA</code>, which <code>ck2yaml</code> does not recognize as the end of the section: <code>Unparsable lines while reading thermo data in thermo.txt ... ENDOFDATA</code>.</li>
+<li><strong>Repeated transport entries:</strong> <code>trandat.txt</code> lists C4H6 three times, with Lennard-Jones diameters of 5.180 and 5.176 Å, and C4H, C4H2, and C4H2OH twice each: <code>Duplicate transport data for species 'C4H6'</code>. The script keeps the first entry for each species.</li>
+<li><strong>Sign error:</strong> with the first three fixes the files convert, and Cantera's validation then warns that CH2CHO's heat capacity jumps from <span class="arithmatex">\(c_p/R = 26.1\)</span> to 11.7 at the 1000 K midpoint of its two polynomials. The fourth coefficient of the low-temperature polynomial reads <code>0.71585831E-08</code>; GRI 3.0's CH2CHO entry has the same digits as <code>-7.15858310E-09</code>. A copy of the same entry under the name C2H3O, a species the mechanism does not use, has the same typo. This error is the dangerous one: without validation, the mechanism converts and runs with wrong CH2CHO thermochemistry.</li>
+</ol>
+<p>The script patches copies of the files and leaves the downloads untouched. Each patch checks that the text it replaces appears in the published file the expected number of times, so the script fails loudly if the files on the server change:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">replace</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">old</span><span class="p">,</span> <span class="n">new</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""Replace old with new, and fail loudly if the published file has changed."""</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="k">assert</span> <span class="n">text</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">old</span><span class="p">)</span> <span class="o">==</span> <span class="n">count</span><span class="p">,</span> <span class="p">(</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>        <span class="sa">f</span><span class="s2">"expected </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">old</span><span class="si">!r}</span><span class="s2"> in the published file"</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="p">)</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="k">return</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="n">new</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="n">thermo</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">thermo</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\xef\xbb\xbf</span><span class="s2">THERMO"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"THERMO"</span><span class="p">)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="c1"># The section ends with ENDOFDATA, which Cantera's ck2yaml does not recognize</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="n">thermo</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">thermo</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"ENDOFDATA"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"END"</span><span class="p">)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># CH2CHO's fourth low-temperature coefficient lost its minus sign (GRI 3.0 has</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="c1"># -7.15858310E-09); the unused copy of the entry under the name C2H3O has the same typo</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">thermo</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    <span class="n">thermo</span><span class="p">,</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>    <span class="sa">b</span><span class="s2">" 0.71585831E-08 0.28673851E-11"</span><span class="p">,</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>    <span class="sa">b</span><span class="s2">"-0.71585831E-08 0.28673851E-11"</span><span class="p">,</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>    <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="p">)</span>
+</code></pre></div>
+<h2 id="converting-with-import_chemkin">Converting with <code>import_chemkin</code><a class="headerlink" href="#converting-with-import_chemkin" title="Permanent link">&para;</a></h2>
+<p><code>pt.import_chemkin()</code> runs <code>ck2yaml</code> on the patched files and writes the YAML mechanism, here into the working directory. The patched files convert to 70 species and 463 reactions, the counts the paper gives, and pass Cantera's validation with no warnings:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="n">work_dir</span><span class="p">):</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="sd">"""Convert to Cantera YAML, without transport data, marking third-body duplicates."""</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">work_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">path</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">import_chemkin</span><span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"mech"</span><span class="p">],</span> <span class="n">thermo</span><span class="o">=</span><span class="n">work_dir</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"thermo"</span><span class="p">],</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>                             <span class="n">name</span><span class="o">=</span><span class="s2">"llnl_ic8_v2"</span><span class="p">,</span> <span class="n">directory</span><span class="o">=</span><span class="n">work_dir</span><span class="p">,</span> <span class="n">permissive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">text</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="k">assert</span> <span class="n">text</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"  kinetics: gas</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"  kinetics: gas</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>                                 <span class="s2">"  kinetics: gas</span><span class="se">\n</span><span class="s2">  explicit-third-body-duplicates: mark-duplicate</span><span class="se">\n</span><span class="s2">"</span><span class="p">))</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">return</span> <span class="n">path</span>
+</code></pre></div>
+<h2 id="sampling-states">Sampling states<a class="headerlink" href="#sampling-states" title="Permanent link">&para;</a></h2>
+<p>The reduction needs reactor states that cover the chemistry the skeletal mechanism must reproduce. The script runs ethylene-air autoignition at the paper's reduction conditions, 0.1, 1, and 30 atm, equivalence ratios 0.7, 1.0, and 1.3, and 1000 to 1800 K in steps of 200 K, and saves 40 states from each run. Twenty states are spaced logarithmically in time through the induction period, where the radical pool builds and the ignition delay is decided. Twenty more are spaced evenly in temperature through ignition, up to 90% of the temperature rise:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tau</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    <span class="n">net</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">states</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">reactor</span><span class="o">.</span><span class="n">phase</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+</code></pre></div>
+<p>That gives 1800 states. Sampling only by temperature would skip the induction period, where the ignition delay is set.</p>
+<h2 id="relation-graph">Relation graph<a class="headerlink" href="#relation-graph" title="Permanent link">&para;</a></h2>
+<p><code>pt.graphs.drg_graph()</code> evaluates Eq. (4) for every pair of species at the gas's current state, with a few array operations on Cantera's stoichiometric coefficients and net rates of progress, and returns a <code>pt.graphs.Graph</code> whose edge weights are the <span class="arithmatex">\(r_{AB}\)</span>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">drg_graph</span><span class="p">(</span><span class="n">gas</span><span class="p">):</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="sd">"""Directed Relation Graph (DRG) coefficients r[A, B] at the current state (Lu and Law 2005, Eq. 4)."""</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">nu</span> <span class="o">=</span> <span class="n">gas</span><span class="o">.</span><span class="n">product_stoich_coeffs</span> <span class="o">-</span> <span class="n">gas</span><span class="o">.</span><span class="n">reactant_stoich_coeffs</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="c1"># involved[B, i] is True when reaction i has B as a reactant or product</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">involved</span> <span class="o">=</span> <span class="p">(</span><span class="n">gas</span><span class="o">.</span><span class="n">product_stoich_coeffs</span> <span class="o">+</span> <span class="n">gas</span><span class="o">.</span><span class="n">reactant_stoich_coeffs</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">contrib</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">nu</span> <span class="o">*</span> <span class="n">gas</span><span class="o">.</span><span class="n">net_rates_of_progress</span><span class="p">)</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">total</span> <span class="o">=</span> <span class="n">contrib</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="n">divide</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">invalid</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>        <span class="n">r</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">total</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">contrib</span> <span class="o">@</span> <span class="n">involved</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">/</span> <span class="n">total</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>    <span class="n">np</span><span class="o">.</span><span class="n">fill_diagonal</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="k">return</span> <span class="n">Graph</span><span class="p">(</span><span class="n">gas</span><span class="o">.</span><span class="n">species_names</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span>
+</code></pre></div>
+<p><code>relation_graphs()</code> builds one graph at each sampled state:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">relation_graphs</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">states</span><span class="p">):</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="sd">"""The paper's r_AB, Eq. (4), at each sampled state, as pt.graphs directed relation graphs."""</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">graphs</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">states</span><span class="p">:</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>        <span class="n">gas</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">state</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        <span class="n">graphs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">drg_graph</span><span class="p">(</span><span class="n">gas</span><span class="p">))</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="k">return</span> <span class="n">graphs</span>
+</code></pre></div>
+<p><code>pt.graphs.reachable()</code> runs the search from the starting set along edges with <span class="arithmatex">\(r_{AB} \geq \varepsilon\)</span>. The skeletal species are the union over all states:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">skeletal_species</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">graphs</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">START</span><span class="p">):</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">    </span><span class="sd">"""Union over sample points of every species reachable from the starting set along edges r &gt;= eps."""</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">keep</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">reachable</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">eps</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">graphs</span><span class="p">))</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">gas</span><span class="o">.</span><span class="n">species_names</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">keep</span><span class="p">]</span>
+</code></pre></div>
+<p>Taking the largest <span class="arithmatex">\(r_{AB}\)</span> over all states first and searching once gives a different, much larger mechanism: one path can then string together edges from different states, and at <span class="arithmatex">\(\varepsilon = 0.16\)</span> all 70 species survive.</p>
+<h2 id="skeletal-mechanism">Skeletal mechanism<a class="headerlink" href="#skeletal-mechanism" title="Permanent link">&para;</a></h2>
+<p>At <span class="arithmatex">\(\varepsilon = 0.16\)</span> the reduction keeps 58 species and 354 reactions. <code>pt.subset_mechanism()</code> builds the skeletal mechanism from the kept species and every reaction among them:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">species</span> <span class="o">=</span> <span class="n">skeletal_species</span><span class="p">(</span><span class="n">detailed</span><span class="p">,</span> <span class="n">graphs</span><span class="p">,</span> <span class="n">EPS</span><span class="p">)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">skeletal</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">subset_mechanism</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">species</span><span class="p">)</span>
+</code></pre></div>
+<p>The removed species are C2H6, C3H8, C4H612, C4H7, C4H81, C5H5O, C5H6, CH3CCH2, CH3CHO, CH3OH, HCCOH, and iC3H7. The species count against <span class="arithmatex">\(\varepsilon\)</span> stays at 70 up to about 0.03, falls to 58 at 0.16 and 50 at 0.25, and then drops steeply between 0.3 and 0.6, to 14 species at 0.63.</p>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p>The full script below downloads, patches, converts, samples, reduces, and compares 162 ignition delays in about 2 minutes. The largest difference in ignition delay between the skeletal and detailed mechanisms, over 1000 to 1800 K in steps of 100 K, with the detailed mechanism as the baseline:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Equivalence ratio</th>
+<th style="text-align: right;">0.1 atm</th>
+<th style="text-align: right;">1 atm</th>
+<th style="text-align: right;">30 atm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">0.5%</td>
+<td style="text-align: right;">1.4%</td>
+<td style="text-align: right;">2.8%</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.4%</td>
+<td style="text-align: right;">1.1%</td>
+<td style="text-align: right;">2.3%</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">0.6%</td>
+<td style="text-align: right;">1.1%</td>
+<td style="text-align: right;">3.0%</td>
+</tr>
+</tbody>
+</table>
+<p>The equivalence ratios 0.6 and 1.5 lie outside the 0.7 to 1.3 range the reduction sampled, and the skeletal mechanism still holds within 3% there.</p>
+<p>The script saves the species count against the threshold and the ignition delays to <code>ethylene_skeletal_mechanism.png</code>. The dashed line in the first panel marks <span class="arithmatex">\(\varepsilon = 0.16\)</span>. Solid curves use the detailed mechanism and open circles the skeletal mechanism:</p>
+<p><img alt="Left: the number of species in the skeletal mechanism against the threshold epsilon on a log scale, flat at 70 up to 0.03, 58 at 0.16, and falling steeply between 0.3 and 0.6. Right three panels: ignition delay against initial temperature from 1000 to 1800 K for equivalence ratios 0.6, 1.0, and 1.5, at 0.1, 1, and 30 atm. The skeletal mechanism's open circles sit on the detailed mechanism's curves in every panel." src="../img/ethylene-skeletal-mechanism.png" /></p>
+<p><strong>Figure 2.</strong> Species count against threshold (left) and ignition delay with the detailed and skeletal mechanisms (right three panels), after the paper's Figures 2 and 6.</p>
+<h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
+<p>This tutorial is for teaching and demonstration only. It shows how to set up the paper's reduction in Pantera: getting and patching the published mechanism, converting it, sampling states, building the relation graph, and checking the skeletal mechanism against the detailed one. It is not a rigorous reproduction of the paper's skeletal mechanism, and the differences below are starting points for anyone who wants to analyze them:</p>
+<ul>
+<li><strong>Species count:</strong> the reduction here keeps 58 species at <span class="arithmatex">\(\varepsilon = 0.16\)</span>, where the paper keeps 33. The paper's 33 species stop at C3, with no C4 to C6 species and no aromatics, while the reduction here at <span class="arithmatex">\(\varepsilon = 0.16\)</span> keeps C4 to C6 species, benzene (A1) among them.</li>
+<li><strong>Sample states:</strong> the paper samples perfectly stirred reactors as well as autoignition, and says it used more than 1000 sample points without saying how it placed them in time. The reduction here samples autoignition only, with the placement described in Sampling states. The species count at a given <span class="arithmatex">\(\varepsilon\)</span> depends on both choices, because the skeletal mechanism is a union over every sample.</li>
+<li><strong>Patched mechanism:</strong> the detailed mechanism here is the published files with four patches. The paper's authors ran the mechanism through their own codes, and those codes may have read the original files differently.</li>
+<li><strong>Reduced mechanism:</strong> the paper goes on to a 16-step reduced mechanism with quasi-steady-state species chosen by computational singular perturbation. This tutorial stops at the skeletal mechanism.</li>
+</ul>
+<h2 id="full-script">Full script<a class="headerlink" href="#full-script" title="Permanent link">&para;</a></h2>
+<p>The script lives at <code>docs/tutorials/ethylene_skeletal_mechanism.py</code> in the Pantera repository. Run <code>python ethylene_skeletal_mechanism.py</code> to download, patch, and convert the mechanism into a <code>qin2000</code> directory, run the reduction and the ignition comparison, and save the plot.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="sd">"""</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="sd">Skeletal mechanism by directed relation graph (Lu and Law 2005): download the</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="sd">70-species Qin et al. (2000) mechanism, patch the published files so Cantera</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="sd">can read them, reduce the mechanism for ethylene-air autoignition, and compare</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="sd">ignition delays of the detailed and skeletal mechanisms.</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="sd">"""</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>
+<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pantera</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pt</span>
+<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
+<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="c1"># Chemkin files of Qin et al. (2000), published by the Wang lab at</span>
+<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="c1"># https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/</span>
+<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="c1"># and downloaded here from Wayback Machine snapshots of 2026-12-20</span>
+<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="n">ARCHIVE</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>    <span class="s2">"Mech.txt"</span><span class="p">:</span> <span class="s2">"https://web.archive.org/web/20261220233725id_/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/Mech.txt"</span><span class="p">,</span>
+<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>    <span class="s2">"thermo.txt"</span><span class="p">:</span> <span class="s2">"https://web.archive.org/web/20261220233732id_/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/thermo.txt"</span><span class="p">,</span>
+<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>    <span class="s2">"trandat.txt"</span><span class="p">:</span> <span class="s2">"https://web.archive.org/web/20261220233821id_/https://web.stanford.edu/group/haiwanglab/USC%20Mech%20II/Mechanisms/C3-opt/trandat.txt"</span><span class="p">,</span>
+<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="p">}</span>
+<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="n">FILES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"mech"</span><span class="p">:</span> <span class="s2">"Mech.txt"</span><span class="p">,</span> <span class="s2">"thermo"</span><span class="p">:</span> <span class="s2">"thermo.txt"</span><span class="p">,</span> <span class="s2">"transport"</span><span class="p">:</span> <span class="s2">"trandat.txt"</span><span class="p">}</span>
+<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="c1"># SHA-256 of the files as downloaded on 2026-12-20 (server Last-Modified 2013-10-23)</span>
+<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="n">SHA256</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>    <span class="s2">"Mech.txt"</span><span class="p">:</span> <span class="s2">"cf77e5338094c4b2288d16e75f8f4bac322bad698b108a4a0a229fe9a208cbb0"</span><span class="p">,</span>
+<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>    <span class="s2">"thermo.txt"</span><span class="p">:</span> <span class="s2">"216e730a98dc1804ffcff1d2335464946e9c78507a1a5d7c40f1cd73938bfacb"</span><span class="p">,</span>
+<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>    <span class="s2">"trandat.txt"</span><span class="p">:</span> <span class="s2">"753370e761ddb566d48613652473b80aac15500e9a25da89798ab96815b28322"</span><span class="p">,</span>
+<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a><span class="p">}</span>
+<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a><span class="c1"># Reduction conditions of the paper: autoignition at these pressures, ratios, temperatures</span>
+<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a><span class="n">REDUCE_P_ATM</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">30.0</span><span class="p">]</span>
+<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a><span class="n">REDUCE_PHI</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">]</span>
+<a id="__codelineno-8-34" name="__codelineno-8-34" href="#__codelineno-8-34"></a><span class="n">REDUCE_T</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1000.0</span><span class="p">,</span> <span class="mf">1200.0</span><span class="p">,</span> <span class="mf">1400.0</span><span class="p">,</span> <span class="mf">1600.0</span><span class="p">,</span> <span class="mf">1800.0</span><span class="p">]</span>
+<a id="__codelineno-8-35" name="__codelineno-8-35" href="#__codelineno-8-35"></a><span class="c1"># Starting set: the fuel plus the inert species</span>
+<a id="__codelineno-8-36" name="__codelineno-8-36" href="#__codelineno-8-36"></a><span class="n">START</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"C2H4"</span><span class="p">,</span> <span class="s2">"N2"</span><span class="p">,</span> <span class="s2">"AR"</span><span class="p">]</span>
+<a id="__codelineno-8-37" name="__codelineno-8-37" href="#__codelineno-8-37"></a><span class="c1"># Threshold for the skeletal mechanism, the paper's value</span>
+<a id="__codelineno-8-38" name="__codelineno-8-38" href="#__codelineno-8-38"></a><span class="n">EPS</span> <span class="o">=</span> <span class="mf">0.16</span>
+<a id="__codelineno-8-39" name="__codelineno-8-39" href="#__codelineno-8-39"></a>
+<a id="__codelineno-8-40" name="__codelineno-8-40" href="#__codelineno-8-40"></a>
+<a id="__codelineno-8-41" name="__codelineno-8-41" href="#__codelineno-8-41"></a><span class="k">def</span><span class="w"> </span><span class="nf">download</span><span class="p">(</span><span class="n">work_dir</span><span class="p">):</span>
+<a id="__codelineno-8-42" name="__codelineno-8-42" href="#__codelineno-8-42"></a><span class="w">    </span><span class="sd">"""Download the three Chemkin files into work_dir/original, once, and check their checksums."""</span>
+<a id="__codelineno-8-43" name="__codelineno-8-43" href="#__codelineno-8-43"></a>    <span class="n">original</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"original"</span>
+<a id="__codelineno-8-44" name="__codelineno-8-44" href="#__codelineno-8-44"></a>    <span class="n">original</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-8-45" name="__codelineno-8-45" href="#__codelineno-8-45"></a>    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">FILES</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+<a id="__codelineno-8-46" name="__codelineno-8-46" href="#__codelineno-8-46"></a>        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">original</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+<a id="__codelineno-8-47" name="__codelineno-8-47" href="#__codelineno-8-47"></a>            <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="n">ARCHIVE</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">original</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span>
+<a id="__codelineno-8-48" name="__codelineno-8-48" href="#__codelineno-8-48"></a>        <span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">((</span><span class="n">original</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+<a id="__codelineno-8-49" name="__codelineno-8-49" href="#__codelineno-8-49"></a>        <span class="k">assert</span> <span class="n">digest</span> <span class="o">==</span> <span class="n">SHA256</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="p">(</span>
+<a id="__codelineno-8-50" name="__codelineno-8-50" href="#__codelineno-8-50"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> differs from the version the patches were written for"</span>
+<a id="__codelineno-8-51" name="__codelineno-8-51" href="#__codelineno-8-51"></a>        <span class="p">)</span>
+<a id="__codelineno-8-52" name="__codelineno-8-52" href="#__codelineno-8-52"></a>    <span class="k">return</span> <span class="n">original</span>
+<a id="__codelineno-8-53" name="__codelineno-8-53" href="#__codelineno-8-53"></a>
+<a id="__codelineno-8-54" name="__codelineno-8-54" href="#__codelineno-8-54"></a>
+<a id="__codelineno-8-55" name="__codelineno-8-55" href="#__codelineno-8-55"></a><span class="k">def</span><span class="w"> </span><span class="nf">replace</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">old</span><span class="p">,</span> <span class="n">new</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<a id="__codelineno-8-56" name="__codelineno-8-56" href="#__codelineno-8-56"></a><span class="w">    </span><span class="sd">"""Replace old with new, and fail loudly if the published file has changed."""</span>
+<a id="__codelineno-8-57" name="__codelineno-8-57" href="#__codelineno-8-57"></a>    <span class="k">assert</span> <span class="n">text</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">old</span><span class="p">)</span> <span class="o">==</span> <span class="n">count</span><span class="p">,</span> <span class="p">(</span>
+<a id="__codelineno-8-58" name="__codelineno-8-58" href="#__codelineno-8-58"></a>        <span class="sa">f</span><span class="s2">"expected </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">old</span><span class="si">!r}</span><span class="s2"> in the published file"</span>
+<a id="__codelineno-8-59" name="__codelineno-8-59" href="#__codelineno-8-59"></a>    <span class="p">)</span>
+<a id="__codelineno-8-60" name="__codelineno-8-60" href="#__codelineno-8-60"></a>    <span class="k">return</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="n">new</span><span class="p">)</span>
+<a id="__codelineno-8-61" name="__codelineno-8-61" href="#__codelineno-8-61"></a>
+<a id="__codelineno-8-62" name="__codelineno-8-62" href="#__codelineno-8-62"></a>
+<a id="__codelineno-8-63" name="__codelineno-8-63" href="#__codelineno-8-63"></a><span class="k">def</span><span class="w"> </span><span class="nf">patch</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">work_dir</span><span class="p">):</span>
+<a id="__codelineno-8-64" name="__codelineno-8-64" href="#__codelineno-8-64"></a><span class="w">    </span><span class="sd">"""Write patched copies of the Chemkin files to work_dir/patched."""</span>
+<a id="__codelineno-8-65" name="__codelineno-8-65" href="#__codelineno-8-65"></a>    <span class="n">patched</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"patched"</span>
+<a id="__codelineno-8-66" name="__codelineno-8-66" href="#__codelineno-8-66"></a>    <span class="n">patched</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-8-67" name="__codelineno-8-67" href="#__codelineno-8-67"></a>
+<a id="__codelineno-8-68" name="__codelineno-8-68" href="#__codelineno-8-68"></a>    <span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"mech"</span><span class="p">])</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">((</span><span class="n">original</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"mech"</span><span class="p">])</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
+<a id="__codelineno-8-69" name="__codelineno-8-69" href="#__codelineno-8-69"></a>
+<a id="__codelineno-8-70" name="__codelineno-8-70" href="#__codelineno-8-70"></a>    <span class="n">thermo</span> <span class="o">=</span> <span class="p">(</span><span class="n">original</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"thermo"</span><span class="p">])</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+<a id="__codelineno-8-71" name="__codelineno-8-71" href="#__codelineno-8-71"></a>    <span class="c1"># The file starts with a UTF-8 byte-order mark, which hides the THERMO keyword</span>
+<a id="__codelineno-8-72" name="__codelineno-8-72" href="#__codelineno-8-72"></a>    <span class="n">thermo</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">thermo</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\xef\xbb\xbf</span><span class="s2">THERMO"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"THERMO"</span><span class="p">)</span>
+<a id="__codelineno-8-73" name="__codelineno-8-73" href="#__codelineno-8-73"></a>    <span class="c1"># The section ends with ENDOFDATA, which Cantera's ck2yaml does not recognize</span>
+<a id="__codelineno-8-74" name="__codelineno-8-74" href="#__codelineno-8-74"></a>    <span class="n">thermo</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">thermo</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"ENDOFDATA"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"END"</span><span class="p">)</span>
+<a id="__codelineno-8-75" name="__codelineno-8-75" href="#__codelineno-8-75"></a>    <span class="c1"># CH2CHO's fourth low-temperature coefficient lost its minus sign (GRI 3.0 has</span>
+<a id="__codelineno-8-76" name="__codelineno-8-76" href="#__codelineno-8-76"></a>    <span class="c1"># -7.15858310E-09); the unused copy of the entry under the name C2H3O has the same typo</span>
+<a id="__codelineno-8-77" name="__codelineno-8-77" href="#__codelineno-8-77"></a>    <span class="n">thermo</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span>
+<a id="__codelineno-8-78" name="__codelineno-8-78" href="#__codelineno-8-78"></a>        <span class="n">thermo</span><span class="p">,</span>
+<a id="__codelineno-8-79" name="__codelineno-8-79" href="#__codelineno-8-79"></a>        <span class="sa">b</span><span class="s2">" 0.71585831E-08 0.28673851E-11"</span><span class="p">,</span>
+<a id="__codelineno-8-80" name="__codelineno-8-80" href="#__codelineno-8-80"></a>        <span class="sa">b</span><span class="s2">"-0.71585831E-08 0.28673851E-11"</span><span class="p">,</span>
+<a id="__codelineno-8-81" name="__codelineno-8-81" href="#__codelineno-8-81"></a>        <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+<a id="__codelineno-8-82" name="__codelineno-8-82" href="#__codelineno-8-82"></a>    <span class="p">)</span>
+<a id="__codelineno-8-83" name="__codelineno-8-83" href="#__codelineno-8-83"></a>    <span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"thermo"</span><span class="p">])</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">thermo</span><span class="p">)</span>
+<a id="__codelineno-8-84" name="__codelineno-8-84" href="#__codelineno-8-84"></a>
+<a id="__codelineno-8-85" name="__codelineno-8-85" href="#__codelineno-8-85"></a>    <span class="c1"># Transport data lists C4H6 three times (with two different diameters), and C4H, C4H2, C4H2OH twice</span>
+<a id="__codelineno-8-86" name="__codelineno-8-86" href="#__codelineno-8-86"></a>    <span class="n">lines</span><span class="p">,</span> <span class="n">seen</span> <span class="o">=</span> <span class="p">[],</span> <span class="nb">set</span><span class="p">()</span>
+<a id="__codelineno-8-87" name="__codelineno-8-87" href="#__codelineno-8-87"></a>    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="p">(</span><span class="n">original</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"transport"</span><span class="p">])</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">):</span>
+<a id="__codelineno-8-88" name="__codelineno-8-88" href="#__codelineno-8-88"></a>        <span class="n">fields</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<a id="__codelineno-8-89" name="__codelineno-8-89" href="#__codelineno-8-89"></a>        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">fields</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">7</span> <span class="ow">and</span> <span class="n">fields</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="sa">b</span><span class="s2">"0"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"1"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"2"</span><span class="p">):</span>
+<a id="__codelineno-8-90" name="__codelineno-8-90" href="#__codelineno-8-90"></a>            <span class="k">if</span> <span class="n">fields</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+<a id="__codelineno-8-91" name="__codelineno-8-91" href="#__codelineno-8-91"></a>                <span class="k">continue</span>
+<a id="__codelineno-8-92" name="__codelineno-8-92" href="#__codelineno-8-92"></a>            <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">fields</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<a id="__codelineno-8-93" name="__codelineno-8-93" href="#__codelineno-8-93"></a>        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+<a id="__codelineno-8-94" name="__codelineno-8-94" href="#__codelineno-8-94"></a>    <span class="p">(</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"transport"</span><span class="p">])</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">))</span>
+<a id="__codelineno-8-95" name="__codelineno-8-95" href="#__codelineno-8-95"></a>    <span class="k">return</span> <span class="n">patched</span>
+<a id="__codelineno-8-96" name="__codelineno-8-96" href="#__codelineno-8-96"></a>
+<a id="__codelineno-8-97" name="__codelineno-8-97" href="#__codelineno-8-97"></a>
+<a id="__codelineno-8-98" name="__codelineno-8-98" href="#__codelineno-8-98"></a><span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="n">patched</span><span class="p">,</span> <span class="n">work_dir</span><span class="p">):</span>
+<a id="__codelineno-8-99" name="__codelineno-8-99" href="#__codelineno-8-99"></a><span class="w">    </span><span class="sd">"""Convert the patched files to Cantera YAML with pt.import_chemkin()."""</span>
+<a id="__codelineno-8-100" name="__codelineno-8-100" href="#__codelineno-8-100"></a>    <span class="k">return</span> <span class="n">pt</span><span class="o">.</span><span class="n">import_chemkin</span><span class="p">(</span>
+<a id="__codelineno-8-101" name="__codelineno-8-101" href="#__codelineno-8-101"></a>        <span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"mech"</span><span class="p">],</span>
+<a id="__codelineno-8-102" name="__codelineno-8-102" href="#__codelineno-8-102"></a>        <span class="n">thermo</span><span class="o">=</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"thermo"</span><span class="p">],</span>
+<a id="__codelineno-8-103" name="__codelineno-8-103" href="#__codelineno-8-103"></a>        <span class="n">transport</span><span class="o">=</span><span class="n">patched</span> <span class="o">/</span> <span class="n">FILES</span><span class="p">[</span><span class="s2">"transport"</span><span class="p">],</span>
+<a id="__codelineno-8-104" name="__codelineno-8-104" href="#__codelineno-8-104"></a>        <span class="n">name</span><span class="o">=</span><span class="s2">"qin2000"</span><span class="p">,</span>
+<a id="__codelineno-8-105" name="__codelineno-8-105" href="#__codelineno-8-105"></a>        <span class="n">directory</span><span class="o">=</span><span class="n">work_dir</span><span class="p">,</span>
+<a id="__codelineno-8-106" name="__codelineno-8-106" href="#__codelineno-8-106"></a>    <span class="p">)</span>
+<a id="__codelineno-8-107" name="__codelineno-8-107" href="#__codelineno-8-107"></a>
+<a id="__codelineno-8-108" name="__codelineno-8-108" href="#__codelineno-8-108"></a>
+<a id="__codelineno-8-109" name="__codelineno-8-109" href="#__codelineno-8-109"></a><span class="k">def</span><span class="w"> </span><span class="nf">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">,</span> <span class="n">phi</span><span class="p">):</span>
+<a id="__codelineno-8-110" name="__codelineno-8-110" href="#__codelineno-8-110"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">TP</span> <span class="o">=</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span> <span class="o">*</span> <span class="n">pt</span><span class="o">.</span><span class="n">one_atm</span>
+<a id="__codelineno-8-111" name="__codelineno-8-111" href="#__codelineno-8-111"></a>    <span class="n">gas</span><span class="o">.</span><span class="n">set_equivalence_ratio</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="s2">"C2H4"</span><span class="p">,</span> <span class="s2">"O2:0.21, N2:0.79"</span><span class="p">)</span>
+<a id="__codelineno-8-112" name="__codelineno-8-112" href="#__codelineno-8-112"></a>    <span class="k">return</span> <span class="n">gas</span>
+<a id="__codelineno-8-113" name="__codelineno-8-113" href="#__codelineno-8-113"></a>
+<a id="__codelineno-8-114" name="__codelineno-8-114" href="#__codelineno-8-114"></a>
+<a id="__codelineno-8-115" name="__codelineno-8-115" href="#__codelineno-8-115"></a><span class="k">def</span><span class="w"> </span><span class="nf">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">,</span> <span class="n">phi</span><span class="p">):</span>
+<a id="__codelineno-8-116" name="__codelineno-8-116" href="#__codelineno-8-116"></a>    <span class="n">reactor</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">AutoignitionReactor</span><span class="p">(</span><span class="n">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">,</span> <span class="n">phi</span><span class="p">))</span>
+<a id="__codelineno-8-117" name="__codelineno-8-117" href="#__codelineno-8-117"></a>    <span class="k">return</span> <span class="n">reactor</span><span class="o">.</span><span class="n">autoignition_time</span><span class="p">(</span><span class="n">t_max</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span>
+<a id="__codelineno-8-118" name="__codelineno-8-118" href="#__codelineno-8-118"></a>
+<a id="__codelineno-8-119" name="__codelineno-8-119" href="#__codelineno-8-119"></a>
+<a id="__codelineno-8-120" name="__codelineno-8-120" href="#__codelineno-8-120"></a><span class="k">def</span><span class="w"> </span><span class="nf">sample_states</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">,</span> <span class="n">phi</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">20</span><span class="p">):</span>
+<a id="__codelineno-8-121" name="__codelineno-8-121" href="#__codelineno-8-121"></a><span class="w">    </span><span class="sd">"""States log-spaced in time through the induction period, then spaced in temperature through ignition."""</span>
+<a id="__codelineno-8-122" name="__codelineno-8-122" href="#__codelineno-8-122"></a>    <span class="n">T_burned</span> <span class="o">=</span> <span class="n">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span><span class="o">.</span><span class="n">adiabatic_flame_temperature</span><span class="p">()</span>
+<a id="__codelineno-8-123" name="__codelineno-8-123" href="#__codelineno-8-123"></a>    <span class="n">tau</span> <span class="o">=</span> <span class="n">ignition_delay</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span>
+<a id="__codelineno-8-124" name="__codelineno-8-124" href="#__codelineno-8-124"></a>    <span class="n">reactor</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">AutoignitionReactor</span><span class="p">(</span><span class="n">set_mixture</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P_atm</span><span class="p">,</span> <span class="n">phi</span><span class="p">))</span>
+<a id="__codelineno-8-125" name="__codelineno-8-125" href="#__codelineno-8-125"></a>    <span class="n">net</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">PanteraReactorNet</span><span class="p">([</span><span class="n">reactor</span><span class="p">])</span>
+<a id="__codelineno-8-126" name="__codelineno-8-126" href="#__codelineno-8-126"></a>    <span class="n">net</span><span class="o">.</span><span class="n">atol</span> <span class="o">=</span> <span class="mf">1.0e-18</span>
+<a id="__codelineno-8-127" name="__codelineno-8-127" href="#__codelineno-8-127"></a>    <span class="n">states</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-8-128" name="__codelineno-8-128" href="#__codelineno-8-128"></a>    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tau</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+<a id="__codelineno-8-129" name="__codelineno-8-129" href="#__codelineno-8-129"></a>        <span class="n">net</span><span class="o">.</span><span class="n">advance</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+<a id="__codelineno-8-130" name="__codelineno-8-130" href="#__codelineno-8-130"></a>        <span class="n">states</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">reactor</span><span class="o">.</span><span class="n">phase</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+<a id="__codelineno-8-131" name="__codelineno-8-131" href="#__codelineno-8-131"></a>    <span class="n">targets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">T</span> <span class="o">+</span> <span class="p">(</span><span class="n">T_burned</span> <span class="o">-</span> <span class="n">T</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<a id="__codelineno-8-132" name="__codelineno-8-132" href="#__codelineno-8-132"></a>    <span class="k">while</span> <span class="n">targets</span> <span class="ow">and</span> <span class="n">net</span><span class="o">.</span><span class="n">time</span> <span class="o">&lt;</span> <span class="mf">20.0</span><span class="p">:</span>
+<a id="__codelineno-8-133" name="__codelineno-8-133" href="#__codelineno-8-133"></a>        <span class="n">net</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-8-134" name="__codelineno-8-134" href="#__codelineno-8-134"></a>        <span class="k">while</span> <span class="n">targets</span> <span class="ow">and</span> <span class="n">reactor</span><span class="o">.</span><span class="n">T</span> <span class="o">&gt;=</span> <span class="n">targets</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+<a id="__codelineno-8-135" name="__codelineno-8-135" href="#__codelineno-8-135"></a>            <span class="n">states</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">reactor</span><span class="o">.</span><span class="n">phase</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
+<a id="__codelineno-8-136" name="__codelineno-8-136" href="#__codelineno-8-136"></a>            <span class="n">targets</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-8-137" name="__codelineno-8-137" href="#__codelineno-8-137"></a>    <span class="k">return</span> <span class="n">states</span>
+<a id="__codelineno-8-138" name="__codelineno-8-138" href="#__codelineno-8-138"></a>
+<a id="__codelineno-8-139" name="__codelineno-8-139" href="#__codelineno-8-139"></a>
+<a id="__codelineno-8-140" name="__codelineno-8-140" href="#__codelineno-8-140"></a><span class="k">def</span><span class="w"> </span><span class="nf">relation_graphs</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">states</span><span class="p">):</span>
+<a id="__codelineno-8-141" name="__codelineno-8-141" href="#__codelineno-8-141"></a><span class="w">    </span><span class="sd">"""The paper's r_AB, Eq. (4), at each sampled state, as pt.graphs directed relation graphs."""</span>
+<a id="__codelineno-8-142" name="__codelineno-8-142" href="#__codelineno-8-142"></a>    <span class="n">graphs</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-8-143" name="__codelineno-8-143" href="#__codelineno-8-143"></a>    <span class="k">for</span> <span class="n">state</span> <span class="ow">in</span> <span class="n">states</span><span class="p">:</span>
+<a id="__codelineno-8-144" name="__codelineno-8-144" href="#__codelineno-8-144"></a>        <span class="n">gas</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">state</span>
+<a id="__codelineno-8-145" name="__codelineno-8-145" href="#__codelineno-8-145"></a>        <span class="n">graphs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">drg_graph</span><span class="p">(</span><span class="n">gas</span><span class="p">))</span>
+<a id="__codelineno-8-146" name="__codelineno-8-146" href="#__codelineno-8-146"></a>    <span class="k">return</span> <span class="n">graphs</span>
+<a id="__codelineno-8-147" name="__codelineno-8-147" href="#__codelineno-8-147"></a>
+<a id="__codelineno-8-148" name="__codelineno-8-148" href="#__codelineno-8-148"></a>
+<a id="__codelineno-8-149" name="__codelineno-8-149" href="#__codelineno-8-149"></a><span class="k">def</span><span class="w"> </span><span class="nf">skeletal_species</span><span class="p">(</span><span class="n">gas</span><span class="p">,</span> <span class="n">graphs</span><span class="p">,</span> <span class="n">eps</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">START</span><span class="p">):</span>
+<a id="__codelineno-8-150" name="__codelineno-8-150" href="#__codelineno-8-150"></a><span class="w">    </span><span class="sd">"""Union over sample points of every species reachable from the starting set along edges r &gt;= eps."""</span>
+<a id="__codelineno-8-151" name="__codelineno-8-151" href="#__codelineno-8-151"></a>    <span class="n">keep</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span><span class="o">.</span><span class="n">union</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">pt</span><span class="o">.</span><span class="n">graphs</span><span class="o">.</span><span class="n">reachable</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">eps</span><span class="p">)</span> <span class="k">for</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">graphs</span><span class="p">))</span>
+<a id="__codelineno-8-152" name="__codelineno-8-152" href="#__codelineno-8-152"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">gas</span><span class="o">.</span><span class="n">species_names</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">keep</span><span class="p">]</span>
+<a id="__codelineno-8-153" name="__codelineno-8-153" href="#__codelineno-8-153"></a>
+<a id="__codelineno-8-154" name="__codelineno-8-154" href="#__codelineno-8-154"></a>
+<a id="__codelineno-8-155" name="__codelineno-8-155" href="#__codelineno-8-155"></a><span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="n">eps_values</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">delays</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span>
+<a id="__codelineno-8-156" name="__codelineno-8-156" href="#__codelineno-8-156"></a>    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<a id="__codelineno-8-157" name="__codelineno-8-157" href="#__codelineno-8-157"></a>
+<a id="__codelineno-8-158" name="__codelineno-8-158" href="#__codelineno-8-158"></a>    <span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">))</span>
+<a id="__codelineno-8-159" name="__codelineno-8-159" href="#__codelineno-8-159"></a>    <span class="n">ax</span> <span class="o">=</span> <span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-8-160" name="__codelineno-8-160" href="#__codelineno-8-160"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">eps_values</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s2">"post"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<a id="__codelineno-8-161" name="__codelineno-8-161" href="#__codelineno-8-161"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">EPS</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-8-162" name="__codelineno-8-162" href="#__codelineno-8-162"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xscale</span><span class="o">=</span><span class="s2">"log"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">"Threshold ε"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"Species in skeletal mechanism"</span><span class="p">)</span>
+<a id="__codelineno-8-163" name="__codelineno-8-163" href="#__codelineno-8-163"></a>    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Species against threshold"</span><span class="p">)</span>
+<a id="__codelineno-8-164" name="__codelineno-8-164" href="#__codelineno-8-164"></a>    <span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"#257de0"</span><span class="p">,</span> <span class="s2">"#f47230"</span><span class="p">,</span> <span class="s2">"#00b894"</span><span class="p">]</span>
+<a id="__codelineno-8-165" name="__codelineno-8-165" href="#__codelineno-8-165"></a>    <span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">phi</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">]):</span>
+<a id="__codelineno-8-166" name="__codelineno-8-166" href="#__codelineno-8-166"></a>        <span class="k">for</span> <span class="n">P</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">REDUCE_P_ATM</span><span class="p">,</span> <span class="n">colors</span><span class="p">):</span>
+<a id="__codelineno-8-167" name="__codelineno-8-167" href="#__codelineno-8-167"></a>            <span class="n">T</span><span class="p">,</span> <span class="n">detailed</span><span class="p">,</span> <span class="n">skeletal</span> <span class="o">=</span> <span class="n">delays</span><span class="p">[</span><span class="n">phi</span><span class="p">,</span> <span class="n">P</span><span class="p">]</span>
+<a id="__codelineno-8-168" name="__codelineno-8-168" href="#__codelineno-8-168"></a>            <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">detailed</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">P</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> atm"</span><span class="p">)</span>
+<a id="__codelineno-8-169" name="__codelineno-8-169" href="#__codelineno-8-169"></a>            <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">skeletal</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">ms</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">"0.15"</span><span class="p">)</span>
+<a id="__codelineno-8-170" name="__codelineno-8-170" href="#__codelineno-8-170"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">yscale</span><span class="o">=</span><span class="s2">"log"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">"Initial temperature [K]"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">"φ = </span><span class="si">{</span><span class="n">phi</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-8-171" name="__codelineno-8-171" href="#__codelineno-8-171"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Ignition delay [s]"</span><span class="p">)</span>
+<a id="__codelineno-8-172" name="__codelineno-8-172" href="#__codelineno-8-172"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+<a id="__codelineno-8-173" name="__codelineno-8-173" href="#__codelineno-8-173"></a>        <span class="p">[],</span> <span class="p">[],</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">mfc</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">mec</span><span class="o">=</span><span class="s2">"0.15"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"skeletal"</span>
+<a id="__codelineno-8-174" name="__codelineno-8-174" href="#__codelineno-8-174"></a>    <span class="p">)</span>
+<a id="__codelineno-8-175" name="__codelineno-8-175" href="#__codelineno-8-175"></a>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-8-176" name="__codelineno-8-176" href="#__codelineno-8-176"></a>    <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+<a id="__codelineno-8-177" name="__codelineno-8-177" href="#__codelineno-8-177"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">"0.9"</span><span class="p">)</span>
+<a id="__codelineno-8-178" name="__codelineno-8-178" href="#__codelineno-8-178"></a>        <span class="n">ax</span><span class="o">.</span><span class="n">spines</span><span class="p">[[</span><span class="s2">"top"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+<a id="__codelineno-8-179" name="__codelineno-8-179" href="#__codelineno-8-179"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<a id="__codelineno-8-180" name="__codelineno-8-180" href="#__codelineno-8-180"></a>    <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<a id="__codelineno-8-181" name="__codelineno-8-181" href="#__codelineno-8-181"></a>
+<a id="__codelineno-8-182" name="__codelineno-8-182" href="#__codelineno-8-182"></a>
+<a id="__codelineno-8-183" name="__codelineno-8-183" href="#__codelineno-8-183"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">work_dir</span><span class="o">=</span><span class="s2">"qin2000"</span><span class="p">,</span> <span class="n">n_T</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">plot_file</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<a id="__codelineno-8-184" name="__codelineno-8-184" href="#__codelineno-8-184"></a>    <span class="n">original</span> <span class="o">=</span> <span class="n">download</span><span class="p">(</span><span class="n">work_dir</span><span class="p">)</span>
+<a id="__codelineno-8-185" name="__codelineno-8-185" href="#__codelineno-8-185"></a>    <span class="n">path</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">patch</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">work_dir</span><span class="p">),</span> <span class="n">work_dir</span><span class="p">)</span>
+<a id="__codelineno-8-186" name="__codelineno-8-186" href="#__codelineno-8-186"></a>    <span class="n">detailed</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">Solution</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+<a id="__codelineno-8-187" name="__codelineno-8-187" href="#__codelineno-8-187"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Detailed: </span><span class="si">{</span><span class="n">detailed</span><span class="o">.</span><span class="n">n_species</span><span class="si">}</span><span class="s2"> species, </span><span class="si">{</span><span class="n">detailed</span><span class="o">.</span><span class="n">n_reactions</span><span class="si">}</span><span class="s2"> reactions"</span><span class="p">)</span>
+<a id="__codelineno-8-188" name="__codelineno-8-188" href="#__codelineno-8-188"></a>
+<a id="__codelineno-8-189" name="__codelineno-8-189" href="#__codelineno-8-189"></a>    <span class="n">states</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-8-190" name="__codelineno-8-190" href="#__codelineno-8-190"></a>        <span class="n">s</span>
+<a id="__codelineno-8-191" name="__codelineno-8-191" href="#__codelineno-8-191"></a>        <span class="k">for</span> <span class="n">P</span> <span class="ow">in</span> <span class="n">REDUCE_P_ATM</span>
+<a id="__codelineno-8-192" name="__codelineno-8-192" href="#__codelineno-8-192"></a>        <span class="k">for</span> <span class="n">phi</span> <span class="ow">in</span> <span class="n">REDUCE_PHI</span>
+<a id="__codelineno-8-193" name="__codelineno-8-193" href="#__codelineno-8-193"></a>        <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">REDUCE_T</span>
+<a id="__codelineno-8-194" name="__codelineno-8-194" href="#__codelineno-8-194"></a>        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">sample_states</span><span class="p">(</span><span class="n">detailed</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span>
+<a id="__codelineno-8-195" name="__codelineno-8-195" href="#__codelineno-8-195"></a>    <span class="p">]</span>
+<a id="__codelineno-8-196" name="__codelineno-8-196" href="#__codelineno-8-196"></a>    <span class="n">graphs</span> <span class="o">=</span> <span class="n">relation_graphs</span><span class="p">(</span><span class="n">detailed</span><span class="p">,</span> <span class="n">states</span><span class="p">)</span>
+<a id="__codelineno-8-197" name="__codelineno-8-197" href="#__codelineno-8-197"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Sampled </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">states</span><span class="p">)</span><span class="si">}</span><span class="s2"> states"</span><span class="p">)</span>
+<a id="__codelineno-8-198" name="__codelineno-8-198" href="#__codelineno-8-198"></a>
+<a id="__codelineno-8-199" name="__codelineno-8-199" href="#__codelineno-8-199"></a>    <span class="n">eps_values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">61</span><span class="p">)</span>
+<a id="__codelineno-8-200" name="__codelineno-8-200" href="#__codelineno-8-200"></a>    <span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">skeletal_species</span><span class="p">(</span><span class="n">detailed</span><span class="p">,</span> <span class="n">graphs</span><span class="p">,</span> <span class="n">e</span><span class="p">))</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">eps_values</span><span class="p">]</span>
+<a id="__codelineno-8-201" name="__codelineno-8-201" href="#__codelineno-8-201"></a>    <span class="k">for</span> <span class="n">e</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">eps_values</span><span class="p">[::</span><span class="mi">6</span><span class="p">],</span> <span class="n">counts</span><span class="p">[::</span><span class="mi">6</span><span class="p">]):</span>
+<a id="__codelineno-8-202" name="__codelineno-8-202" href="#__codelineno-8-202"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"eps = </span><span class="si">{</span><span class="n">e</span><span class="si">:</span><span class="s2">5.3f</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2"> species"</span><span class="p">)</span>
+<a id="__codelineno-8-203" name="__codelineno-8-203" href="#__codelineno-8-203"></a>
+<a id="__codelineno-8-204" name="__codelineno-8-204" href="#__codelineno-8-204"></a>    <span class="n">species</span> <span class="o">=</span> <span class="n">skeletal_species</span><span class="p">(</span><span class="n">detailed</span><span class="p">,</span> <span class="n">graphs</span><span class="p">,</span> <span class="n">EPS</span><span class="p">)</span>
+<a id="__codelineno-8-205" name="__codelineno-8-205" href="#__codelineno-8-205"></a>    <span class="n">skeletal</span> <span class="o">=</span> <span class="n">pt</span><span class="o">.</span><span class="n">subset_mechanism</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">),</span> <span class="n">species</span><span class="p">)</span>
+<a id="__codelineno-8-206" name="__codelineno-8-206" href="#__codelineno-8-206"></a>    <span class="nb">print</span><span class="p">(</span>
+<a id="__codelineno-8-207" name="__codelineno-8-207" href="#__codelineno-8-207"></a>        <span class="sa">f</span><span class="s2">"Skeletal at eps = </span><span class="si">{</span><span class="n">EPS</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">skeletal</span><span class="o">.</span><span class="n">n_species</span><span class="si">}</span><span class="s2"> species, </span><span class="si">{</span><span class="n">skeletal</span><span class="o">.</span><span class="n">n_reactions</span><span class="si">}</span><span class="s2"> reactions"</span>
+<a id="__codelineno-8-208" name="__codelineno-8-208" href="#__codelineno-8-208"></a>    <span class="p">)</span>
+<a id="__codelineno-8-209" name="__codelineno-8-209" href="#__codelineno-8-209"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Removed:"</span><span class="p">,</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">detailed</span><span class="o">.</span><span class="n">species_names</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">species</span><span class="p">))))</span>
+<a id="__codelineno-8-210" name="__codelineno-8-210" href="#__codelineno-8-210"></a>
+<a id="__codelineno-8-211" name="__codelineno-8-211" href="#__codelineno-8-211"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Ignition delay [s], difference = (skeletal - detailed) / detailed"</span><span class="p">)</span>
+<a id="__codelineno-8-212" name="__codelineno-8-212" href="#__codelineno-8-212"></a>    <span class="n">delays</span> <span class="o">=</span> <span class="p">{}</span>
+<a id="__codelineno-8-213" name="__codelineno-8-213" href="#__codelineno-8-213"></a>    <span class="k">for</span> <span class="n">phi</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">]:</span>
+<a id="__codelineno-8-214" name="__codelineno-8-214" href="#__codelineno-8-214"></a>        <span class="k">for</span> <span class="n">P</span> <span class="ow">in</span> <span class="n">REDUCE_P_ATM</span><span class="p">:</span>
+<a id="__codelineno-8-215" name="__codelineno-8-215" href="#__codelineno-8-215"></a>            <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">1000.0</span><span class="p">,</span> <span class="mf">1800.0</span><span class="p">,</span> <span class="n">n_T</span><span class="p">)</span>
+<a id="__codelineno-8-216" name="__codelineno-8-216" href="#__codelineno-8-216"></a>            <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="n">ignition_delay</span><span class="p">(</span><span class="n">detailed</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">T</span><span class="p">]</span>
+<a id="__codelineno-8-217" name="__codelineno-8-217" href="#__codelineno-8-217"></a>            <span class="n">b</span> <span class="o">=</span> <span class="p">[</span><span class="n">ignition_delay</span><span class="p">(</span><span class="n">skeletal</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">P</span><span class="p">,</span> <span class="n">phi</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">T</span><span class="p">]</span>
+<a id="__codelineno-8-218" name="__codelineno-8-218" href="#__codelineno-8-218"></a>            <span class="n">delays</span><span class="p">[</span><span class="n">phi</span><span class="p">,</span> <span class="n">P</span><span class="p">]</span> <span class="o">=</span> <span class="n">T</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span>
+<a id="__codelineno-8-219" name="__codelineno-8-219" href="#__codelineno-8-219"></a>            <span class="n">worst</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">y</span> <span class="o">/</span> <span class="n">x</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span>
+<a id="__codelineno-8-220" name="__codelineno-8-220" href="#__codelineno-8-220"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"phi = </span><span class="si">{</span><span class="n">phi</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">P</span><span class="si">:</span><span class="s2">4g</span><span class="si">}</span><span class="s2"> atm: largest difference </span><span class="si">{</span><span class="n">worst</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-8-221" name="__codelineno-8-221" href="#__codelineno-8-221"></a>
+<a id="__codelineno-8-222" name="__codelineno-8-222" href="#__codelineno-8-222"></a>    <span class="k">if</span> <span class="n">plot_file</span><span class="p">:</span>
+<a id="__codelineno-8-223" name="__codelineno-8-223" href="#__codelineno-8-223"></a>        <span class="n">plot</span><span class="p">(</span><span class="n">eps_values</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">delays</span><span class="p">,</span> <span class="n">plot_file</span><span class="p">)</span>
+<a id="__codelineno-8-224" name="__codelineno-8-224" href="#__codelineno-8-224"></a>    <span class="k">return</span> <span class="n">detailed</span><span class="p">,</span> <span class="n">skeletal</span><span class="p">,</span> <span class="n">delays</span>
+<a id="__codelineno-8-225" name="__codelineno-8-225" href="#__codelineno-8-225"></a>
+<a id="__codelineno-8-226" name="__codelineno-8-226" href="#__codelineno-8-226"></a>
+<a id="__codelineno-8-227" name="__codelineno-8-227" href="#__codelineno-8-227"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+<a id="__codelineno-8-228" name="__codelineno-8-228" href="#__codelineno-8-228"></a>    <span class="n">main</span><span class="p">(</span><span class="n">plot_file</span><span class="o">=</span><span class="s2">"ethylene_skeletal_mechanism.png"</span><span class="p">)</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.sections","navigation.top","navigation.indexes","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="../../javascripts/graphviz.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

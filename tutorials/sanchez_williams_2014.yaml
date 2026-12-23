@@ -1,0 +1,168 @@
+description: |-
+  Hydrogen-oxygen chemistry from A. L. Sanchez and F. A. Williams, "Recent
+  advances in understanding of flammability characteristics of hydrogen,"
+  Progress in Energy and Combustion Science 41:1-55, 2014,
+  https://doi.org/10.1016/j.pecs.2013.10.002.
+  Phase "detailed": Table 1, 20 reversible reactions.
+  Phase "skeletal": Table 2, 12 steps written as irreversible forward and
+  backward reactions. Rate parameters transcribed from the rendered tables.
+  Species thermodynamic data come from Pantera's SanDiego.yaml.
+
+units: {length: cm, quantity: mol, activation-energy: K}
+
+phases:
+- name: detailed
+  thermo: ideal-gas
+  elements: [H, O, N, Ar, He]
+  species:
+  - SanDiego.yaml/species: [H2, O2, H2O, H, O, OH, HO2, H2O2, N2, AR, HE]
+  kinetics: gas
+  reactions: [table-1]
+  skip-undeclared-third-bodies: true
+  state: {T: 300.0, P: 1 atm}
+- name: skeletal
+  thermo: ideal-gas
+  elements: [H, O, N, Ar, He]
+  species:
+  - SanDiego.yaml/species: [H2, O2, H2O, H, O, OH, HO2, H2O2, N2, AR, HE]
+  kinetics: gas
+  reactions: [table-2]
+  skip-undeclared-third-bodies: true
+  state: {T: 300.0, P: 1 atm}
+
+# A constant Troe center Fc uses T3 -> 0 and T1 -> infinity: Fcent = A.
+table-1:
+# Shuffle reactions
+- equation: H + O2 <=> OH + O
+  rate-constant: {A: 3.52e+16, b: -0.7, Ea: 8590}
+- equation: H2 + O <=> OH + H
+  rate-constant: {A: 5.06e+04, b: 2.67, Ea: 3165}
+- equation: H2 + OH <=> H2O + H
+  rate-constant: {A: 1.17e+09, b: 1.3, Ea: 1825}
+- equation: H2O + O <=> OH + OH
+  rate-constant: {A: 7.00e+05, b: 2.33, Ea: 7321}
+# Hydroperoxyl reactions
+- equation: H + O2 (+M) <=> HO2 (+M)
+  type: falloff
+  low-P-rate-constant: {A: 5.75e+19, b: -1.4, Ea: 0.0}
+  high-P-rate-constant: {A: 4.65e+12, b: 0.44, Ea: 0.0}
+  Troe: {A: 0.5, T3: 1.0e-30, T1: 1.0e+30}
+  efficiencies: {H2: 2.5, H2O: 16.0, CO: 1.2, CO2: 2.4, AR: 0.7, HE: 0.7}
+- equation: HO2 + H <=> OH + OH
+  rate-constant: {A: 7.08e+13, b: 0.0, Ea: 148}
+- equation: HO2 + H <=> H2 + O2
+  rate-constant: {A: 1.66e+13, b: 0.0, Ea: 414}
+- equation: HO2 + H <=> H2O + O
+  rate-constant: {A: 3.10e+13, b: 0.0, Ea: 866}
+- equation: HO2 + O <=> OH + O2
+  rate-constant: {A: 2.00e+13, b: 0.0, Ea: 0.0}
+- equation: HO2 + OH <=> H2O + O2
+  duplicate: true
+  rate-constant: {A: 2.89e+13, b: 0.0, Ea: -250}
+- equation: HO2 + OH <=> H2O + O2
+  duplicate: true
+  rate-constant: {A: 4.50e+14, b: 0.0, Ea: 5500}
+# Radical-radical recombination reactions
+- equation: H + OH + M <=> H2O + M
+  type: three-body
+  rate-constant: {A: 4.00e+22, b: -2.0, Ea: 0.0}
+  efficiencies: {H2: 2.5, H2O: 12.0, CO: 1.9, CO2: 3.8, AR: 0.4, HE: 0.4}
+- equation: H + H + M <=> H2 + M
+  type: three-body
+  rate-constant: {A: 1.30e+18, b: -1.0, Ea: 0.0}
+  efficiencies: {H2: 2.5, H2O: 12.0, CO: 1.9, CO2: 3.8, AR: 0.5, HE: 0.5}
+- equation: O + O + M <=> O2 + M
+  type: three-body
+  rate-constant: {A: 6.17e+15, b: -0.5, Ea: 0.0}
+  efficiencies: {H2: 2.5, H2O: 12.0, CO: 1.9, CO2: 3.8, AR: 0.2, HE: 0.2}
+- equation: H + O + M <=> OH + M
+  type: three-body
+  rate-constant: {A: 4.71e+18, b: -1.0, Ea: 0.0}
+  efficiencies: {H2: 2.5, H2O: 12.0, CO: 1.9, CO2: 3.8, AR: 0.7, HE: 0.7}
+# Hydrogen peroxide reactions
+- equation: OH + OH (+M) <=> H2O2 (+M)
+  type: falloff
+  low-P-rate-constant: {A: 2.76e+25, b: -3.2, Ea: 0.0}
+  high-P-rate-constant: {A: 9.55e+13, b: -0.27, Ea: 0.0}
+  Troe: {A: 0.43, T3: 1.0e-30, T1: 1.0e+30}
+  efficiencies: {H2: 2.5, H2O: 6.0, H2O2: 6.0, CO: 1.5, CO2: 2.0, AR: 0.7, HE: 0.4}
+- equation: HO2 + HO2 <=> H2O2 + O2
+  duplicate: true
+  rate-constant: {A: 1.03e+14, b: 0.0, Ea: 5556}
+- equation: HO2 + HO2 <=> H2O2 + O2
+  duplicate: true
+  rate-constant: {A: 1.94e+11, b: 0.0, Ea: -709}
+- equation: H2O2 + H <=> HO2 + H2
+  rate-constant: {A: 2.30e+13, b: 0.0, Ea: 4000}
+- equation: H2O2 + H <=> H2O + OH
+  rate-constant: {A: 1.00e+13, b: 0.0, Ea: 1804}
+- equation: H2O2 + OH <=> H2O + HO2
+  duplicate: true
+  rate-constant: {A: 1.74e+12, b: 0.0, Ea: 160}
+- equation: H2O2 + OH <=> H2O + HO2
+  duplicate: true
+  rate-constant: {A: 7.59e+13, b: 0.0, Ea: 3660}
+- equation: H2O2 + O <=> HO2 + OH
+  rate-constant: {A: 9.63e+06, b: 2.0, Ea: 2009}
+
+table-2:
+- equation: H + O2 => OH + O  # 1f
+  rate-constant: {A: 3.52e+16, b: -0.7, Ea: 8590}
+- equation: OH + O => H + O2  # 1b
+  rate-constant: {A: 3.03e+04, b: -0.26, Ea: 72}
+- equation: H2 + O => OH + H  # 2f
+  rate-constant: {A: 5.06e+04, b: 2.67, Ea: 3165}
+- equation: OH + H => H2 + O  # 2b
+  rate-constant: {A: 3.03e+04, b: 2.63, Ea: 2433}
+- equation: H2 + OH => H2O + H  # 3f
+  rate-constant: {A: 1.17e+09, b: 1.3, Ea: 1825}
+- equation: H2O + H => H2 + OH  # 3b
+  rate-constant: {A: 1.28e+10, b: 1.19, Ea: 9412}
+- equation: H + O2 (+M) => HO2 (+M)  # 4f
+  type: falloff
+  low-P-rate-constant: {A: 5.75e+19, b: -1.4, Ea: 0.0}
+  high-P-rate-constant: {A: 4.65e+12, b: 0.44, Ea: 0.0}
+  Troe: {A: 0.5, T3: 1.0e-30, T1: 1.0e+30}
+  efficiencies: {H2: 2.5, H2O: 16.0, CO: 1.2, CO2: 2.4, AR: 0.7, HE: 0.7}
+- equation: HO2 + H => OH + OH  # 5f
+  rate-constant: {A: 7.08e+13, b: 0.0, Ea: 148}
+- equation: HO2 + H => H2 + O2  # 6f
+  rate-constant: {A: 1.66e+13, b: 0.0, Ea: 414}
+- equation: H2 + O2 => HO2 + H  # 6b
+  rate-constant: {A: 2.69e+12, b: 0.36, Ea: 27888}
+- equation: HO2 + OH => H2O + O2  # 7f
+  duplicate: true
+  rate-constant: {A: 2.89e+13, b: 0.0, Ea: -250}
+- equation: HO2 + OH => H2O + O2  # 7f
+  duplicate: true
+  rate-constant: {A: 4.50e+14, b: 0.0, Ea: 5500}
+- equation: H + OH + M => H2O + M  # 8f
+  type: three-body
+  rate-constant: {A: 4.00e+22, b: -2.0, Ea: 0.0}
+  efficiencies: {H2: 2.5, H2O: 12.0, CO: 1.9, CO2: 3.8, AR: 0.4, HE: 0.4}
+- equation: H2O + M => H + OH + M  # 8b
+  type: three-body
+  rate-constant: {A: 1.03e+23, b: -1.75, Ea: 59675}
+  efficiencies: {H2: 2.5, H2O: 12.0, CO: 1.9, CO2: 3.8, AR: 0.4, HE: 0.4}
+- equation: H + H + M => H2 + M  # 9f
+  type: three-body
+  rate-constant: {A: 1.30e+18, b: -1.0, Ea: 0.0}
+  efficiencies: {H2: 2.5, H2O: 12.0, CO: 1.9, CO2: 3.8, AR: 0.5, HE: 0.5}
+- equation: H2 + M => H + H + M  # 9b
+  type: three-body
+  rate-constant: {A: 3.04e+17, b: -0.65, Ea: 52092}
+  efficiencies: {H2: 2.5, H2O: 12.0, CO: 1.9, CO2: 3.8, AR: 0.5, HE: 0.5}
+- equation: H2O2 (+M) => OH + OH (+M)  # 10f
+  type: falloff
+  low-P-rate-constant: {A: 7.60e+30, b: -4.20, Ea: 25703}
+  high-P-rate-constant: {A: 2.63e+19, b: -1.27, Ea: 25703}
+  Troe: {A: 0.43, T3: 1.0e-30, T1: 1.0e+30}
+  efficiencies: {H2: 2.5, H2O: 6.0, H2O2: 6.0, CO: 1.5, CO2: 2.0, AR: 0.7, HE: 0.4}
+- equation: HO2 + HO2 => H2O2 + O2  # 11f
+  duplicate: true
+  rate-constant: {A: 1.03e+14, b: 0.0, Ea: 5556}
+- equation: HO2 + HO2 => H2O2 + O2  # 11f
+  duplicate: true
+  rate-constant: {A: 1.94e+11, b: 0.0, Ea: -709}
+- equation: HO2 + H2 => H2O2 + H  # 12f
+  rate-constant: {A: 7.80e+10, b: 0.61, Ea: 12045}

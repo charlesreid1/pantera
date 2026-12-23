@@ -1,0 +1,26 @@
+digraph reactions {
+  "C2H2" -> "C3H3" [label="8.5", penwidth=6.00];
+  "C2H2" -> "C4H4" [label="0.0412", penwidth=1.02];
+  "C3H3" -> "C4H4" [label="3.81", penwidth=3.24];
+  "C3H3" -> "iC4H3" [label="0.229", penwidth=1.13];
+  "C3H3" -> "C6H6" [label="1", penwidth=1.59];
+  "C3H3" -> "C6H5" [label="2.5", penwidth=2.47];
+  "C4H4" -> "C2H2" [label="0.415", penwidth=1.24];
+  "C4H4" -> "nC4H3" [label="2.62", penwidth=2.54];
+  "C4H4" -> "iC4H3" [label="2.86", penwidth=2.68];
+  "C4H4" -> "nC4H5" [label="0.0187", penwidth=1.01];
+  "C4H4" -> "iC4H5" [label="0.0326", penwidth=1.02];
+  "nC4H3" -> "C2H2" [label="0.0137", penwidth=1.01];
+  "nC4H3" -> "C4H4" [label="0.0108", penwidth=1.01];
+  "nC4H3" -> "iC4H3" [label="0.0544", penwidth=1.03];
+  "iC4H3" -> "C2H2" [label="0.673", penwidth=1.40];
+  "iC4H3" -> "C4H4" [label="0.204", penwidth=1.12];
+  "C6H6" -> "C2H2" [label="0.0408", penwidth=1.02];
+  "C6H6" -> "C4H5-2" [label="0.0814", penwidth=1.05];
+  "C6H6" -> "C6H5" [label="0.615", penwidth=1.36];
+  "C4H5-2" -> "iC4H5" [label="0.0787", penwidth=1.05];
+  "iC4H5" -> "C4H4" [label="0.0907", penwidth=1.05];
+  "iC4H5" -> "C4H5-2" [label="0.0252", penwidth=1.01];
+  "C6H5" -> "nC4H3" [label="0.0147", penwidth=1.01];
+  "C6H5" -> "C6H6" [label="0.0132", penwidth=1.01];
+}
