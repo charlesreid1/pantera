@@ -1,10 +1,10 @@
 site_name: Pantera
 site_description: A toolbox for using and extending Cantera in Python.
-repo_url: https://git.charlesreid1.com/charlesreid1/pantera
+repo_url: https://github.com/charlesreid1/pantera
 repo_name: charlesreid1/pantera
 
 theme:
-  name: material
+  name: zensical
   favicon: assets/flame.svg
   logo: assets/flame-logo.svg
   icon:

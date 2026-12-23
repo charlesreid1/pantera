@@ -12,7 +12,7 @@ Pantera targets Python 3.9+ and Cantera 3.0+.
 Install Pantera from a clone of the repository with pip:
 
 ```bash
-git clone https://git.charlesreid1.com/charlesreid1/pantera.git
+git clone https://github.com/charlesreid1/pantera.git
 cd pantera
 pip install -e .
 ```
